@@ -1,0 +1,9 @@
+# Ink Animated Stories
+
+Vertical animated shorts in the style of an old hand-inked cartoon cel, drawn entirely in code:
+Python writes SVG, `rsvg-convert` rasterises it, Pillow and numpy composite the frames, ffmpeg encodes.
+No image or video generators, no stock art.
+
+| Story | Folder | Length |
+|---|---|---|
+| How One Priest Cancelled the Roman Empire | [`stories/how-one-priest-cancelled-the-roman-empire`](stories/how-one-priest-cancelled-the-roman-empire) | 62 s, 1080x1920, 30 fps |

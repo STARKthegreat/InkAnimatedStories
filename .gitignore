@@ -1,0 +1,7 @@
+# render cache (rebuilt from code on demand)
+**/src/cache/
+**/__pycache__/
+*.pyc
+# per-shot renders and full-quality masters (424 MB each, over GitHub's 100 MB limit)
+**/shots_out*/
+**/*_master.mp4
