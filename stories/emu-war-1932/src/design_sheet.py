@@ -27,15 +27,15 @@ for who, root, sc, pose in [("maj", (400, 1180), 0.95, dict(expr="smug", armR=(-
     for p, M in char_layers(who, root, sc, pose): draw(cv, p, M)
 e = emu_part(); draw(cv, e, T(1640, 1000) @ S(0.56) @ T(-e.pivot[0], -e.pivot[1]))
 sheet.alpha_composite(cv, (0, 440))
-label(120, 1672, "MAJOR MEREDITH - cream helmet, moustache", 24)
-label(820, 1672, "FARMER - wide hat, sun creases", 24)
-label(1400, 1672, "EMU - blue neck, shaggy body", 24)
+label(120, 1760, "MAJOR MEREDITH - cream helmet, moustache", 24)
+label(820, 1760, "FARMER - wide hat, sun creases", 24)
+label(1400, 1760, "EMU - blue neck, shaggy body", 24)
 
-label(60, 1790, "EXPRESSIONS  -  Major (top) and Farmer (bottom): neutral / blink / anger / joy / smug / shock / fear / grief", 32)
+label(60, 1850, "EXPRESSIONS  -  Major (top) and Farmer (bottom): neutral / blink / anger / joy / smug / shock / fear / grief", 32)
 ex = EXPR_LIST
 for r, (fn, sc) in enumerate([(major_head, 0.5), (farmer_head, 0.5)]):
     for c, expv in enumerate(ex):
-        put(fn(expv), 130 + c * 255, 2050 + r * 290, sc)
+        put(fn(expv), 130 + c * 255, 2100 + r * 290, sc)
 
 label(60, 2520, "PROPS   -   Lewis gun on its tripod, ammunition crate", 36)
 # (props)
