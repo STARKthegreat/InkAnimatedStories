@@ -181,30 +181,44 @@ def farmer_arm(bend, side="R"):
 
 # ================================================================== EMU
 def emu_part(expr="neutral"):
-    """A whole emu: long blue-grey neck, shaggy brown body, long legs, flat beak. Built from one part so the set can place it."""
+    """A whole emu: thick blue-grey neck, a big shaggy brown body, long strong legs, a flat beak. One part, placed by the set."""
     def d(svg):
         sd = 56000
-        for k, (fx, fl) in enumerate([(300, 0), (380, 1)]):
-            leg = capsule((fx, 520), (fx + (k * 2 - 1) * 4, 880), 22, 16, bulge=0.04)
-            blob(svg, leg, COBALT_D, sd + k, shade_poly=halfplane((fx, 700), 262), shade_col=hexmix(COBALT_D, INK, 0.35), line=3.4)
-            blob(svg, [(fx - 30, 878), (fx + 30, 876), (fx + 40, 898), (fx - 30, 904)], INK, sd + 5 + k, line=2.8)
-        body = ellipse_pts(300, 440, 150, 96, 18, seed=sd, lump=0.04)
+        # legs: long, thick, with three-toed feet
+        for k, fx in enumerate([250, 350]):
+            leg = capsule((fx, 560), (fx + (k * 2 - 1) * 6, 960), 34, 24, bulge=0.05)
+            blob(svg, leg, COBALT_D, sd + k, shade_poly=halfplane((fx, 740), 262), shade_col=hexmix(COBALT_D, INK, 0.35), line=3.8,
+                 extra=[ink([(fx - 12, 760), (fx - 10, 880)], w=2.2, seed=sd + 20 + k, color=INK, op=0.4)])
+            for toe in (-1, 0, 1):
+                blob(svg, capsule((fx + (k * 2 - 1) * 6, 960), (fx + (k * 2 - 1) * 6 + toe * 36 + 10, 972 + abs(toe) * 6), 14, 10), INK, sd + 5 + k * 3 + toe, line=2.6)
+        # body: fat oval, shaggy feathers in two drab tones
+        body = ellipse_pts(300, 470, 190, 124, 20, seed=sd, lump=0.035)
         def btex(cid):
-            e = [fillp(halfplane((300, 380), 250), GOLD_D)]
-            e += dash_rows((140, 340, 460, 540), sd + 3, gap=12, dash=12, slant=70, color=INK, op=0.55, w=2.4)   # shaggy feathers
-            e += dots((140, 340, 460, 540), 60, sd + 4, r=1.8, color=CREAM, op=0.4)
+            e = [fillp(halfplane((300, 380), 250), GOLD_D), fillp(ellipse_pts(230, 420, 110, 60, 14), shade(GOLD, 0.4), 0.5)]
+            e += dash_rows((100, 340, 500, 600), sd + 3, gap=13, dash=14, slant=70, color=INK, op=0.6, w=2.6)
+            e += dots((100, 340, 500, 600), 80, sd + 4, r=2.0, color=CREAM, op=0.5)
             return e
-        blob(svg, body, GOLD_D, sd + 6, extra=btex, line=4.6, pieces=3)
-        neck = cr([(410, 380), (470, 230), (450, 110)])
-        svg.add(ink(neck, w=44, seed=sd + 10, color=COBALT, taper=0.0), ink(neck, w=6, seed=sd + 11, color=COBALT_D, op=0.6, taper=0.0))
-        head = ellipse_pts(460, 96, 38, 26, 14, seed=sd + 12, lump=0.04)
-        blob(svg, head, COBALT, sd + 13, shade_poly=halfplane((470, 90), 262), shade_col=COBALT_D, line=4.0)
-        beak = [(494, 94), (536, 102), (494, 112)]
-        blob(svg, beak, INK, sd + 14, line=2.8)
-        svg.add(fillp(ellipse_pts(468, 86, 9, 8, 8), GOLD_L), '<circle cx="470" cy="87" r="4" fill="%s"/>' % INK)
-        svg.add(ink([(446, 74), (470, 64)], w=3, seed=sd + 15, color=INK))
+        blob(svg, body, GOLD_D, sd + 6, extra=btex, line=5.0, pieces=3)
+        # tail: a few drab plumes at the back
+        for k in range(4):
+            svg.add(ink([(110, 430 + k * 22), (40 - k * 8, 440 + k * 26), (30 - k * 10, 480 + k * 30)], w=18, seed=sd + 40 + k, color=GOLD_D, taper=0.5))
+        # neck: thick and sturdy, two tones
+        neck_c = cr([(440, 400), (500, 240), (482, 110)])
+        svg.add(ink(neck_c, w=86, seed=sd + 10, color=COBALT, taper=0.0), ink(neck_c, w=14, seed=sd + 11, color=COBALT_D, op=0.5, taper=0.0))
+        for k in range(5):   # neck creases
+            y = 150 + k * 50; x = 484 + (400 - y) * 0.06
+            svg.add(ink([(x - 30, y), (x + 30, y + 4)], w=2.6, seed=sd + 30 + k, color=COBALT_D, op=0.5))
+        # head: a big rounded head with a heavy brow ridge and a flat, hooked beak
+        head = ellipse_pts(484, 96, 56, 40, 14, seed=sd + 12, lump=0.04)
+        blob(svg, head, COBALT, sd + 13, shade_poly=halfplane((490, 90), 262), shade_col=COBALT_D, line=4.4)
+        brow_ = [(428, 74), (470, 52), (520, 60), (528, 78), (480, 66), (440, 84)]
+        blob(svg, brow_, COBALT_D, sd + 15, line=3.2)
+        beak = [(528, 90), (578, 104), (584, 112), (528, 116)]
+        blob(svg, beak, INK, sd + 14, line=3.0)
+        eye_ = ellipse_pts(492, 80, 13, 11, 10)
+        svg.add(fillp(eye_, GOLD_L), ink(eye_, w=2.8, closed=True, seed=sd + 16), '<circle cx="496" cy="81" r="5.5" fill="%s"/>' % INK, sparkle(489, 74, 3.6))
         return {}
-    return part("emu", 600, 920, (300, 600), d, pad=60)
+    return part("emu", 680, 1000, (300, 600), d, pad=60)
 
 def emu_chick():
     def d(svg):

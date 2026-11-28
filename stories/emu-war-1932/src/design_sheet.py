@@ -21,16 +21,15 @@ for i, (n, c) in enumerate(sw):
     dr.rounded_rectangle((x, 180, x + 126, 300), 14, fill=c, outline=INKC, width=4); label(x, 310, n, 18); label(x, 334, c, 18)
 
 label(60, 400, "CAST   -   the Major (historical, caricatured) / the veteran farmer / the emu", 40)
-cv = Image.new("RGBA", (SWD, 1200), (0, 0, 0, 0))
+cv = Image.new("RGBA", (SWD, 1280), (0, 0, 0, 0))
 for who, root, sc, pose in [("maj", (400, 1180), 0.95, dict(expr="smug", armR=(-40, 60, "point"), armL=(10, 30, "fist"))),
                             ("far", (900, 1200), 0.95, dict(expr="grief", armR=(-20, 40, "open"), armL=(10, 30, "open")))]:
     for p, M in char_layers(who, root, sc, pose): draw(cv, p, M)
-e = emu_part(); draw(cv, e, T(1560, 1120) @ S(0.72) @ T(-e.pivot[0], -e.pivot[1]))
-ch = emu_chick(); put(ch, 1900, 1140, 1.4, cv)
+e = emu_part(); draw(cv, e, T(1640, 1000) @ S(0.56) @ T(-e.pivot[0], -e.pivot[1]))
 sheet.alpha_composite(cv, (0, 440))
 label(120, 1672, "MAJOR MEREDITH - cream helmet, moustache", 24)
 label(820, 1672, "FARMER - wide hat, sun creases", 24)
-label(1380, 1672, "EMU - blue neck, shaggy body", 24)
+label(1400, 1672, "EMU - blue neck, shaggy body", 24)
 
 label(60, 1790, "EXPRESSIONS  -  Major (top) and Farmer (bottom): neutral / blink / anger / joy / smug / shock / fear / grief", 32)
 ex = EXPR_LIST
@@ -39,6 +38,7 @@ for r, (fn, sc) in enumerate([(major_head, 0.5), (farmer_head, 0.5)]):
         put(fn(expv), 130 + c * 255, 2050 + r * 290, sc)
 
 label(60, 2520, "PROPS   -   Lewis gun on its tripod, ammunition crate", 36)
+# (props)
 put(prop_part("lewis"), 480, 2640, 1.1); put(prop_part("crate"), 1000, 2660, 1.2)
 
 label(60, 2800, "SETS   -   the wheat field (the emus' territory) and the veteran's farm with the gun post", 36)
