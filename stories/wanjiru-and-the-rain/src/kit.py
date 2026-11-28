@@ -428,9 +428,9 @@ def brow(svg, pts, seed, color=INK, w=7, pale=False):
 def hand(svg, x, y, ang, pose="open", lit=True, s=1.0, ring=None, seed=0, flip=1, skin=SKIN):
     """Hand with padded joints, knuckle bumps, crease ticks, short dark nails. Wrist at (x,y), fingers point along ang."""
     g = []
-    sk = skin if lit else SKIN_D
+    sk = skin                       # same base tone as the arm: the shaded hand differs only by its shade split
     sh = SKIN_D if lit else hexmix(SKIN_D, VIOLET, 0.35)
-    palm = np.array([(-6, -13), (8, -16), (27, -15), (31, -2), (28, 13), (10, 15), (-6, 12)]) * [1, flip]
+    palm = np.array([(-9, -8), (6, -14), (27, -15), (31, -2), (28, 13), (6, 14), (-9, 8)]) * [1, flip]   # narrow at the wrist
     def finger(ax, ay, angle, lengths, wdt, curl):
         pts = [(ax, ay)]; a = angle; x0, y0 = ax, ay
         for i, L in enumerate(lengths):
@@ -484,7 +484,7 @@ def hand(svg, x, y, ang, pose="open", lit=True, s=1.0, ring=None, seed=0, flip=1
     els.append('<path d="%s" fill="%s"/>' % (pd, sk))
     loc_cid = svg.clip(pd)
     els.append('<g clip-path="url(#%s)">%s</g>' % (loc_cid, fillp(shadeHP, sh)))
-    els.append(outline(palm, w=2.8, seed=seed + 77))
+    els.append(ink(palm, w=2.8, seed=seed + 77, taper=0.12))   # open at the wrist so the hand flows out of the forearm
     # knuckle bumps
     for k in range(4 if pose in ("fist", "grip") else 3):
         kx, ky = 23, (-12 + k * 8.4) * flip

@@ -20,8 +20,76 @@ And he marries her, grudgingly paying her bride price.
 
 They sang to give her away. He sang to bring her home.
 
---
-Fact-check notes: only secondary sources were checked (Wikipedia "Wanjiru, Sacrificed by Her People" and mythlok.com/wanjiru), via search summaries.
-Confirmed there: drought; elders decide on sacrifice; family reluctantly agrees; she sinks into the earth as rain falls; a young warrior who loved her
-restores her by chanting sacred words; he says her people treated her shamefully; he marries her, grudgingly paying the bride price.
-Not confirmed and left out: the warrior's name, a medicine man, any link to the mugumo fig tree. Versions vary.
+-------------------------------------------------------------------------------
+FACT CHECK (v2)
+
+This is an oral tradition, not history. Versions differ. Every source below was read through
+search-result summaries: the pages themselves could not be fetched from this environment
+(en.wikipedia.org and the other hosts were outside its network allowlist), so nothing here comes
+from reading a full original text. The full text of the best-documented printed version is only
+available from the publisher or a library.
+
+What the sources say
+  - Gikuyu Oral Literature (Wanjiki Mukabi Kabira and Kerega wa Muthahi, East African Educational
+    Publishers, Nairobi, 1988): "Rugano rwa Wanjiru" ("a lake sacrifice"), told by Nyokabi wa Maithori.
+    Reproduced at bluegecko.org/kenya/tribes/kikuyu/stories-rugano.htm and
+    subsaharanstories.com/stories/rugano-rwa-wanjiru-a-lake-sacrifice. A famine kills the cows and
+    goats; Wanjiru is chosen to be sacrificed to God so the rain can fall. In this version she wakes
+    up back among her people, with her livestock. There is no warrior.
+  - Paul Radin, African Folktales (via a quiz page that summarises it): she is placed in the middle of
+    a circle and gradually sinks into the ground.
+  - Wikipedia, "Wanjiru, Sacrificed by Her People" (cites Howard Sherman, 2014; the tale was told to
+    a colonial-era camp by a Kikuyu visitor after 1906): the search summary says a young warrior who
+    loved her goes to the place where she sank, SINKS INTO THE EARTH AFTER HER and follows her trail
+    into the underworld. Other search summaries of the same account say he is not an Orpheus: he makes
+    no fatal mistake and they both come back, he tells her people they treated her shamefully, and he
+    marries her, though he grudgingly pays her bride price.
+  - Mythlok (a modern retelling, no scholarly source given): a warrior who loved her chants sacred
+    words and brings her back from the earth.
+
+What this film follows
+  - Drought, the elders deciding on a sacrifice, her family reluctantly agreeing, the rain: documented.
+  - Sinking into the ground: documented (Radin; the Wikipedia account).
+  - A young warrior who loves her and brings her back: documented (the Wikipedia account; Mythlok).
+  - Telling her people they treated her shamefully, then marrying her and grudgingly paying the bride
+    price: reported in search summaries of the Wikipedia account.
+  - "Chants sacred words": found ONLY in the Mythlok retelling. The better-documented account has him
+    follow her down instead. The script keeps the chant because it was approved that way. If you want
+    the more documented version, the lines "He stands where she vanished and chants sacred words. The
+    earth gives her back." would become something like "He goes to where she vanished, and sinks after
+    her. He follows her trail through the dark, and brings her back." That needs a new voice take and a
+    re-render of shots 13 to 15.
+
+Left out because it could not be confirmed
+  - the warrior's name (the name "Kamau" appears in no Wanjiru source)
+  - a medicine man or any named elder
+  - any link between this story and the sacred mugumo fig tree
+  - the lake: the printed version is a LAKE sacrifice, which this film does not show
+
+Framing that is mine, not the sources'
+  - the word "sang" in the last line (the sources say "chants")
+  - the visual details: her walking out and climbing out, the rivers as dust, the vultures
+
+-------------------------------------------------------------------------------
+COSTUME AND SETTING (v2)
+
+All of it is caricature, inspired by what could be found, and none of it is a documentary record.
+These details were checked through search summaries; the pages could not be read in full.
+  - Women: a goat-hide skirt and a girl's leather apron are documented in Kikuyu collections
+    (Horniman Museum). The v1 printed-cloth dresses looked wrong for a legend, so v2 uses hide wraps
+    with beadwork.
+  - Ear ornaments: pre-colonial Agikuyu women are documented wearing ear ornaments on the cartilage and
+    on the lobe (Africa Design Review); wooden ear discs were worn at initiation (Pitt Rivers Museum).
+    The large beaded ear discs are my interpretation of that.
+  - Warriors: a ca. 1911 photograph caption says a Kikuyu warrior decorated his head with a feather
+    headdress. I found NO source for braided, ochre-coated hair for Kikuyu warriors (that is Maasai and
+    Samburu), so v1's ochre braids were removed and v2 uses ostrich-style plumes.
+  - Elders: a fly whisk on a wooden handle, made of a cow or horse tail, is documented as a status
+    object of senior elders (National Museums of Kenya), so the Elder carries one in v2.
+  - Beadwork patterns: the triangle bands are a general East African beadwork motif; I did not find a
+    Kikuyu-specific source for them. v1's Greek-key hem borders were a mistake (a Greek motif in a Kikuyu
+    story) and are gone.
+  - NOT supported by anything I found: the beaded headband, the knotted green headwrap, and the
+    specific bead colours. They remain as design choices.
+  - Round houses with conical thatch and raised granaries: standard for the region; Mount Kenya is the
+    Kikuyu homeland's mountain.

@@ -1,7 +1,7 @@
 """Props, extras and effects for the Wanjiru story. Same ink, same flat palette."""
 from rig import *
 from kit import _normals
-from cast import barbed, tear, sweat, bead_disc, band_strip, braid_rope, cloth_pattern, bead_arc, bead_collar
+from cast import barbed, tear, sweat, bead_disc, band_strip, braid_rope, cloth_pattern, bead_arc, bead_collar, bead_band, hide_texture
 
 # =============================================================== HELD PROPS (drawn along +x from the grip)
 def prop_part(name):
@@ -41,6 +41,17 @@ def prop_part(name):
             svg.add('<circle cx="472" cy="-6" r="5" fill="%s"/>' % INK, sparkle(446, -16, 8))
             svg.add('</g>')
         return part("prop_staff", 560, 120, (130, 60), d, pad=40)
+    if name == "whisk":
+        def d(svg):
+            svg.add('<g transform="translate(0 70)">')
+            blob(svg, capsule((-120, 0), (150, 0), 14, 12), GOLD_D, 61, line=3.4)
+            svg.add(*ticks((-120, -5, 150, 5), 14, 62, ln=8, ang=0, spread=5, w=1.5))
+            for k in range(5): svg.add(ink([(40 + k * 18, -9), (46 + k * 18, 9)], w=3, seed=63 + k, color=FINE))
+            tail = [(150, -16), (230, -48), (330, -30), (380, 20), (330, 72), (240, 80), (150, 16)]
+            blob(svg, tail, CREAM, 70, shade_poly=halfplane((250, 0), 0), shade_col=CREAM_D, line=3.8,
+                 extra=lambda c: [ink([(160 + k * 14, -6 + (k % 3) * 8), (300 + k * 6, -30 + k * 11)], w=2.4, seed=71 + k, color=FINE, op=0.8, taper=0.5) for k in range(10)] + dash_rows((150, -50, 390, 90), 72, gap=11, dash=14, slant=10, color=FINE, op=0.4, w=1.8))
+            svg.add('</g>')
+        return part("prop_whisk", 420, 150, (60, 70), d, pad=40)
     if name == "calabash":
         def d(svg):
             body = ellipse_pts(0, 24, 44, 48, 16, seed=5, lump=0.03); neck = ellipse_pts(0, -34, 20, 28, 12, seed=6)
@@ -74,7 +85,7 @@ def goat(frame=0, big=False):
 
 # =============================================================== EXTRAS (single drawings, fewer marks, same line)
 VCOL = [(COBALT, COBALT_D), (GOLD, GOLD_D), (GREEN, GREEN_D), (CREAM, CREAM_D)]
-VAR_NAMES = ["big ear discs", "knotted headwrap", "bald, giant brows", "ochre braids", "child", "huge nose"]
+VAR_NAMES = ["big ear discs", "knotted headwrap", "bald, giant brows", "feather band", "child", "huge nose"]
 
 def villager(var=0, pose="stand"):
     col, cold = VCOL[var % 4]
@@ -85,8 +96,8 @@ def villager(var=0, pose="stand"):
         for k, lx in enumerate([116, 178]):
             blob(svg, capsule((lx, 300), (lx + (k * 2 - 1) * 6, 420), 32, 26), SKIN, sd + k, shade_poly=halfplane((lx, 300), 262), shade_col=SKIN_D, line=3.4)
         dress = [(92, 176), (208, 176), (236, 320), (62, 320)]
-        blob(svg, dress, col, sd + 3, shade_poly=halfplane((130, 0), 262), shade_col=cold, line=3.8,
-             extra=cloth_pattern((60, 190, 240, 320), sd + 4, a=CREAM if col != CREAM else GOLD, b=GOLD if col != GOLD else COBALT, c=GREEN if col != GREEN else COBALT))
+        blob(svg, dress, GOLD_D, sd + 3, shade_poly=halfplane((130, 0), 262), shade_col=shade(GOLD_D, 0.5), line=3.8,
+             extra=lambda c: hide_texture((60, 180, 240, 320), sd + 4) + bead_band(58, 286, 242, 34, sd + 5, base=CREAM, cols=(col, GOLD, GREEN) if col != GOLD else (COBALT, GREEN, CREAM)))
         # arms by pose
         def arm(sx, up, side):
             if pose in ("sing", "cheer"):
@@ -134,9 +145,10 @@ def villager(var=0, pose="stand"):
                 svg.add(fillp(P, CREAM), ink(np.vstack([P, P[:1]]), w=2.2, seed=sd + 82 + k))
             svg.add(*ticks((96, 40, 204, 76), 10, sd + 84, ln=5, ang=100, w=1.6, op=0.6))
         elif var == 3:
-            cap = np.array([(82, 108), (88, 60), (150, 30), (212, 60), (218, 108), (198, 76), (150, 60), (102, 76)])
-            blob(svg, cap, GOLD, sd + 86, shade_poly=halfplane((130, 0), 262), shade_col=GOLD_D, line=3.4)
-            for k, (x0, x1) in enumerate([(88, 64), (104, 84), (196, 216), (212, 236)]): braid_rope(svg, (x0, 90), (x1, 170), 14, sd + 88 + k)
+            hair = np.array([(82, 108), (88, 62), (150, 36), (212, 62), (218, 108), (198, 80), (150, 66), (102, 80)])
+            svg.add(fillp(hair, INK), outline(hair, w=3, seed=sd + 86)); band_strip(svg, [(86, 86), (150, 70), (214, 86)], 18, sd + 87, base=COBALT, dcols=(CREAM, GOLD, GREEN))
+            from cast import feather
+            for k, (dang, bd) in enumerate(((-26, -0.25), (0, 0.0), (26, 0.25))): feather(svg, 150 + dang * 1.5, 70, -90 + dang, 78, 13, sd + 88 + k * 20, CREAM if k % 2 else CREAM_D, CREAM_D, tip=INK, bend=bd)
         elif var == 4:
             svg.add(fillp(np.array([(100, 56), (150, 40), (200, 56), (196, 70), (150, 58), (104, 70)]), INK))
         elif var == 5:
@@ -264,7 +276,8 @@ def dust_puff(k=0):
         rng = np.random.default_rng(51000 + k)
         for j in range(6):
             c = ellipse_pts(100 + (j - 3) * 34 + rng.uniform(-10, 10), 110 + rng.uniform(-14, 14), rng.uniform(30, 52), rng.uniform(22, 36), 12, seed=j, lump=0.1)
-            blob(svg, c, GOLD_L, 51010 + j + k * 7, shade_poly=halfplane((100, 120), 0), shade_col=GOLD, line=3.0)
+            svg.add(fillp(jitter_poly(c, 51010 + j + k * 7, 1.4), GOLD_L, 0.72))           # soft flat puff, no heavy outline
+            svg.add(fillp(ellipse_pts(c[:, 0].mean(), c[:, 1].mean() + 8, 24, 10, 10), GOLD, 0.35))
     return part("dust%d" % (k % 3), 240, 180, (120, 110), d, pad=30)
 
 def mud_splash():

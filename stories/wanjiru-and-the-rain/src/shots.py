@@ -8,10 +8,11 @@ import sets as SETS
 FPS = 30
 AUD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio") + os.sep
 WORDS = json.load(open(AUD + "words.json"))
-TOTAL = 40.0
+TOTAL = round(WORDS[-1]["e"] + 0.6, 2)       # the voice is not sped up; the video is as long as it needs to be
+REF_LEN = 40.0                                # length of the reference take the shot list was first timed on
 # the shot list was first timed on a reference take (words_melissa.json); TW maps any time on that take to the current take's words
 _REF = json.load(open(AUD + "words_melissa.json"))
-_xo = np.array([0.0] + [w["s"] for w in _REF] + [TOTAL]); _xn = np.array([0.0] + [w["s"] for w in WORDS] + [TOTAL])
+_xo = np.array([0.0] + [w["s"] for w in _REF] + [REF_LEN]); _xn = np.array([0.0] + [w["s"] for w in WORDS] + [TOTAL])
 def TW(t): return float(np.interp(t, _xo, _xn))
 
 def ease(x): x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
@@ -36,7 +37,7 @@ def face(lt, keys, blink_every=1.5, blink_off=0.4):
     return e
 
 # word times -> clause boundaries (start of each clause's first word, nudged a hair earlier)
-B_OLD = [0.0, 1.85, 3.35, 5.85, 7.15, 8.45, 10.75, 12.75, 14.95, 17.75, 19.95, 21.75, 24.85, 27.55, 28.95, 30.95, 32.55, 34.05, 36.85, 38.35, TOTAL]
+B_OLD = [0.0, 1.85, 3.35, 5.85, 7.15, 8.45, 10.75, 12.75, 14.95, 17.75, 19.95, 21.75, 24.85, 27.55, 28.95, 30.95, 32.55, 34.05, 36.85, 38.35, REF_LEN]
 B = [round(TW(b), 3) for b in B_OLD[:-1]] + [TOTAL]
 
 class Shot:
@@ -69,8 +70,8 @@ def sink_entry(f, expr="fear", arms=None, s=0.62, extra=None):
     if extra: pose.update(extra)
     return ("SINK", char_layers("wan", (HX, feet_y), s, pose), (HX, HY), RX, RY)
 
-VPOS = [(300, 2170, "sing", 0), (470, 2240, "sing", 1), (1050, 2240, "clap", 2), (1230, 2170, "sing", 3), (150, 2260, "sing", 4), (1370, 2250, "clap", 5)]
-def crowd(t, pose=None, n=6, s=0.78, dy=0, order=None, weep_phase=0):
+VPOS = [(290, 2240, "sing", 0), (1240, 2230, "clap", 3), (90, 2330, "sing", 1), (1420, 2320, "sing", 5), (470, 2350, "clap", 2), (1050, 2350, "sing", 4)]
+def crowd(t, pose=None, n=4, s=1.25, dy=0, order=None, weep_phase=0):
     out = []
     for k, (x, y, po, var) in enumerate(VPOS[:n]):
         out.append(P(villager(var, pose or po), x, y + dy + bob(t, 1.9, 7, k * 1.3), s))
@@ -98,7 +99,7 @@ def chant_rings(t, x, y, t0, n=3):
     out = []
     for k in range(n):
         u = ((t - t0) * 1.1 + k / n) % 1.0
-        out.append(P(ring("chant", k % 3), x, y - u * 260, 0.5 + u * 1.7) + (1.0,))
+        out.append(P(ring("chant", k % 3), x, y - u * 120, 1.5 + u * 2.0) + (1.0,))
     return out
 
 # 1 -------------------------------------------------------------------------
@@ -116,7 +117,7 @@ def s1(t, lt, d):
 @shot(1, "village_dry", "MED", "villagers singing; her mother among them, weeping", "joy / grief", "villagers clap and sing; the mother holds her face and rocks", "drift along the crowd", blur=0)
 def s2(t, lt, d):
     cam = camlerp((520, 1950, 1.18, 0), (780, 1950, 1.28, 0), lt / d)
-    act = [P(villager(1, "sing"), 230, 2280 + bob(t, 2.0, 8, 1), 1.0), P(villager(3, "clap"), 1000, 2260 + bob(t, 2.2, 8, 2), 1.0), P(villager(5, "sing"), 1250, 2290 + bob(t, 1.9, 8, 3), 1.0)]
+    act = [P(villager(1, "sing"), 200, 2300 + bob(t, 2.0, 8, 1), 1.5), P(villager(3, "clap"), 1060, 2280 + bob(t, 2.2, 8, 2), 1.5), P(villager(5, "sing"), 1330, 2310 + bob(t, 1.9, 8, 3), 1.5)]
     act += char_layers("mum", (640, 2330), 0.7, dict(expr=face(lt, [(0, "grief"), (0.8, "shock"), (1.2, "grief")], 9), armR=(-60 + 8 * math.sin(lt * 7), 100, "open"), armL=(30, 60, "open"), head_tilt=4 * math.sin(lt * 5), breathe=breath(t, 1.4, 0.02)))
     return cam, act + vultures(t)
 
@@ -124,7 +125,7 @@ def s2(t, lt, d):
 @shot(2, "village_dry", "CU", "Wanjiru", "fear > grief > resigned", "her face; she blinks and breathes while the village sings behind", "slow push-in", blur=5)
 def s3(t, lt, d):
     cam = camlerp((700, 1060, 1.55, 0), (700, 1010, 1.85, 0), lt / d)
-    act = [BG(e) for e in crowd(t, n=4, s=0.9, dy=-120)]
+    act = [BG(e) for e in crowd(t, n=4, s=1.5, dy=-200)]
     ex = face(lt, [(0, "fear"), (0.7, "grief"), (1.5, "neutral"), (2.1, "grief")], 1.3)
     act += char_layers("wan", (700, 2480), 1.5, dict(expr=ex, armR=(-5, 20, "open"), armL=(5, 20, "open"), breathe=breath(t, 0.9, 0.012), head_tilt=3 * math.sin(lt * 2.5)))
     return cam, act
@@ -156,7 +157,7 @@ def s6(t, lt, d):
     cam = (700, 1330, z, 0)
     act = [BG(P(villager(2, "stand"), 1180, 2350, 1.4)), BG(P(villager(1, "stand"), 260, 2380, 1.4))]
     ex = face(lt, [(0, "smug"), (0.6, "anger"), (sac - 0.1, "anger"), (sac + 0.5, "neutral")], 1.4)
-    act += char_layers("eld", (700, 2540), 1.55, dict(expr=ex, armR=(-8, 70, "grip"), propR="staff", prop_rot=-90, armL=(15, 40, "open"), head_tilt=-4 + 3 * math.sin(lt * 4), breathe=breath(t, 0.8, 0.012)))
+    act += char_layers("eld", (700, 2540), 1.55, dict(expr=ex, armR=(-8, 70, "grip"), propR="whisk", prop_rot=-75, armL=(15, 40, "open"), head_tilt=-4 + 3 * math.sin(lt * 4), breathe=breath(t, 0.8, 0.012)))
     return cam, act
 
 # 7 -------------------------------------------------------------------------
@@ -173,7 +174,7 @@ def s7(t, lt, d):
 def s8(t, lt, d):
     cam = camlerp((600, 1850, 0.9, 0), (780, 1830, 1.0, 0), lt / d)
     opens = TW(14.2) - B[7]
-    x = lerp(240, HX, ease(lt / (opens + 0.2)))
+    x = lerp(400, HX, ease(lt / (opens + 0.2)))
     act = []
     stage = min(3, int(lt / (d / 3.4)))
     act.append(P(crackset(stage), HX, HY + 20, 1.5) + (1.0,))
@@ -181,8 +182,10 @@ def s8(t, lt, d):
         u = ease((lt - opens + 0.1) / 0.6)
         hb, hf = hole("back"), hole("front")
         act += [P(hb, HX, HY, HS * u), P(hf, HX, HY, HS * u)]
-    act += char_layers("wan", (x, 2250 + bob(t, 3.2, 8) * 0.5), 0.62, dict(expr=face(lt, [(0, "neutral"), (1.4, "fear")], 1.3), armR=(-8, 30, "open"), armL=(8, 30, "open"), lean=2 * math.sin(lt * 6)))
-    act += crowd(t, n=6, s=0.7) + vultures(t)
+    walking = lt < opens + 0.15
+    act += char_layers("wan", (x, 2250), 0.62, dict(expr=face(lt, [(0, "neutral"), (1.4, "fear")], 1.3), armR=(-8 + 10 * math.sin(lt * 8), 30, "open"), armL=(8 - 10 * math.sin(lt * 8), 30, "open"),
+                                                  walk=(lt * 8.0 if walking else None)))
+    act += crowd(t, n=4, s=1.15) + vultures(t)
     return cam, act
 
 # 9 -------------------------------------------------------------------------
@@ -195,7 +198,7 @@ def s9(t, lt, d):
     act = [hb, sink_entry(f, ex, dict(armR=(lerp(-40, -155, ease(lt / 1.4)), 20, "open"), armL=(lerp(40, 155, ease(lt / 1.4)), 20, "open"))), hf]
     for k, tt in enumerate([TW(15.8), TW(16.4), TW(17.2)]):
         if 0 < t - tt < 0.35: act.append(P(dust_puff(k), HX + (k - 1) * 90, HY + 40, 0.9 + (t - tt)))
-    act += crowd(t, n=4, s=0.85, dy=40)
+    act += crowd(t, n=2, s=1.3, dy=40)
     return cam, act
 
 # 10 ------------------------------------------------------------------------
@@ -223,7 +226,7 @@ def s11(t, lt, d):
     cam = camlerp((760, 1850, 0.92, 0), (760, 1780, 1.04, 0), lt / d)
     hb, hf = hole_actors()
     act = [hb, sink_entry(0.9, "grief", dict(armR=(-20, 20, "open"), armL=(20, 20, "open"))), hf]
-    act += crowd(t, pose="weep", n=6, s=0.78)
+    act += crowd(t, pose="weep", n=4, s=1.3)
     f0 = TW(20.9)
     flash = 1.0 if f0 <= t < f0 + 0.1 else (0.5 if f0 + 0.1 <= t < f0 + 0.18 else 0.0)
     if f0 - 0.1 <= t < f0 + 0.4: act.append(P(lightning(0), 1150, 700, 2.2) + (0.5,))
@@ -233,7 +236,7 @@ def s11(t, lt, d):
 @shot(11, "village_storm", "CU", "the Warrior, the hole and the villagers blurred behind him", "grim > anger > grief", "rain streams down his face; his jaw works; he is the only one not singing", "slow push-in, rain in foreground", blur=5)
 def s12(t, lt, d):
     cam = camlerp((700, 1360, 1.0, 0), (700, 1300, 1.2, 0), lt / d)
-    act = [BG(e) for e in crowd(t, pose="weep", n=5, s=0.95, dy=-60)]
+    act = [BG(e) for e in crowd(t, pose="weep", n=4, s=1.5, dy=-160)]
     ex = face(lt, [(0, "neutral"), (0.6, "grief"), (1.5, "anger"), (2.4, "grief")], 2.2)
     act += char_layers("war", (700, 2560), 1.3, dict(expr=ex, armR=(-3, 20, "fist"), armL=(3, 20, "fist"), breathe=breath(t, 1.2, 0.02), head_tilt=2 * math.sin(lt * 3)))
     return cam, act, {"rain": 1.0}
@@ -245,11 +248,11 @@ def s13(t, lt, d):
     hb, hf = hole_actors(0.8)
     hb = P(hole("back"), HX, HY + 60, 0.8); hf = P(hole("front"), HX, HY + 60, 0.8)
     act = [hb, hf]
-    act += [P(villager(k, "weep"), x, y + bob(t, 1.2, 4, k), 0.7) for k, (x, y) in enumerate([(240, 2230), (410, 2290), (1120, 2290), (1290, 2230)])]
+    act += chant_rings(t, HX, 1420, B[12] + 0.3)
+    act += [P(villager(k, "weep"), x, y + bob(t, 1.2, 4, k), 1.2) for k, (x, y) in enumerate([(190, 2250), (390, 2340), (1130, 2340), (1330, 2250)])]
     rise = snapv(lt, 0.2, 20, -150)
     ex = face(lt, [(0, "anger"), (0.6, "joy"), (1.4, "anger"), (2.0, "joy")], 9)
     act += char_layers("war", (HX, 2250), 0.78, dict(expr=ex, armR=(rise, 20, "open"), armL=(-rise, 20, "open"), head_tilt=-6 + 3 * math.sin(lt * 7), breathe=breath(t, 1.6, 0.025)))
-    act += chant_rings(t, HX, 1620, B[12] + 0.3)
     return cam, act, {"rain": 1.0}
 
 # 14 ------------------------------------------------------------------------
@@ -288,7 +291,7 @@ def s16(t, lt, d):
     cam = camlerp((700, 1320, 1.05, 0), (700, 1290, 1.3, 0), lt / d)
     turn = 0.4
     act = [BG(P(villager(2, "stand"), 1180, 2350, 1.4))]
-    act += [BG(e) for e in char_layers("eld", (1180, 2420), 1.0, dict(expr=face(lt, [(0, "neutral"), (turn + 0.3, "shock")], 9), armR=(-8, 70, "grip"), propR="staff", prop_rot=-90, lean=snapv(lt, turn + 0.3, 0, 8)), flipx=True)]
+    act += [BG(e) for e in char_layers("eld", (1180, 2420), 1.0, dict(expr=face(lt, [(0, "neutral"), (turn + 0.3, "shock")], 9), armR=(-8, 70, "grip"), propR="whisk", prop_rot=-75, lean=snapv(lt, turn + 0.3, 0, 8)), flipx=True)]
     ex = face(lt, [(0, "neutral"), (turn, "anger")], 9)
     act += char_layers("war", (620, 2560), 1.3, dict(expr=ex, armR=(-3, 20, "fist"), armL=(3, 20, "fist"), head_tilt=snapv(lt, turn, 8, -4), head_dx=snapv(lt, turn, 40, 0), breathe=breath(t, 2.0, 0.025)))
     return cam, act, {"rain": 0.45}
@@ -298,11 +301,11 @@ def s16(t, lt, d):
 def s17(t, lt, d):
     cam = camlerp((760, 1930, 1.05, 0), (840, 1880, 1.22, 0), lt / d)
     hit = TW(33.3) - B[16]
-    act = [P(villager(1, "weep"), 1330, 2300 + bob(t, 1.4, 4), 0.7), P(villager(3, "weep"), 170, 2310 + bob(t, 1.4, 4, 1), 0.7)]
+    act = [P(villager(1, "weep"), 1350, 2300 + bob(t, 1.4, 4), 1.15), P(villager(3, "weep"), 150, 2310 + bob(t, 1.4, 4, 1), 1.15)]
     jab = snapv(lt, hit - 0.15, -50, -18)
     act += char_layers("war", (460, 2330), 0.85, dict(expr=face(lt, [(0, "anger")], 9), armR=(jab, 20, "point"), armL=(10, 40, "fist"), lean=snapv(lt, hit - 0.15, -2, 5), breathe=breath(t, 2.0, 0.02)))
     rec = snapv(lt, hit, 0, 12)
-    act += char_layers("eld", (1010 + snapv(lt, hit, 0, 60), 2380), 0.95, dict(expr=face(lt, [(0, "neutral"), (hit - 0.1, "shock")], 9), armR=(-8, 70, "grip"), propR="staff", prop_rot=-90 + rec, armL=(snapv(lt, hit, 15, 120), 40, "open"), lean=rec), flipx=True)
+    act += char_layers("eld", (1010 + snapv(lt, hit, 0, 60), 2380), 0.95, dict(expr=face(lt, [(0, "neutral"), (hit - 0.1, "shock")], 9), armR=(-8, 70, "grip"), propR="whisk", prop_rot=-75 + rec, armL=(snapv(lt, hit, 15, 120), 40, "open"), lean=rec), flipx=True)
     return cam, act, {"rain": 0.35}
 
 # 18 ------------------------------------------------------------------------
@@ -312,7 +315,7 @@ def s18(t, lt, d):
     act = []
     for k in range(2):
         gx = lerp(200 - k * 170, 700 - k * 150, ease(lt / 1.6))
-        act.append(P(goat(), gx, 2330 + bob(t, 2.6, 6, k * 1.7), 0.8))
+        act.append(P(goat(), gx, 2370 + bob(t, 2.6, 6, k * 1.7), 1.25))
     act += char_layers("war", (560, 2270), 0.78, dict(expr=face(lt, [(0, "neutral"), (0.8, "anger"), (1.8, "grief")], 1.6), armR=(-30, 80, "grip"), propR="calabash", prop_rot=0, armL=(10, 30, "open"), head_tilt=-5, lean=3))
     act += char_layers("eld", (1000, 2320), 0.9, dict(expr=face(lt, [(0, "smug"), (1.2, "joy"), (2.0, "smug")], 9), armR=(-30 + 12 * math.sin(lt * 5), 80, "open"), armL=(10 + 8 * math.sin(lt * 5), 80, "open"), head_tilt=-4), flipx=True)
     act += char_layers("wan", (1280, 2300), 0.7, dict(expr=face(lt, [(0, "smug"), (1.0, "joy"), (2.0, "smug")], 9), armR=(-12, 30, "open"), armL=(10, 30, "open")), flipx=True)
@@ -323,7 +326,7 @@ def s18(t, lt, d):
 @shot(18, "village_dry", "MED", "memory: the village singing to give her away", "joy / grief", "villagers sing and clap in the dust as Wanjiru stands among them; push-in", "slow push-in")
 def s19(t, lt, d):
     cam = camlerp((760, 1980, 1.1, 0), (760, 1930, 1.3, 0), lt / d)
-    act = [P(villager(k, "sing"), x, 2300 + bob(t, 2.0, 8, k), 0.95) for k, x in enumerate([260, 450, 1060, 1260])]
+    act = [P(villager(k, "sing"), x, 2330 + bob(t, 2.0, 8, k), 1.4) for k, x in enumerate([190, 420, 1110, 1340])]
     act += char_layers("wan", (760, 2330), 0.75, dict(expr="grief", armR=(-5, 30, "open"), armL=(5, 30, "open"), breathe=breath(t, 1.0, 0.012)))
     act += char_layers("eld", (1500, 2330), 0.7, dict(expr="joy", armR=(-120, 40, "open"), armL=(120, 40, "open")), flipx=True)
     return cam, act + vultures(t)

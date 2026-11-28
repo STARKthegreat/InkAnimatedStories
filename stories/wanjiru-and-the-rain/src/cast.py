@@ -93,6 +93,55 @@ def cloth_pattern(poly_bbox, seed, a=CREAM, b=GOLD, c=GREEN):
             out.append(ink(D, w=1.8, seed=int(xx * 7 + yy), closed=True, color=FINE, op=0.7))
     return out
 
+
+def bead_band(x0, y, x1, h, seed, base=CREAM, cols=(COBALT, GOLD, GREEN), ink_col=INK):
+    """Beadwork band of alternating triangles (an East African beadwork motif); replaces the Greek-key border."""
+    out = [fillp(np.array([(x0, y), (x1, y), (x1, y + h), (x0, y + h)]), base)]
+    n = max(2, int((x1 - x0) / (h * 0.9))); w = (x1 - x0) / n
+    for i in range(n):
+        xa = x0 + i * w
+        up = np.array([(xa, y + h), (xa + w / 2, y + h * 0.12), (xa + w, y + h)])
+        dn = np.array([(xa + w / 2, y), (xa + w * 1.5, y), (xa + w, y + h * 0.88)])
+        out.append(fillp(up, cols[i % len(cols)]))
+        if xa + w * 1.5 <= x1 + 1: out.append(fillp(dn, cols[(i + 1) % len(cols)]))
+    for r_ in (y + h * 0.08, y + h * 0.92):
+        out += ['<circle cx="%.1f" cy="%.1f" r="1.8" fill="%s"/>' % (x0 + k * 9, r_, INK) for k in range(int((x1 - x0) / 9))]
+    out.append(ink([(x0, y), (x1, y)], w=2.6, seed=seed, color=ink_col, op=0.9)); out.append(ink([(x0, y + h), (x1, y + h)], w=2.6, seed=seed + 1, color=ink_col, op=0.9))
+    return out
+
+def hide_texture(bbox, seed):
+    """Goat-hide look: short dash rows like hair, a few darker patches."""
+    x0, y0, x1, y1 = bbox; rng = np.random.default_rng(seed); out = dash_rows(bbox, seed + 1, gap=14, dash=10, slant=70, color=INK, op=0.45, w=2.0)
+    for k in range(int((x1 - x0) * (y1 - y0) / 24000) + 2):
+        out.append(fillp(ellipse_pts(rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(14, 30), rng.uniform(10, 22), 10, seed=k), shade(GOLD_D, 0.55), 0.7))
+    return out
+
+def deltoid(svg, x, y, r, seed, side=-1):
+    """Rounded skin shoulder drawn on the body; the bare arm's open shoulder end merges into it."""
+    P_ = ellipse_pts(x, y, r, r * 0.95, 14, seed=seed, lump=0.03)
+    d = pathd(jitter_poly(P_, seed, 0.4)); svg.add('<path d="%s" fill="%s"/>' % (d, SKIN)); cid = svg.clip(d)
+    svg.clipped(cid, [fillp(halfplane((x, y), 262 if side < 0 else 280), SKIN_D) if side < 0 else '', fillp(ellipse_pts(x - side * r * 0.2, y - r * 0.4, r * 0.4, r * 0.25, 8), SKIN_L)])
+    a0, a1 = (math.radians(120), math.radians(300)) if side < 0 else (math.radians(240), math.radians(420))
+    arc = [(x + r * math.cos(a), y + r * 0.95 * math.sin(a)) for a in np.linspace(a0, a1, 12)]
+    svg.add(ink(arc, w=3.6, seed=seed + 5, taper=0.3, taper_px=24))
+
+def feather(svg, x0, y0, ang_deg, L, w, seed, col=CREAM, col_d=CREAM_D, tip=None, bend=0.0):
+    """One soft ostrich-style plume: curved spine, fluffy rounded body, dark tip, barb ticks."""
+    a = math.radians(ang_deg); u = np.array([math.cos(a), math.sin(a)]); nn = np.array([-u[1], u[0]])
+    base = np.array([x0, y0], float); ts = np.linspace(0, 1, 16)
+    spine = np.array([base + u * L * t_ + nn * bend * L * t_ ** 2 for t_ in ts])
+    tan = np.gradient(spine, axis=0); tan /= (np.hypot(tan[:, 0], tan[:, 1])[:, None] + 1e-9); nrm = np.stack([-tan[:, 1], tan[:, 0]], 1)
+    wid = np.array([w * (math.sin(math.pi * min(t_ * 0.92 + 0.08, 1.0)) ** 0.55) * (0.55 + 0.45 * t_) for t_ in ts])
+    P_ = np.vstack([spine + nrm * wid[:, None], (spine - nrm * wid[:, None])[::-1]])
+    blob(svg, P_, col, seed, shade_poly=halfplane(base, ang_deg + 90), shade_col=col_d, line=3.2)
+    svg.add(ink(spine, w=2.6, seed=seed + 1, color=FINE, op=0.9, taper=0.5))
+    for k in range(2, 14):
+        c = spine[k]; nk = nrm[k]; tk = tan[k]
+        svg.add(ink([c, c + (tk * 0.7 + nk) * wid[k] * 0.95], w=1.6, seed=seed + 10 + k, color=FINE, op=0.55, taper=0.5), ink([c, c + (tk * 0.7 - nk) * wid[k] * 0.95], w=1.6, seed=seed + 30 + k, color=FINE, op=0.55, taper=0.5))
+    if tip:
+        tip_poly = np.vstack([spine[12:] + nrm[12:] * wid[12:, None], (spine[12:] - nrm[12:] * wid[12:, None])[::-1]])
+        svg.add(fillp(tip_poly, tip, 0.9))
+
 # ================================================================== WANJIRU
 def wanjiru_head(expr):
     eyes, bdy, btilt, mo, sm, nf, shape = EXPR[expr]
@@ -146,27 +195,34 @@ def wanjiru_head(expr):
         return {}
     return part("wan_head_" + expr, 440, 480, (221, 420), d)
 
-def wanjiru_body():
+def wanjiru_body(feet=True):
     def d(svg):
         sd = 22000
-        cloth = [(148, 112), (254, 112), (290, 156), (294, 330), (316, 620), (340, 950), (66, 950), (90, 620), (110, 330), (114, 156)]
+        torso = [(148, 112), (254, 112), (290, 158), (296, 250), (104, 250), (110, 158)]
+        blob(svg, torso, SKIN, sd, shade_poly=halfplane((190, 0), 268), shade_col=SKIN_D, line=4.0, extra=lambda c: dots((110, 120, 290, 250), 20, sd + 1, r=1.4, op=0.4))
+        wrap = [(116, 232), (284, 232), (298, 330), (316, 620), (340, 950), (66, 950), (90, 620), (104, 330)]
         def tex(cid):
-            e = [fillp(halfplane((190, 0), 268), COBALT_D)]
-            e += cloth_pattern((60, 380, 350, 880), sd + 1, a=CREAM, b=GOLD, c=GREEN)
-            e += meander(60, 900, 350, 44, sd + 2, color=GOLD)
-            sash = np.array([(114, 170), (150, 150), (300, 430), (286, 480)])
-            e += [fillp(sash, GOLD), fillp(sash, GOLD_D, 0.0), ink([(114, 170), (286, 480)], w=2.6, seed=sd + 3), ink([(150, 150), (300, 430)], w=2.6, seed=sd + 4)]
-            e += ticks((60, 130, 350, 950), 40, sd + 5, ln=5, ang=95, spread=20, w=1.5, op=0.4)
+            e = [fillp(halfplane((190, 0), 268), shade(GOLD_D, 0.5))]
+            e += hide_texture((60, 240, 350, 950), sd + 2)
+            e += bead_band(60, 892, 350, 50, sd + 3, base=CREAM, cols=(COBALT, GOLD, GREEN))
             return e
-        blob(svg, cloth, COBALT, sd, extra=tex, line=4.6, pieces=3)
-        band_strip(svg, [(92, 372), (200, 392), (306, 372)], 30, sd + 10, base=CREAM, dcols=(GOLD, COBALT, GREEN))
-        bead_collar(svg, 200, 116, 54, 34, 5, sd + 20, r=6)
-        for k, fx in enumerate([128, 232]):
-            ft = [(fx - 34, 946), (fx + 34, 944), (fx + 48, 966), (fx - 34, 974)]
-            blob(svg, ft, SKIN, sd + 30 + k, shade_poly=halfplane((fx, 960), 0), shade_col=SKIN_D, line=3.4)
-            svg.add(ink([(fx - 30, 948), (fx + 30, 946)], w=7, seed=sd + 36 + k, color=GOLD))
+        blob(svg, wrap, GOLD_D, sd + 4, extra=tex, line=4.6, pieces=3)
+        band_strip(svg, [(98, 340), (200, 362), (304, 340)], 30, sd + 10, base=CREAM, dcols=(GOLD, COBALT, GREEN))
+        bead_collar(svg, 200, 116, 54, 36, 6, sd + 20, r=6)
+        for sx, sg in ((126, -1), (274, 1)): deltoid(svg, sx, 172, 20, sd + 40 + sg, sg)
+        if feet:
+            for k, fx in enumerate([128, 232]): _wan_foot(svg, fx, 960, sd + 30 + k)
         return {"neck": (200, 120), "shL": (126, 166), "shR": (274, 166)}
-    return part("wan_body", 400, 990, (200, 970), d)
+    return part("wan_body" if feet else "wan_body_nf", 400, 990, (200, 970), d)
+
+def _wan_foot(svg, fx, fy, seed):
+    ft = [(fx - 34, fy - 14), (fx + 34, fy - 16), (fx + 50, fy + 6), (fx - 34, fy + 14)]
+    blob(svg, ft, SKIN, seed, shade_poly=halfplane((fx, fy + 4), 0), shade_col=SKIN_D, line=3.4)
+    svg.add(ink([(fx - 30, fy - 12), (fx + 30, fy - 14)], w=7, seed=seed + 6, color=GOLD))
+
+def wanjiru_foot(k):
+    def d(svg): _wan_foot(svg, 50, 40, 22900 + k)
+    return part("wan_foot%d" % k, 100, 80, (50, 30), d, pad=30)
 
 def _bangles(svg, a, n=3, col=GOLD, w=34):
     wx, wy, ang = a["wrist"]
@@ -193,9 +249,10 @@ def warrior_head(expr):
     drop = mo * 66; MY = 394
     def d(svg):
         sd = 24000
-        # long ochre braids fall behind the head
-        for k, (x0, x1) in enumerate([(138, 100), (156, 126), (176, 150), (364, 392), (384, 420), (402, 444)]):
-            braid_rope(svg, (x0, 150), (x1, 440 + (k % 3) * 18), 24, sd + k * 3)
+        # tall feather headdress rising behind the headband (Kikuyu warriors are documented wearing feather headdresses)
+        fan = [(-46, 0.82, -0.30), (-30, 0.94, -0.22), (-15, 1.04, -0.12), (0, 1.1, 0.0), (15, 1.04, 0.12), (30, 0.94, 0.22), (46, 0.82, 0.30)]
+        for k, (dang, lm, bd) in enumerate(fan):
+            feather(svg, 270 + dang * 1.8, 152, -90 + dang * 1.0, 236 * lm, 30, sd + 100 + k * 40, CREAM if k % 2 else CREAM_D, CREAM_D if k % 2 else hexmix(CREAM_D, VIOLET, 0.3), tip=INK, bend=bd)
         neck = np.array([(200, 400), (340, 400), (352, 520), (188, 520)])
         blob(svg, neck, SKIN, sd + 10, shade_poly=halfplane((270, 400), 262), shade_col=SKIN_D, line=4.0)
         head = [(142, 168), (182, 100), (270, 74), (358, 100), (398, 168), (410, 258), (424, 346), (412, 414), (362, 456), (270, 470), (178, 456), (128, 414), (116, 346), (130, 258)]
@@ -213,10 +270,11 @@ def warrior_head(expr):
             E = ellipse_pts(ex, 300, 14, 30, 10)
             blob(svg, E, SKIN, sd + 16 + k, shade_poly=halfplane((ex, 300), 262), shade_col=SKIN_D, line=3.2)
             svg.add(ink(ellipse_pts(ex + (-4 if k == 0 else 4), 338, 9, 9, 10), w=3.2, closed=True, seed=sd + 18 + k, color=CREAM))
-        # ochre cap of braids + cobalt headband
-        cap = np.array([(128, 214), (136, 140), (188, 84), (270, 62), (352, 84), (404, 140), (412, 214), (382, 158), (270, 134), (158, 158)])
-        blob(svg, cap, GOLD, sd + 20, shade_poly=halfplane((236, 0), 262), shade_col=GOLD_D, line=4.0,
-             extra=lambda c: [ink([(270, 66), (180 + k * 24, 190)], w=2.4, seed=sd + 21 + k, color=FINE, op=0.8) for k in range(1, 6)] + dots((130, 70, 410, 200), 50, sd + 22, r=1.6, color=FINE, op=0.5))
+        # close-cropped hair + beaded headband that holds the feathers
+        cap = np.array([(128, 214), (136, 140), (188, 90), (270, 72), (352, 90), (404, 140), (412, 214), (382, 168), (270, 144), (158, 168)])
+        svg.add(fillp(jitter_poly(cap, sd + 20, 0.7), INK)); hc = svg.clip(pathd(cap))
+        svg.clipped(hc, dots((120, 70, 420, 220), 70, sd + 22, r=1.8, color=COBALT_L, op=0.65))
+        svg.add(outline(cap, w=3.6, seed=sd + 21))
         band_strip(svg, [(126, 216), (270, 188), (414, 216)], 32, sd + 23, base=COBALT, dcols=(CREAM, GOLD, GREEN))
         # face: heavy brows, small crowded features
         for (x0, x1, base, sgn) in ((184, 252, 248, -1), (288, 356, 248, 1)):
@@ -237,7 +295,7 @@ def warrior_head(expr):
         if expr in ("shock", "fear"):
             sweat(svg, 396, 210, sd + 90); sweat(svg, 140, 204, sd + 91)
         return {}
-    return part("war_head_" + expr, 540, 560, (270, 505), d)
+    return part("war_head_" + expr, 540, 560, (270, 505), d, pad=260)
 
 def warrior_body():
     def d(svg):
@@ -262,6 +320,7 @@ def warrior_body():
             e += dots((100, 120, 520, 620), 40, sd + 28, r=1.6, op=0.45)
             return e
         blob(svg, torso, SKIN, sd + 30, extra=tex, line=5.0, pieces=3)
+        for sx, sg in ((112, -1), (488, 1)): deltoid(svg, sx, 198, 36, sd + 60 + sg, sg)
         # hide cape across one shoulder, hide skirt, wide belt
         cape = [(92, 150), (230, 100), (420, 380), (440, 560), (330, 520), (140, 330)]
         blob(svg, cape, GOLD_D, sd + 31, shade_poly=halfplane((200, 0), 262), shade_col=shade(GOLD_D, 0.5), line=4.2,
@@ -350,7 +409,7 @@ def elder_body():
             e = [fillp(halfplane((200, 0), 262), shade(GOLD_D, 0.5))]
             e += dash_rows((20, 70, 430, 610), sd + 1, gap=15, dash=11, slant=70, color=INK, op=0.5, w=2.2)
             e += dots((40, 90, 420, 590), 22, sd + 2, r=6, color=GOLD, op=0.8)
-            e += meander(30, 560, 420, 34, sd + 3, color=CREAM)
+            e += bead_band(30, 556, 420, 40, sd + 3, base=CREAM, cols=(COBALT, GOLD, GREEN))
             return e
         blob(svg, cloak, GOLD_D, sd + 4, extra=tex, line=4.6, pieces=3)
         under = [(170, 72), (270, 72), (292, 140), (150, 140)]
@@ -423,19 +482,20 @@ def mother_body():
         for k, fx in enumerate([220, 420]):
             ft = [(fx - 46, 742), (fx + 46, 740), (fx + 66, 764), (fx - 46, 774)]
             blob(svg, ft, SKIN, sd + k, shade_poly=halfplane((fx, 760), 0), shade_col=SKIN_D, line=3.6)
-        wrap = [(204, 76), (436, 76), (536, 180), (588, 372), (600, 570), (566, 750), (76, 750), (40, 570), (52, 372), (104, 180)]
+        torso = [(204, 76), (436, 76), (536, 180), (570, 300), (60, 300), (104, 180)]
+        blob(svg, torso, SKIN, sd + 20, shade_poly=halfplane((250, 0), 262), shade_col=SKIN_D, line=4.6, extra=lambda c: dots((80, 90, 560, 300), 40, sd + 21, r=1.4, op=0.4))
+        wrap = [(70, 280), (570, 280), (590, 372), (602, 570), (566, 750), (76, 750), (38, 570), (50, 372)]
         def tex(cid):
-            e = [fillp(halfplane((250, 0), 262), GREEN_D)] + cloth_pattern((40, 380, 600, 700), sd + 1, a=CREAM, b=GOLD, c=COBALT_L)
-            e += meander(40, 690, 600, 52, sd + 2, color=COBALT)
-            e += ticks((40, 100, 600, 740), 60, sd + 3, ln=5, ang=95, spread=20, w=1.5, op=0.35)
-            e += [ink([(320, 400), (320, 690)], w=2.4, seed=sd + 4, color=FINE, op=0.6)]
+            e = [fillp(halfplane((250, 0), 262), shade(GOLD_D, 0.5))] + hide_texture((40, 290, 600, 750), sd + 1)
+            e += bead_band(40, 690, 600, 56, sd + 2, base=CREAM, cols=(COBALT, GOLD, GREEN))
             return e
-        blob(svg, wrap, GREEN, sd + 5, extra=tex, line=5.0, pieces=3)
+        blob(svg, wrap, GOLD_D, sd + 5, extra=tex, line=5.0, pieces=3)
         top = cr([(66, 392), (320, 424), (574, 392)]); bot = cr([(574, 450), (320, 484), (66, 450)])
         sash = np.vstack([top, bot])
         blob(svg, sash, COBALT, sd + 6, shade_poly=halfplane((320, 470), 0), shade_col=COBALT_D, line=3.8,
              extra=[fillp(np.array([(108 + k * 58, 428 + 8 * math.sin((k / 8) * math.pi)), (132 + k * 58, 410 + 8 * math.sin((k / 8) * math.pi)), (156 + k * 58, 428 + 8 * math.sin((k / 8) * math.pi)), (132 + k * 58, 446 + 8 * math.sin((k / 8) * math.pi))]), [CREAM, GOLD][k % 2]) for k in range(8)])
         bead_collar(svg, 320, 88, 76, 46, 6, sd + 10, r=7)
+        for sx, sg in ((110, -1), (530, 1)): deltoid(svg, sx, 202, 30, sd + 50 + sg, sg)
         return {"neck": (320, 96), "shL": (110, 196), "shR": (530, 196)}
     return part("mum_body", 640, 790, (320, 776), d)
 

@@ -13,7 +13,7 @@ for s, e in zip(st, en):
     if e - s > 2 * keep + 0.02 and s > 0.05:
         a, b = s + keep, e - keep; segs.append(x[int(cur * sr):int(a * sr)]); iv.append((a, b)); cur = b
 segs.append(x[int(cur * sr):]); y = np.concatenate(segs); L = len(y) / sr
-tempo = max(1.0, L / target)
+tempo = max(1.0, L / target) if target > 0 else 1.0   # target 0 = no speed-up
 print("raw %.2f  trimmed %.2f  tempo %.3f" % (len(x) / sr, L, tempo))
 wo = wave.open("/tmp/vo_trim.wav", "wb"); wo.setnchannels(1); wo.setsampwidth(2); wo.setframerate(sr); wo.writeframes(y.astype(np.int16).tobytes()); wo.close()
 af = "loudnorm=I=-15:TP=-1.5:LRA=9" if tempo == 1.0 else "atempo=%f,loudnorm=I=-15:TP=-1.5:LRA=9" % tempo

@@ -1,0 +1,10 @@
+MIX REPORT (objective levels; the mix has not been judged by ear)
+
+speech windows: 35.0 s of 41.8 s
+voice RMS while speaking:             -15.5 dB
+music + effects RMS while speaking:   -32.6 dB   (voice is 17.1 dB above the bed)
+   of which music:                    -37.1 dB   (voice 21.6 dB above)
+   of which effects/beds:             -34.4 dB   (voice 18.9 dB above)
+music RMS in the gaps between words:  -31.9 dB   (the bed comes up 5.3 dB between words)
+effects limited to stay 8 dB under the narrator: none needed
+final mix: integrated -14.8 LUFS, loudness range 2.7 LU, true peak -1.5 dBFS

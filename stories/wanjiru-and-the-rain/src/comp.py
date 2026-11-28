@@ -48,9 +48,14 @@ def char_layers(who, root, scale=1.0, pose=None, flipx=False):
     from props import prop_part
     C = CHAR[who]; pose = pose or {}
     W0 = T(*root) @ S(scale * (-1 if flipx else 1), scale)
-    body = C["body"]()
+    walk = pose.get("walk") if who == "wan" else None
+    body = wanjiru_body(feet=False) if walk is not None else C["body"]()
     br = pose.get("breathe", 0.0); lean = math.radians(pose.get("lean", 0))
-    Mb = T(0, pose.get("body_dy", 0)) @ R(lean) @ S(1.0 + br * 0.4, 1.0 + br) @ T(-body.pivot[0], -body.pivot[1])
+    bob_y = 0.0; sway = 0.0
+    if walk is not None:
+        bob_y = -abs(math.sin(walk)) * 9; sway = math.sin(walk) * 0.035
+        lean = lean + math.sin(walk) * 0.025
+    Mb = T(0, pose.get("body_dy", 0) + bob_y) @ R(lean) @ np.array([[1, sway, 0], [0, 1, 0], [0, 0, 1.0]]) @ S(1.0 + br * 0.4, 1.0 + br) @ T(-body.pivot[0], -body.pivot[1])
     neck, _ = anchor(Mb, body, "neck"); shL, _ = anchor(Mb, body, "shL"); shR, _ = anchor(Mb, body, "shR")
     def arm(side, spec):
         sh = shR if side == "R" else shL
@@ -77,6 +82,13 @@ def char_layers(who, root, scale=1.0, pose=None, flipx=False):
     out = []
     out += arm("L", pose.get("armL", (8, 20, "open")))
     out.append((body, Mb))
+    if walk is not None:
+        stride, lift = 52, 40
+        for k, (fx0, ph) in enumerate(((128, 0.0), (232, math.pi))):
+            f = wanjiru_foot(k); a_ = walk + ph
+            dx = math.sin(a_) * stride; dy = -max(0.0, math.cos(a_)) * lift
+            Mf = T(fx0 - 200 + dx, 988 - 970 + dy) @ T(-f.pivot[0], -f.pivot[1])   # body drawing coords: pivot (200, 970), feet at y 960
+            out.append((f, Mf))
     head = C["head"](pose.get("expr", "neutral"))
     Mh = T(*neck) @ R(lean + math.radians(pose.get("head_tilt", 0))) @ T(pose.get("head_dx", 0), pose.get("head_dy", 0)) @ T(-head.pivot[0], -head.pivot[1])
     out.append((head, Mh))

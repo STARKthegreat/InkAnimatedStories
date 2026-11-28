@@ -76,7 +76,16 @@ def limb(svg, sh, L1, L2, bend, upper_w, fore_w, sleeve, sleeve_shade, skin_fore
         sl = (el[0] + math.cos(a2) * L2 * (sleeve_len - 1), el[1] + math.sin(a2) * L2 * (sleeve_len - 1))
         U2 = capsule(el, sl, upper_w * 1.1, upper_w * 1.3)
         blob(svg, U2, sleeve, seed + 3, shade_poly=halfplane(el, math.degrees(a2) + 180), shade_col=sleeve_shade, line=3.6)
-    blob(svg, U, sleeve, seed + 2, shade_poly=halfplane(sh, math.degrees(a1) + 180), shade_col=sleeve_shade, line=3.8)
+    if sleeve_len > 1.0 or sleeve != SKIN:
+        blob(svg, U, sleeve, seed + 2, shade_poly=halfplane(sh, math.degrees(a1) + 180), shade_col=sleeve_shade, line=3.8)
+    else:
+        # bare arm: no outline across the shoulder end, so it merges into the deltoid on the body
+        Pj = jitter_poly(U, seed + 2, 0.6); dd = pathd(Pj)
+        svg.add('<path d="%s" fill="%s"/>' % (dd, sleeve)); cid = svg.clip(dd)
+        svg.clipped(cid, [fillp(halfplane(sh, math.degrees(a1) + 180), sleeve_shade)])
+        n_ = (len(U) - 2) // 2
+        left, capB, right_rev = U[1:1 + n_], U[1 + n_], U[2 + n_:]
+        svg.add(ink(np.vstack([left, [capB], right_rev]), w=3.8, seed=seed + 4, taper=0.3, taper_px=26))
     for k in range(3):
         t = 0.3 + 0.2 * k
         p = (sh[0] + (el[0] - sh[0]) * t, sh[1] + (el[1] - sh[1]) * t)
@@ -92,9 +101,9 @@ def hand_part(name, pose, lit, scale_=1.0, ring=None, flip=1, seed=0):
 def wide_hand_part(name, pose, lit, s=1.0, ring=None):
     """Simplified hand for wide shots: mitten palm, three bold fingers + thumb, short nails, heavier line."""
     def d(svg):
-        sk = SKIN if lit else SKIN_D; sh = SKIN_D if lit else hexmix(SKIN_D, VIOLET, 0.35)
+        sk = SKIN; sh = SKIN_D if lit else hexmix(SKIN_D, VIOLET, 0.35)
         els = []
-        palm = np.array([(-6, -14), (26, -16), (32, 0), (26, 15), (-6, 13)])
+        palm = np.array([(-9, -8), (8, -15), (27, -16), (32, 0), (26, 15), (8, 14), (-9, 8)])
         if pose in ("fist", "grip"):
             fingers = [((26, -10 + k * 10), 0.0, 14, 13, 1.6) for k in range(3)]
         elif pose == "point":
@@ -114,7 +123,9 @@ def wide_hand_part(name, pose, lit, s=1.0, ring=None):
                 svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (tip[0], tip[1], wd * 0.22, sh))
         th = capsule((4, -12), (14, -30) if pose not in ("fist", "grip") else (22, -20), 13, 11)
         blob(svg, th, sk, 31050, line=3.2)
-        blob(svg, palm, sk, 31060, shade_poly=halfplane((10, 6), 8), shade_col=sh, line=3.6)
+        Pp_ = jitter_poly(palm, 31060, 0.5); dd_ = pathd(Pp_); svg.add('<path d="%s" fill="%s"/>' % (dd_, sk)); cid_ = svg.clip(dd_)
+        svg.clipped(cid_, [fillp(halfplane((10, 6), 8), sh)])
+        svg.add(ink(palm, w=3.6, seed=31061, taper=0.12))   # open at the wrist
         if ring:
             svg.add('<rect x="22" y="-14" width="7" height="12" fill="%s"/>' % ring)
             svg.add(sparkle(25, -12, 5))
