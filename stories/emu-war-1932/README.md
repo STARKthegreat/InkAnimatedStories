@@ -132,7 +132,7 @@ build.sh    rebuild from source
 
 ## Rebuild
 
-Requires `python3` with numpy and Pillow, and `ffmpeg`.
+Requires `python3` with numpy and Pillow, `rsvg-convert` (librsvg) and `ffmpeg`.
 
 ```bash
 ./build.sh

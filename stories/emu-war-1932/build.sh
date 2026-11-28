@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild the video from source: render 22 shots on 4 processes, mix audio, join, mux.
-# Needs: python3 (numpy, pillow), ffmpeg. Drawing uses the pure-Python rig; no rsvg-convert is called by this build.
+# Needs: python3 (numpy, pillow), rsvg-convert (librsvg), ffmpeg.
 set -euo pipefail
 cd "$(dirname "$0")/src"
 OUT=../shots_out
