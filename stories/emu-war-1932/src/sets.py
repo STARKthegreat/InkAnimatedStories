@@ -72,6 +72,8 @@ def build_farm():
         hill = [(-40, 1060), (500, 980), (1000, 1050), (1560, 960), (1560, 1400), (-40, 1400)]
         blob(svg, hill, COBALT_L, 400, shade_poly=halfplane((900, 1000), 100), shade_col=COBALT, line=3.6)
     def mid(svg):
+        ground = [(0, 1640), (1500, 1620), (1500, SH), (0, SH)]
+        blob(svg, ground, GOLD, 480, shade_poly=halfplane((0, 2000), -12), shade_col=GOLD_D, line=4.0)
         # homestead: one long low house with a sloping corrugated roof and a veranda
         house = rect(300, 1420, 1240, 1640)
         blob(svg, house, CREAM, 410, shade_poly=halfplane((800, 1420), 100), shade_col=CREAM_D, line=4.4,
@@ -92,8 +94,6 @@ def build_farm():
         tank = ellipse_pts(1030, 1500, 60, 80, 14)
         blob(svg, tank, COBALT_D, 470, shade_poly=halfplane((1030, 1500), 200), shade_col=INK, line=4.0)
     def fore(svg):
-        ground = [(0, 1640), (1500, 1620), (1500, SH), (0, SH)]
-        blob(svg, ground, GOLD, 480, shade_poly=halfplane((0, 2000), -12), shade_col=GOLD_D, line=4.0)
         for k in range(14):
             x = 40 + k * 110; y = 2300 + (k % 3) * 40
             svg.add(ink([(x, y), (x + 20, y - 60)], w=4, seed=490 + k, color=GOLD_D, taper=0.5))
