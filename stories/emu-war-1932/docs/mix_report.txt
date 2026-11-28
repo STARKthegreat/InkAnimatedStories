@@ -1,0 +1,7 @@
+MIX REPORT (objective levels; not judged by ear)
+
+voice RMS while speaking:  -15.9 dB
+music RMS while speaking:  -34.0 dB (voice 18.1 dB above)
+music RMS between words:   -29.8 dB
+effects limited to stay 8 dB under the narrator: none needed
+final mix: integrated -15.2 LUFS, true peak -1.5 dBFS
