@@ -9,6 +9,10 @@ FPS = 30
 AUD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio") + os.sep
 WORDS = json.load(open(AUD + "words.json"))
 TOTAL = 40.0
+# the shot list was first timed on a reference take (words_melissa.json); TW maps any time on that take to the current take's words
+_REF = json.load(open(AUD + "words_melissa.json"))
+_xo = np.array([0.0] + [w["s"] for w in _REF] + [TOTAL]); _xn = np.array([0.0] + [w["s"] for w in WORDS] + [TOTAL])
+def TW(t): return float(np.interp(t, _xo, _xn))
 
 def ease(x): x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
 def lerp(a, b, x): return a + (b - a) * x
@@ -32,7 +36,8 @@ def face(lt, keys, blink_every=1.5, blink_off=0.4):
     return e
 
 # word times -> clause boundaries (start of each clause's first word, nudged a hair earlier)
-B = [0.0, 1.85, 3.35, 5.85, 7.15, 8.45, 10.75, 12.75, 14.95, 17.75, 19.95, 21.75, 24.85, 27.55, 28.95, 30.95, 32.55, 34.05, 36.85, 38.35, TOTAL]
+B_OLD = [0.0, 1.85, 3.35, 5.85, 7.15, 8.45, 10.75, 12.75, 14.95, 17.75, 19.95, 21.75, 24.85, 27.55, 28.95, 30.95, 32.55, 34.05, 36.85, 38.35, TOTAL]
+B = [round(TW(b), 3) for b in B_OLD[:-1]] + [TOTAL]
 
 class Shot:
     def __init__(self, n, t0, t1, set_, kind, who, expr, action, camera, fn, blur=0, fore=True):
@@ -146,7 +151,7 @@ def s5(t, lt, d):
 # 6 -------------------------------------------------------------------------
 @shot(5, "village_dry", "CU", "the Elder", "smug > stern", "leans on his staff and speaks, giant brows working", "punch-in on 'sacrifice'", blur=5)
 def s6(t, lt, d):
-    sac = 10.1 - B[5]
+    sac = TW(10.1) - B[5]
     z = 1.05 + 0.12 * ease(lt / d) + (0.05 if 0 < lt - sac < 0.12 else 0)
     cam = (700, 1330, z, 0)
     act = [BG(P(villager(2, "stand"), 1180, 2350, 1.4)), BG(P(villager(1, "stand"), 260, 2380, 1.4))]
@@ -167,7 +172,7 @@ def s7(t, lt, d):
 @shot(7, "village_dry", "WIDE", "Wanjiru walks out; cracks spread and the earth opens", "neutral", "she walks to the middle; cracks race across the ground; the pit yawns open", "drift right with her")
 def s8(t, lt, d):
     cam = camlerp((600, 1850, 0.9, 0), (780, 1830, 1.0, 0), lt / d)
-    opens = 14.2 - B[7]
+    opens = TW(14.2) - B[7]
     x = lerp(240, HX, ease(lt / (opens + 0.2)))
     act = []
     stage = min(3, int(lt / (d / 3.4)))
@@ -184,11 +189,11 @@ def s8(t, lt, d):
 @shot(8, "village_dry", "MED", "Wanjiru sinks to her knees, her waist, her shoulders", "fear > shock", "the earth takes her in three beats while the village sings", "push-in as she sinks")
 def s9(t, lt, d):
     cam = camlerp((760, 1950, 1.02, 0), (760, 1830, 1.4, 0), lt / d)
-    f = float(np.interp(t, [B[8], 15.8, 16.4, 17.2, B[9]], [0.0, 0.28, 0.52, 0.84, 0.92]))
+    f = float(np.interp(t, [B[8], TW(15.8), TW(16.4), TW(17.2), B[9]], [0.0, 0.28, 0.52, 0.84, 0.92]))
     hb, hf = hole_actors()
     ex = face(lt, [(0, "fear"), (0.9, "shock"), (2.0, "fear")], 9)
     act = [hb, sink_entry(f, ex, dict(armR=(lerp(-40, -155, ease(lt / 1.4)), 20, "open"), armL=(lerp(40, 155, ease(lt / 1.4)), 20, "open"))), hf]
-    for k, tt in enumerate([15.8, 16.4, 17.2]):
+    for k, tt in enumerate([TW(15.8), TW(16.4), TW(17.2)]):
         if 0 < t - tt < 0.35: act.append(P(dust_puff(k), HX + (k - 1) * 90, HY + 40, 0.9 + (t - tt)))
     act += crowd(t, n=4, s=0.85, dy=40)
     return cam, act
@@ -200,6 +205,7 @@ def s10(t, lt, d):
     act = []
     drops = [(17.95, 700, 2200), (18.25, 880, 2160), (18.5, 600, 2260), (18.7, 960, 2230), (18.85, 760, 2300), (19.0, 560, 2190), (19.1, 1010, 2290), (19.25, 820, 2210),
              (19.35, 660, 2150), (19.45, 930, 2320), (19.55, 740, 2250), (19.65, 1040, 2190), (19.75, 600, 2320), (19.85, 860, 2270)]
+    drops = [(TW(tt), x, y) for tt, x, y in drops]
     for tt, x, y in drops:
         if t >= tt:
             k = int((t - tt) * 8)
@@ -218,8 +224,9 @@ def s11(t, lt, d):
     hb, hf = hole_actors()
     act = [hb, sink_entry(0.9, "grief", dict(armR=(-20, 20, "open"), armL=(20, 20, "open"))), hf]
     act += crowd(t, pose="weep", n=6, s=0.78)
-    flash = 1.0 if 20.9 <= t < 21.0 else (0.5 if 21.0 <= t < 21.08 else 0.0)
-    if 20.8 <= t < 21.3: act.append(P(lightning(0), 1150, 700, 2.2) + (0.5,))
+    f0 = TW(20.9)
+    flash = 1.0 if f0 <= t < f0 + 0.1 else (0.5 if f0 + 0.1 <= t < f0 + 0.18 else 0.0)
+    if f0 - 0.1 <= t < f0 + 0.4: act.append(P(lightning(0), 1150, 700, 2.2) + (0.5,))
     return cam, act, {"rain": 1.0, "flash": flash}
 
 # 12 ------------------------------------------------------------------------
@@ -290,7 +297,7 @@ def s16(t, lt, d):
 @shot(16, "village_storm", "MED", "the Warrior jabs a finger at the Elder", "anger / shock", "he stabs a finger at the Elder, who staggers back; the villagers shrink", "push-in on the Elder's recoil", fore=True)
 def s17(t, lt, d):
     cam = camlerp((760, 1930, 1.05, 0), (840, 1880, 1.22, 0), lt / d)
-    hit = 33.3 - B[16]
+    hit = TW(33.3) - B[16]
     act = [P(villager(1, "weep"), 1330, 2300 + bob(t, 1.4, 4), 0.7), P(villager(3, "weep"), 170, 2310 + bob(t, 1.4, 4, 1), 0.7)]
     jab = snapv(lt, hit - 0.15, -50, -18)
     act += char_layers("war", (460, 2330), 0.85, dict(expr=face(lt, [(0, "anger")], 9), armR=(jab, 20, "point"), armL=(10, 40, "fist"), lean=snapv(lt, hit - 0.15, -2, 5), breathe=breath(t, 2.0, 0.02)))
