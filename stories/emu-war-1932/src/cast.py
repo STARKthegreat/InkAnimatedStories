@@ -82,10 +82,10 @@ def major_head(expr):
         return {}
     return part("maj_head_" + expr, 440, 480, (222, 420), d)
 
-def major_body():
+def major_body(legs=True):
     def d(svg):
         sd = 51000
-        for k, lx in enumerate([188, 260]):
+        for k, lx in (enumerate([188, 260]) if legs else []):
             leg = capsule((lx, 600), (lx + (k * 2 - 1) * 6, 900), 58, 50, bulge=0.05)
             blob(svg, leg, COBALT_D, sd + k, shade_poly=halfplane((lx, 700), 262), shade_col=hexmix(COBALT_D, INK, 0.35), line=3.8)
             blob(svg, [(lx - 46, 896), (lx + 46, 896), (lx + 60, 930), (lx - 46, 936)], INK, sd + 5 + k, line=3.2)
@@ -105,7 +105,7 @@ def major_body():
         col = [(176, 110), (268, 110), (246, 150), (198, 150)]
         blob(svg, col, CREAM, sd + 22, line=3.4)
         return {"neck": (222, 120), "shL": (120, 170), "shR": (322, 170)}
-    return part("maj_body", 440, 660, (222, 610), d)
+    return part("maj_body" if legs else "maj_body_nl", 440, 660, (222, 610), d)
 
 def major_arm(bend, side="R"):
     def d(svg):
@@ -156,10 +156,10 @@ def farmer_head(expr):
         return {}
     return part("far_head_" + expr, 440, 480, (222, 420), d)
 
-def farmer_body():
+def farmer_body(legs=True):
     def d(svg):
         sd = 54000
-        for k, lx in enumerate([192, 254]):
+        for k, lx in (enumerate([192, 254]) if legs else []):
             leg = capsule((lx, 600), (lx + (k * 2 - 1) * 4, 900), 50, 42, bulge=0.06)
             blob(svg, leg, RED_D, sd + k, shade_poly=halfplane((lx, 700), 262), shade_col=hexmix(RED_D, INK, 0.3), line=3.8)
             blob(svg, [(lx - 40, 896), (lx + 40, 896), (lx + 52, 926), (lx - 40, 932)], INK, sd + 5 + k, line=3.2)
@@ -175,7 +175,7 @@ def farmer_body():
             blob(svg, [(sx - 8, 170), (sx + 8, 170), (sx + 8, 330), (sx - 8, 330)], COBALT_D, sd + 20 + sx, line=3.0)
         blob(svg, [(180, 420), (262, 420), (264, 480), (178, 480)], COBALT_D, sd + 30, line=3.0)
         return {"neck": (222, 120), "shL": (120, 170), "shR": (324, 170)}
-    return part("far_body", 440, 660, (222, 610), d)
+    return part("far_body" if legs else "far_body_nl", 440, 660, (222, 610), d)
 
 def farmer_arm(bend, side="R"):
     def d(svg):
@@ -231,3 +231,4 @@ def emu_chick():
         blob(svg, body, GOLD, sd + 1, shade_poly=halfplane((0, 0), 262), shade_col=GOLD_D, line=3.2)
         for k in range(4): svg.add(ink([(-20 + k * 12, -4), (-14 + k * 12, 10)], w=2, seed=sd + 2 + k, color=INK, op=0.5))
     return part("emu_chick", 100, 70, (0, 0), d, pad=20)
+

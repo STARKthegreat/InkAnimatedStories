@@ -1,7 +1,14 @@
 import os, sys, subprocess
 import numpy as np
 from PIL import Image
+import math
 from shots import *
+
+def _flat(seq):
+    for e in seq:
+        if e is None: continue
+        if isinstance(e, list): yield from _flat(e)
+        else: yield e
 
 _S = None
 def SETS_():
@@ -19,9 +26,9 @@ WHIP_OUT, WHIP_IN = 2, 3
 def compose(s, t, zoom_mul=1.0):
     lt = t - s.t0; d = s.t1 - s.t0
     res = s.fn(t, lt, d)
-    cam, acts = res[0], [a for a in res[1] if a is not None]
+    cam, acts = res[0], list(_flat(res[1]))
     opts = res[2] if len(res) > 2 else {}
-    cam = (cam[0], cam[1], cam[2] * zoom_mul, cam[3] if len(cam) > 3 else 0)
+    cam = (cam[0] + 3 * math.sin(t * 2 * math.pi * 1.1), cam[1] + 2 * math.sin(t * 2 * math.pi * 0.9 + 1.0), cam[2] * zoom_mul, cam[3] if len(cam) > 3 else 0)
     layers = SETS_()[s.set]
     fore = layers[3] if s.fore else None
     cv = canvas((0, 0, 0, 255))
