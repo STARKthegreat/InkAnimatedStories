@@ -5,14 +5,14 @@ set -euo pipefail
 cd "$(dirname "$0")/src"
 OUT=../shots_out
 mkdir -p "$OUT"
-GROUPS=$(python3 -c "
+SHOT_GROUPS=$(python3 -c "
 from shots import SHOTS
 d=sorted([(s.t1-s.t0,i) for i,s in enumerate(SHOTS)],reverse=True); g=[[0,[]] for _ in range(4)]
 for dur,i in d:
     m=min(g,key=lambda x:x[0]); m[0]+=dur; m[1].append(i)
 print('\n'.join(' '.join(map(str,sorted(x[1]))) for x in g))")
 pids=()
-while read -r ids; do python3 render.py "$OUT" $ids & pids+=($!); done <<< "$GROUPS"
+while read -r ids; do python3 render.py "$OUT" $ids & pids+=($!); done <<< "$SHOT_GROUPS"
 for p in "${pids[@]}"; do wait "$p"; done
 python3 mix2.py
 for i in $(seq -w 1 34); do echo "file 'shot$i.mp4'"; done > "$OUT/list.txt"
