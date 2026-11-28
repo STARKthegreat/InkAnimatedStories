@@ -116,7 +116,10 @@ def major_arm(bend, side="R"):
 # ================================================================== FARMER
 def farmer_head(expr):
     eyes, bdy, btilt, mo, sm, nf, shape = EXPR[expr]
-    drop = mo * 44; MY = 330
+    # the farmer's features are drawn bigger and move further than the Major's, so the expressions read at small size
+    bdy = bdy * 1.6; btilt = btilt * 1.9; sm = sm * 1.5; mo = min(1.0, mo * 1.2)
+    er = 13.5 if eyes != "shock" else 17
+    drop = mo * 50; MY = 330
     def d(svg):
         sd = 53000
         neck = np.array([(192, 330), (258, 330), (266, 440), (184, 440)])
@@ -139,16 +142,17 @@ def farmer_head(expr):
         for (x0, x1, base, sgn) in ((166, 204, 220, -1), (240, 278, 220, 1)):
             if sgn < 0: pts = [(x0, base + bdy - btilt * 4), ((x0 + x1) / 2, base + bdy - 6), (x1, base + bdy + btilt * 10)]
             else: pts = [(x0, base + bdy + btilt * 10), ((x0 + x1) / 2, base + bdy - 6), (x1, base + bdy - btilt * 4)]
-            brow(svg, pts, sd + 30 + sgn, w=6)
-        eye(svg, 186, 254, 10, eyes, look=(0, 0.1), seed=sd + 40, bags=2, flip=-1)
-        eye(svg, 258, 254, 10, eyes, look=(0, 0.1), seed=sd + 50, bags=2, flip=1)
+            brow(svg, pts, sd + 30 + sgn, w=9)
+        eye(svg, 184, 254, er, eyes, look=(0, 0.1), seed=sd + 40, bags=2, flip=-1)
+        eye(svg, 260, 254, er, eyes, look=(0, 0.1), seed=sd + 50, bags=2, flip=1)
         nose = ellipse_pts(222, 292, 18, 16, 12, seed=sd, lump=0.05)
         blob(svg, nose, SKIN, sd + 60, shade_poly=halfplane((222, 300), 200), shade_col=SKIN_D, line=3.6)
         nostril(svg, 208, 302, 5, nf, sd + 61, flip=-1); nostril(svg, 236, 302, 5, nf, sd + 62)
-        mouth(svg, 222, MY - 6, 58 + sm * 10, open_=mo, smile=sm, seed=sd + 70, gap_idx=(2,), shape=shape)
+        mouth(svg, 222, MY - 6, 76 + sm * 14, open_=mo, smile=sm, seed=sd + 70, gap_idx=(2,), shape=shape)
         # stubble
         svg.add(*dots((170, 320, 276, 344), 26, sd + 80, r=1.5, color=INK, op=0.55))
-        if expr == "grief": tear(svg, 180, 276, 0.9, sd + 81)
+        if expr == "grief":
+            tear(svg, 172, 270, 1.3, sd + 81); tear(svg, 270, 272, 1.3, sd + 82)
         return {}
     return part("far_head_" + expr, 440, 480, (222, 420), d)
 
