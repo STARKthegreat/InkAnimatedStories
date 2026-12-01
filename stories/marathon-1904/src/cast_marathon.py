@@ -82,7 +82,7 @@ def hicks_head(expr):
     MY = 336; drop = mo * 46
     def d(svg):
         sd = 61000
-        _shoulders(svg, [(120, 440), (126, 362), (170, 336), (270, 336), (314, 362), (320, 440)], CREAM, sd + 1,
+        _shoulders(svg, [(140, 440), (146, 362), (178, 336), (262, 336), (294, 362), (300, 440)], CREAM, sd + 1,
                    trim=[(np.array([(170, 336), (182, 336), (220, 440), (204, 440)]), GOLD), (np.array([(258, 336), (270, 336), (236, 440), (220, 440)]), GOLD_D)],
                    hatch_box=(130, 380, 310, 440))
         # wild hair tufts, larger and darker
@@ -100,14 +100,14 @@ def hicks_head(expr):
         nose = [(214, 226), (228, 262), (224, 280), (212, 282), (204, 262)]
         blob(svg, nose, SKIN, sd + 4, shade_poly=halfplane((222, 260), 200), shade_col=SKIN_D, line=4.6)
         nostril(svg, 210, 280, 4.5, nf, sd + 5, flip=-1); nostril(svg, 228, 280, 4.5, nf, sd + 6)
-        eye(svg, 186, 222, 10, eyes, look=(0, 0), seed=sd + 20, bags=3, flip=-1)
-        eye(svg, 254, 222, 10, eyes, look=(0, 0), seed=sd + 30, bags=3, flip=1)
+        eye(svg, 186, 222, 13, eyes, look=(0, 0), seed=sd + 20, bags=3, flip=-1)
+        eye(svg, 254, 222, 13, eyes, look=(0, 0), seed=sd + 30, bags=3, flip=1)
         _brows(svg, 186, 254, 194, bdy, btilt, 8, sd + 40)
         # drooping barbed moustache, hatched, sits above the mouth
         P = [(168, 284), (220, 274), (272, 284), (288, 314), (262, 322), (228, 300), (220, 308), (212, 300), (178, 322), (152, 314)]
         B_ = barbed(np.array(P, float), sd + 50, amp=5, every=2)
         blob(svg, B_, INK, sd + 51, line=3.0, pieces=1, extra=lambda cid: hatch((150, 270, 290, 326), spacing=7, slant=0.3, color=FINE, w=1.8, op=0.7, seed=sd + 60))
-        mouth(svg, 220, MY - 6, 58 + sm * 10, open_=mo, smile=sm, seed=sd + 70, shape=shape)
+        mouth(svg, 220, MY - 6, 70 + sm * 12, open_=mo, smile=sm, seed=sd + 70, shape=shape)
         hands(svg, sd + 80)
     return d
 
@@ -117,7 +117,7 @@ def lucas_head(expr):
     MY = 300; drop = mo * 42
     def d(svg):
         sd = 62000
-        _shoulders(svg, [(112, 440), (122, 356), (170, 332), (270, 332), (318, 356), (328, 440)], COBALT, sd + 1,
+        _shoulders(svg, [(140, 440), (148, 356), (178, 332), (262, 332), (292, 356), (300, 440)], COBALT, sd + 1,
                    trim=[(np.array([(180, 336), (260, 336), (236, 440), (204, 440)]), GOLD),
                          (np.array([(160, 352), (200, 352), (196, 440), (170, 440)]), COBALT_D)],
                    hatch_box=(124, 370, 176, 440))
@@ -135,10 +135,10 @@ def lucas_head(expr):
         blob(svg, ellipse_pts(220, 116, 108, 16, 18), GOLD, sd + 11, line=4.6)
         nose = [(214, 218), (234, 262), (224, 272), (210, 262)]
         blob(svg, nose, SKIN, sd + 20, shade_poly=halfplane((224, 262), 200), shade_col=SKIN_D, line=4.6)
-        eye(svg, 184, 220, 9, eyes, look=(0, 0), seed=sd + 30, bags=2, flip=-1)
-        eye(svg, 256, 220, 9, eyes, look=(0, 0), seed=sd + 40, bags=2, flip=1)
+        eye(svg, 184, 220, 12, eyes, look=(0, 0), seed=sd + 30, bags=2, flip=-1)
+        eye(svg, 256, 220, 12, eyes, look=(0, 0), seed=sd + 40, bags=2, flip=1)
         _brows(svg, 184, 256, 190, bdy, btilt, 7, sd + 50)
-        mouth(svg, 220, MY + 6, 56 + sm * 10, open_=mo, smile=sm, seed=sd + 60, shape=shape)
+        mouth(svg, 220, MY + 6, 68 + sm * 12, open_=mo, smile=sm, seed=sd + 60, shape=shape)
         hands(svg, sd + 70)
     return d
 
@@ -150,7 +150,7 @@ def lorz_head(expr):
         sd = 63000
         def stripes():
             return [fillp(np.array([(40, 344 + i * 20), (400, 344 + i * 20), (400, 354 + i * 20), (40, 354 + i * 20)], float), COBALT) for i in range(6)]
-        _shoulders(svg, [(60, 440), (78, 352), (160, 330), (280, 330), (362, 352), (380, 440)], CREAM, sd + 1, stripes=stripes,
+        _shoulders(svg, [(92, 440), (106, 352), (170, 330), (270, 330), (334, 352), (348, 440)], CREAM, sd + 1, stripes=stripes,
                    hatch_box=(70, 380, 150, 440))
         # huge slicked pompadour
         pomp = [(142, 140), (150, 52), (220, 18), (292, 52), (302, 140), (268, 124), (220, 112), (172, 124)]
@@ -161,11 +161,11 @@ def lorz_head(expr):
         blob(svg, head, SKIN, sd + 3, shade_poly=halfplane((130, 300), 220), shade_col=SKIN_D, line=5.8, pieces=3,
              extra=lambda cid: hatch((150, 290, 300, 340), spacing=8, slant=0.6, color=FINE, w=1.8, op=0.6, seed=sd + 95))
         wrinkles(svg, [[(160, 150), (220, 146), (280, 150)], [(160, 176), (280, 176)]], sd + 9)
-        eye(svg, 182, 222, 8, eyes, look=(0, 0), seed=sd + 10, bags=1, flip=-1)
-        eye(svg, 258, 222, 8, eyes, look=(0, 0), seed=sd + 20, bags=1, flip=1)
+        eye(svg, 182, 222, 11, eyes, look=(0, 0), seed=sd + 10, bags=1, flip=-1)
+        eye(svg, 258, 222, 11, eyes, look=(0, 0), seed=sd + 20, bags=1, flip=1)
         _brows(svg, 182, 258, 196, bdy * 0.6, btilt * 0.4, 14, sd + 30)
         blob(svg, ellipse_pts(220, 266, 26, 18, 14, seed=sd + 40, lump=0.04), SKIN, sd + 41, line=4.6)
-        mouth(svg, 220, MY, 70 + sm * 12, open_=mo, smile=sm, seed=sd + 50, shape=shape)
+        mouth(svg, 220, MY, 82 + sm * 12, open_=mo, smile=sm, seed=sd + 50, shape=shape)
         hands(svg, sd + 60)
     return d
 
@@ -182,7 +182,7 @@ def carvajal_head(expr):
             for y in range(360, 440, 34):
                 out.append(fillp(np.array([(90, y), (350, y), (350, y + 8), (90, y + 8)], float), CREAM))
             return out
-        _shoulders(svg, [(96, 440), (110, 352), (170, 330), (270, 330), (330, 352), (344, 440)], RED, sd + 1, stripes=stripes,
+        _shoulders(svg, [(120, 440), (132, 352), (176, 330), (264, 330), (308, 352), (320, 440)], RED, sd + 1, stripes=stripes,
                    hatch_box=(250, 360, 330, 440))
         # tilted cobalt beret, larger
         beret = ellipse_pts(206, 96, 120, 46, 22, rot=-0.22, seed=sd + 2, lump=0.03)
@@ -193,11 +193,11 @@ def carvajal_head(expr):
         blob(svg, head, SKIN, sd + 6, shade_poly=halfplane((250, 300), 240), shade_col=SKIN_D, line=5.6, pieces=3,
              extra=lambda cid: hatch((120, 260, 200, 330), spacing=9, slant=0.5, color=FINE, w=1.8, op=0.55, seed=sd + 97))
         wrinkles(svg, [[(162, 176), (184, 172)], [(256, 172), (278, 176)], [(150, 246), (138, 268)], [(290, 246), (302, 268)]], sd + 9)
-        eye(svg, 184, 212, 10, eyes, look=(0, 0), seed=sd + 10, bags=2, flip=-1)
-        eye(svg, 256, 212, 10, eyes, look=(0, 0), seed=sd + 20, bags=2, flip=1)
+        eye(svg, 184, 212, 13, eyes, look=(0, 0), seed=sd + 10, bags=2, flip=-1)
+        eye(svg, 256, 212, 13, eyes, look=(0, 0), seed=sd + 20, bags=2, flip=1)
         _brows(svg, 184, 256, 186, bdy, btilt, 8, sd + 30)
         blob(svg, ellipse_pts(220, 250, 18, 14, 12, seed=sd + 40, lump=0.05), SKIN, sd + 41, line=4.6)
-        mouth(svg, 220, MY, 60 + sm * 10, open_=mo, smile=sm, seed=sd + 50, shape=shape)
+        mouth(svg, 220, MY, 72 + sm * 12, open_=mo, smile=sm, seed=sd + 50, shape=shape)
         hands(svg, sd + 60)
     return d
 
@@ -225,14 +225,17 @@ def dog_head(expr):
 
 # ================================================================== helpers
 HEAD_FNS = {"hicks": hicks_head, "lucas": lucas_head, "lorz": lorz_head, "carvajal": carvajal_head, "dog": dog_head}
-ZOOM = 1.10   # head fills the frame: scale about the head centre
+ZOOM = 1.20   # head fills the frame: scale about the head centre
 
 def portrait(drawfn, scale=1.0):
-    svg = Svg(440, 440)
-    svg.add('<g transform="translate(220 190) scale(%.2f) translate(-220 -190)">' % ZOOM)
+    """Head and shoulders at ZOOM, cropped to a 340 x 470 frame so the figure fills most of the picture."""
+    svg = Svg(440, 470)
+    svg.add('<g transform="translate(220 200) scale(%.2f) translate(-220 -200)">' % ZOOM)
     drawfn(svg)
     svg.add('</g>')
-    return svg.raster(scale)
+    img = svg.raster(scale)
+    w, h = img.size
+    return img.crop((int(50 * scale), 0, int(390 * scale), h))
 
 def head_for(who, expr):
     fn = HEAD_FNS[who]

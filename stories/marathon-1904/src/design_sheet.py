@@ -91,9 +91,10 @@ CAST = [("THOMAS HICKS", "lead, wiry, pear-shaped head, wild hair tufts, droopin
 for i, (name, spec) in enumerate(CAST):
     col = (i % 3) * 700 + 60; row = (i // 3) * 360 + 2640
     dr.rounded_rectangle((col, row, col + 640, row + 300), 18, fill=(255, 255, 255), outline=INK, width=4)
-    portrait = Image.open(os.path.join(DOCS, "portrait_%s.png" % KEY[i])).convert("RGBA").resize((180, 180))
+    portrait = Image.open(os.path.join(DOCS, "portrait_%s.png" % KEY[i])).convert("RGBA")
+    portrait = portrait.resize((int(portrait.width * 260 / portrait.height), 260))
     sheet.paste(portrait, (col + 20, row + 20), portrait)
-    dr.rectangle((col + 20, row + 20, col + 200, row + 200), outline=INK, width=3)
+    dr.rectangle((col + 20, row + 20, col + 20 + portrait.width, row + 280), outline=INK, width=3)
     text(col + 230, row + 26, name, 28)
     for j, ln in enumerate(textwrap.wrap(spec, 34)[:5]): dr.text((col + 230, row + 80 + j * 26), ln, font=F(20, False), fill=INK)
 
