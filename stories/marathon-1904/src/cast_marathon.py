@@ -15,10 +15,10 @@ EXPR = {
     "blink":   ("blink",  2,    0.0,     0.0,     -0.05, 0.0, "wide"),
     "anger":   ("anger",  16,   1.2,     0.9,     -0.7,  1.1, "wide"),
     "joy":     ("joy",   -14,  -0.3,     0.9,      1.3,  0.3, "wide"),
-    "smug":    ("smug",  -4,   -0.45,    0.0,      1.1,  0.2, "wide"),
+    "smug":    ("smug",  -4,   -0.45,    0.25,     1.4,  0.2, "wide"),
     "shock":   ("shock", -24,  -0.5,     1.2,      0.0,  0.4, "O"),
     "fear":    ("fear",  -16,  -0.8,     0.5,     -0.8,  0.5, "wide"),
-    "grief":   ("sad",    12,  -1.2,     0.4,     -1.3,  0.3, "wide"),
+    "grief":   ("sad",    12,  -1.2,     0.7,     -1.4,  0.3, "wide"),
 }
 DOG_EXPR = {"snarl": dict(eyes="anger", mo=0.95, sm=-0.6, brow=(8, 0.6)), "friendly": dict(eyes="joy", mo=0.35, sm=1.0, brow=(-6, -0.2))}
 
