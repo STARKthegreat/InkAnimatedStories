@@ -41,6 +41,20 @@ def barbed(P, seed, amp=7, every=2):
         out.append(p + nn * k)
     return np.array(out)
 
+_grad_n = [0]
+def _grad(svg, stops):
+    """Soft linear gradient (light top-left to shade bottom-right), added to the SVG defs once per call."""
+    _grad_n[0] += 1; gid = "g%d" % _grad_n[0]
+    st = "".join('<stop offset="%.2f" stop-color="%s"/>' % (o, c) for o, c in stops)
+    svg.defs.append('<linearGradient id="%s" x1="0" y1="0" x2="1" y2="1">%s</linearGradient>' % (gid, st))
+    return "url(#%s)" % gid
+
+def skin_grad(svg):
+    return _grad(svg, [(0.0, SKIN_L), (0.5, SKIN), (1.0, SKIN_D)])
+
+def gold_grad(svg):
+    return _grad(svg, [(0.0, GOLD_L), (0.5, GOLD), (1.0, GOLD_D)])
+
 def hatch(bbox, spacing=10, slant=0.5, color=FINE, w=2.4, op=0.8, seed=0):
     """Diagonal ink hatching across a bounding box; returned as ink strings to be clipped by blob()."""
     x0, y0, x1, y1 = bbox; out = []; k = 0
@@ -54,9 +68,19 @@ def wrinkles(svg, segs, seed, w=2.6):
     for k, s in enumerate(segs):
         svg.add(ink(s, w=w, seed=seed + k, color=FINE, op=0.85, taper=0.5))
 
+def hand_simple(svg, x, y, flip, seed):
+    """Palm, four fingers and a thumb, inked like the heads. flip=-1 mirrors it for the right-hand side."""
+    palm = ellipse_pts(x, y, 26, 30, 14, seed=seed, lump=0.03)
+    blob(svg, palm, SKIN, seed, shade_poly=halfplane((x, y), 230), shade_col=SKIN_D, line=4.4)
+    for k in range(4):
+        fx = x + flip * (-13 + k * 9); fy = y - 34 + abs(k - 1.5) * 2
+        blob(svg, ellipse_pts(fx, fy, 6, 14, 10, seed=seed + k + 1, lump=0.02), SKIN, seed + k + 5, line=3.4)
+    blob(svg, ellipse_pts(x - flip * 26, y - 6, 9, 15, 10, seed=seed + 9, lump=0.02), SKIN, seed + 10, line=3.4)
+
 def hands(svg, seed, left=True, right=True):
-    """Hands are not drawn yet: the parametric hand reads badly at portrait size, so the figures have none for now."""
-    return None
+    """Two hands resting in front of the lower sides of the shoulders."""
+    if left: hand_simple(svg, 116, 396, 1, seed)
+    if right: hand_simple(svg, 324, 396, -1, seed + 20)
 
 def _brows(svg, lx, rx, y, bdy, btilt, w, seed):
     """Two brows over the eyes; tilt raises the inner end for anger/fear and drops it for grief/smug."""
@@ -93,7 +117,7 @@ def hicks_head(expr):
         head = jaw_warp(head, MY, drop, cx=220, band=44)
         def tex(cid):
             return [fillp(halfplane((176, 220), 230), SKIN_D), fillp(ellipse_pts(270, 200, 24, 16, 10, rot=-0.2), SKIN_L)]
-        blob(svg, head, SKIN, sd + 3, extra=tex, line=5.6, pieces=3)
+        blob(svg, head, skin_grad(svg), sd + 3, line=5.6, pieces=3)
         # forehead and cheek wrinkles, under-eye bags
         wrinkles(svg, [[(176, 150), (200, 146), (222, 150), (244, 146), (266, 150)], [(160, 164), (186, 162)], [(254, 162), (280, 164)],
                        [(164, 254), (150, 276)], [(286, 254), (298, 276)]], sd + 10)
@@ -126,7 +150,7 @@ def lucas_head(expr):
         # towering skull
         head = [(176, 80), (264, 80), (292, 140), (296, 230), (278, 312), (220, 340), (162, 312), (144, 230), (148, 140)]
         head = jaw_warp(head, MY, drop, cx=220, band=44)
-        blob(svg, head, SKIN, sd + 3, shade_poly=halfplane((176, 240), 240), shade_col=SKIN_D, line=5.6, pieces=3)
+        blob(svg, head, skin_grad(svg), sd + 3, line=5.6, pieces=3)
         wrinkles(svg, [[(186, 130), (220, 126), (254, 130)], [(170, 262), (186, 286)], [(270, 262), (254, 286)]], sd + 9)
         # gold straw boater, larger
         crown = [(160, 116), (172, 40), (268, 40), (280, 116)]
@@ -158,7 +182,7 @@ def lorz_head(expr):
         # huge square lantern jaw
         head = [(128, 122), (312, 122), (324, 200), (316, 286), (276, 340), (164, 340), (124, 286), (116, 200)]
         head = jaw_warp(head, MY, drop, cx=220, band=44)
-        blob(svg, head, SKIN, sd + 3, shade_poly=halfplane((130, 300), 220), shade_col=SKIN_D, line=5.8, pieces=3,
+        blob(svg, head, skin_grad(svg), sd + 3, line=5.8, pieces=3,
              extra=lambda cid: hatch((150, 290, 300, 340), spacing=8, slant=0.6, color=FINE, w=1.8, op=0.6, seed=sd + 95))
         wrinkles(svg, [[(160, 150), (220, 146), (280, 150)], [(160, 176), (280, 176)]], sd + 9)
         eye(svg, 182, 222, 11, eyes, look=(0, 0), seed=sd + 10, bags=1, flip=-1)
@@ -190,7 +214,7 @@ def carvajal_head(expr):
         svg.add(ink([(214, 56), (224, 40)], w=5.0, seed=sd + 4, color=INK))
         head = ellipse_pts(220, 214, 112, 116, 26, seed=sd + 5, lump=0.09)
         head = jaw_warp(head, MY, drop, cx=220, band=44)
-        blob(svg, head, SKIN, sd + 6, shade_poly=halfplane((250, 300), 240), shade_col=SKIN_D, line=5.6, pieces=3,
+        blob(svg, head, skin_grad(svg), sd + 6, line=5.6, pieces=3,
              extra=lambda cid: hatch((120, 260, 200, 330), spacing=9, slant=0.5, color=FINE, w=1.8, op=0.55, seed=sd + 97))
         wrinkles(svg, [[(162, 176), (184, 172)], [(256, 172), (278, 176)], [(150, 246), (138, 268)], [(290, 246), (302, 268)]], sd + 9)
         eye(svg, 184, 212, 13, eyes, look=(0, 0), seed=sd + 10, bags=2, flip=-1)
@@ -211,16 +235,16 @@ def dog_head(expr):
         for ear in (ear_l, ear_r):
             blob(svg, np.array(ear, float), GOLD_D, sd + 1, line=5.0)
         fur = barbed(ellipse_pts(220, 220, 118, 96, 28, seed=sd + 2, lump=0.02), sd + 3, amp=12, every=2)
-        blob(svg, fur, GOLD, sd + 4, shade_poly=halfplane((200, 330), 220), shade_col=GOLD_D, line=5.6, pieces=3,
+        blob(svg, fur, gold_grad(svg), sd + 4, line=5.6, pieces=3,
              extra=lambda cid: hatch((110, 100, 330, 340), spacing=10, slant=0.4, color=FINE, w=2.0, op=0.6, seed=sd + 98))
-        muzzle = [(196, 252), (330, 246), (358, 286), (332, 326), (196, 318)]
+        muzzle = [(196, 252), (334, 246), (358, 286), (336, 326), (196, 318)]
         blob(svg, np.array(muzzle, float), GOLD_L, sd + 5, line=5.0)
         eye(svg, 176, 196, 9, eyes, look=(0, 0), seed=sd + 10, bags=1, flip=-1)
         eye(svg, 254, 196, 9, eyes, look=(0, 0), seed=sd + 20, bags=1, flip=1)
         brow(svg, [(146, 170 + cfg["brow"][0] * -1), (176, 176), (206, 184 + cfg["brow"][1] * 8)], sd + 30, w=9)
         brow(svg, [(234, 184 + cfg["brow"][1] * 8), (264, 176), (294, 170 + cfg["brow"][0] * -1)], sd + 31, w=9)
         blob(svg, ellipse_pts(352, 270, 16, 12, 10, seed=sd + 40, lump=0.05), INK, sd + 41, line=3.4)
-        mouth(svg, 280, 300, 92, open_=cfg["mo"], smile=cfg["sm"], seed=sd + 50, shape="wide")
+        mouth(svg, 284, 300, 78 if cfg["sm"] > 0 else 92, open_=cfg["mo"], smile=cfg["sm"], seed=sd + 50, shape="wide")
     return d
 
 # ================================================================== helpers
