@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(HERE, "..", "docs")
 FONT = os.path.join("/usr/share/fonts/truetype/dejavu", "DejaVuSans-Bold.ttf")
 FONT_R = os.path.join("/usr/share/fonts/truetype/dejavu", "DejaVuSans.ttf")
-W, H = 2160, 3800
+W, H = 2160, 3900
 INK = (23, 11, 8)
 PAPER = (236, 230, 216)
 
@@ -81,7 +81,8 @@ for i, (name, a, b) in enumerate(beats):
     text(x0 + 10, by + bh + 14, "%d-%d s" % (a, b), 22, bold=False)
 
 # ---------------------------------------------------------------- cast
-header(2560, "CAST   (silhouette specs; drawings PENDING)")
+header(2560, "CAST   (drawn: neutral portraits; expressions in docs/cast_sheet.png)")
+KEY = ["hicks", "lucas", "lorz", "carvajal", "dog"]
 CAST = [("THOMAS HICKS", "lead, wiry, pear-shaped head, wild hair tufts, drooping walrus moustache; 6 expressions"),
         ("CHARLES LUCAS", "trainer, towering skull, straw boater, cobalt coat with gold vest; 5 expressions"),
         ("FRED LORZ", "rival, huge square lantern jaw, slicked pompadour, striped singlet; 5 expressions"),
@@ -90,8 +91,9 @@ CAST = [("THOMAS HICKS", "lead, wiry, pear-shaped head, wild hair tufts, droopin
 for i, (name, spec) in enumerate(CAST):
     col = (i % 3) * 700 + 60; row = (i // 3) * 360 + 2640
     dr.rounded_rectangle((col, row, col + 640, row + 300), 18, fill=(255, 255, 255), outline=INK, width=4)
-    dr.rounded_rectangle((col + 20, row + 20, col + 200, row + 200), 12, fill=hx("#e08080"), outline=INK, width=3)
-    text(col + 40, row + 90, "PENDING", 22)
+    portrait = Image.open(os.path.join(DOCS, "portrait_%s.png" % KEY[i])).convert("RGBA").resize((180, 180))
+    sheet.paste(portrait, (col + 20, row + 20), portrait)
+    dr.rectangle((col + 20, row + 20, col + 200, row + 200), outline=INK, width=3)
     text(col + 230, row + 26, name, 28)
     for j, ln in enumerate(textwrap.wrap(spec, 34)[:5]): dr.text((col + 230, row + 80 + j * 26), ln, font=F(20, False), fill=INK)
 
@@ -105,6 +107,6 @@ SETS = ["FRANCIS FIELD START LINE: stone masonry, bunting, crimson finish tape, 
 for i, s in enumerate(SETS):
     for j, ln in enumerate(textwrap.wrap("- " + s, 95)): text(60, 3440 + i * 70 + j * 30, ln if j == 0 else "  " + ln, 24, bold=False)
 
-sheet = sheet.crop((0, 0, W, 3760))
+sheet = sheet.crop((0, 0, W, 3840))
 sheet.save(os.path.join(DOCS, "design_sheet.png"))
 print("ok", sheet.size)
