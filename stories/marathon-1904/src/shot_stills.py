@@ -5,6 +5,7 @@ import os, re
 from PIL import Image, ImageDraw, ImageFont
 from sets import build_all, SW, SH
 from cast_marathon import head_for, portrait, CHARACTERS
+from props_marathon import prop, props_for
 HERE = os.path.dirname(os.path.abspath(__file__)); DOCS = os.path.join(HERE, "..", "docs")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 W, H = 1080, 1920
@@ -51,7 +52,7 @@ def pick_expr(who, expr):
     return first if first in states else states[0]
 
 FRAME_H = {"CU": 1250, "MED": 820, "WIDE": 460, "INSERT": 0}
-def stage(frame, text, expr, set_name):
+def stage(frame, text, expr, set_name, props=()):
     img = set_image(set_name).copy()
     chars = who_chars(text)
     if chars and frame in FRAME_H and FRAME_H[frame]:
@@ -62,6 +63,14 @@ def stage(frame, text, expr, set_name):
             scale = h / p.height
             p = p.resize((int(p.width * scale), int(p.height * scale)))
             img.alpha_composite(p, (int(cx - p.width / 2), int(H * 0.82 - p.height)))
+    # props sit beside the hands, larger in insert shots
+    for k, name in enumerate(props):
+        p = prop(name)
+        scale = 2.2 if frame == "INSERT" else (1.5 if frame == "CU" else 1.0)
+        p = p.resize((int(p.width * scale), int(p.height * scale)))
+        x = int(W * 0.7 - p.width / 2) + k * 40
+        y = int(H * 0.72 - p.height / 2)
+        img.alpha_composite(p, (x, y))
     if frame == "INSERT":
         img = img.crop((int(W * 0.25), int(H * 0.2), int(W * 0.75), int(H * 0.6))).resize((W, H))
     return img.crop((0, 0, W, H)) if img.height >= H else img
@@ -78,7 +87,7 @@ dr = ImageDraw.Draw(sheet)
 dr.text((12, 14), "HE DRANK RAT POISON FOR GOLD - contact sheet (first pass, auto-staged)", font=ImageFont.truetype(FONT, 26), fill=(23, 11, 8))
 assert len(rows) == len(SET_OF_SHOT), (len(rows), len(SET_OF_SHOT))
 for i, (n, frame, who, expr, action) in enumerate(rows):
-    still = stage(frame, who, expr, SET_OF_SHOT[i]).convert("RGB").resize((TW, TH))
+    still = stage(frame, who, expr, SET_OF_SHOT[i], props_for(who + " " + action)).convert("RGB").resize((TW, TH))
     x = 12 + (i % COLS) * (TW + 12); y = 60 + (i // COLS) * (TH + 34)
     sheet.paste(still, (x, y))
     dr.text((x, y + TH + 6), "%d  %s" % (n, frame), font=ImageFont.truetype(FONT, 16), fill=(23, 11, 8))
