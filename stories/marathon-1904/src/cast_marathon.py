@@ -130,7 +130,7 @@ HICKS_POSE = {
     "blink":   dict(open=0.0,  inner=-6,  outer=-6,  look=0, mouth="line"),
     "anger":   dict(open=0.35, inner=14,  outer=-6,  look=0, mouth="clench"),
     "smug":    dict(open=0.3,  inner=-2,  outer=-10, look=3, mouth="grin"),
-    "shock":   dict(open=1.0,  inner=-16, outer=-16, look=0, mouth="O"),
+    "shock":   dict(open=1.0,  inner=-16, outer=-16, look=0, mouth="O", round=True),
     "grief":   dict(open=0.45, inner=-12, outer=6,   look=-2, mouth="sad"),
 }
 
@@ -144,7 +144,13 @@ def hicks_face(svg, expr, sd):
     P = HICKS_POSE[expr]
     for side, cx in ((-1, 186), (1, 254)):
         o = P["open"]
-        if o < 0.1:
+        if P.get("round"):
+            # wide-open shock: round whites with a small pupil, lids high
+            C = ellipse_pts(cx, 222, 15, 16, 16, seed=sd + side + 5, lump=0.02)
+            svg.add(fillp(C, LILAC), ink(C, w=3.6, seed=sd + side + 7, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx, 224, 5.5, 5.5, 10, seed=sd + side + 8), INK))
+            svg.add(ink(cr([(cx - 16, 210), (cx, 204), (cx + 16, 210)]), w=3.0, seed=sd + side + 9, color=INK, taper=0.4))
+        elif o < 0.1:
             # closed lid: a single curved ink line with lashes
             svg.add(ink(cr([(cx - 13, 222), (cx, 226), (cx + 13, 222)]), w=4.6, seed=sd + side + 9, color=INK, taper=0.3))
         else:
