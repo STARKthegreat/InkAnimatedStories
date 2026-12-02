@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); DOCS = os.path.join(HERE, "..
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 NAMES = {"hicks": "THOMAS HICKS - lead", "lucas": "CHARLES LUCAS - trainer", "lorz": "FRED LORZ - rival",
          "carvajal": "FELIX CARVAJAL - postman", "dog": "STRAY DOG"}
-CELL = 272; LABEL_W = 420; PH = 376
+CELL = 272; LABEL_W = 420; PH = 480
 rows = list(CHARACTERS.items())
 width = LABEL_W + CELL * max(len(v) for _, v in rows) + 40
 height = 140 + len(rows) * (PH + 60)

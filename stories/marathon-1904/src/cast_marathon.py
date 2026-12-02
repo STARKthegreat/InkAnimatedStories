@@ -475,12 +475,12 @@ def dog_head(expr):
 
 # ================================================================== helpers
 HEAD_FNS = {"hicks": hicks_head, "lucas": lucas_head, "lorz": lorz_head, "carvajal": carvajal_head, "dog": dog_head}
-ZOOM = 1.20   # head fills the frame: scale about the head centre
+ZOOM = 1.40   # head fills the frame: scale about the head centre
 
 def portrait(drawfn, scale=1.0):
-    """Head and shoulders at ZOOM, cropped to a 340 x 470 frame so the figure fills most of the picture."""
-    svg = Svg(440, 470)
-    svg.add('<g transform="translate(220 200) scale(%.2f) translate(-220 -200)">' % ZOOM)
+    """Head and shoulders at ZOOM, cropped to a 340 x 600 frame so the figure fills most of the picture."""
+    svg = Svg(440, 600)
+    svg.add('<g transform="translate(220 260) scale(%.2f) translate(-220 -200)">' % ZOOM)
     drawfn(svg)
     svg.add('</g>')
     img = svg.raster(scale)
