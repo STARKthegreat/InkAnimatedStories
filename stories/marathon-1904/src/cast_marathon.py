@@ -267,7 +267,7 @@ def lucas_head(expr):
         svg.add(*[ink(np.array([(x, y), (x + 14, y + 2)], float).tolist(), w=3.2, seed=sd + 7 + i, color=COBALT_D, op=0.8)
                   for i, (x, y) in enumerate([(132, 380), (146, 400), (288, 380), (300, 404), (126, 420), (300, 426)])])
         # towering skull
-        head = [(176, 80), (264, 80), (292, 140), (296, 230), (278, 312), (220, 340), (162, 312), (144, 230), (148, 140)]
+        head = [(184, 52), (256, 52), (284, 120), (292, 220), (274, 326), (220, 364), (166, 326), (148, 220), (156, 120)]
         head = jaw_warp(head, MY, drop, cx=220, band=44)
         blob(svg, head, skin_grad(svg), sd + 3, line=5.6, pieces=3)
         wrinkles(svg, [[(186, 130), (220, 126), (254, 130)], [(170, 262), (186, 286)], [(270, 262), (254, 286)]], sd + 9)
@@ -338,7 +338,7 @@ def lorz_head(expr):
         pomp = [(142, 140), (150, 52), (220, 18), (292, 52), (302, 140), (268, 124), (220, 112), (172, 124)]
         blob(svg, pomp, FINE, sd + 2, line=5.0, extra=lambda cid: hatch((140, 20, 300, 130), spacing=11, slant=0.4, color=INK, w=2.0, op=0.6, seed=sd + 90))
         # huge square lantern jaw
-        head = [(128, 122), (312, 122), (324, 200), (316, 286), (276, 340), (164, 340), (124, 286), (116, 200)]
+        head = [(108, 124), (332, 124), (344, 204), (336, 292), (284, 348), (156, 348), (100, 292), (92, 204)]
         head = jaw_warp(head, MY, drop, cx=220, band=44)
         blob(svg, head, skin_grad(svg), sd + 3, line=5.8, pieces=3,
              extra=lambda cid: hatch((150, 290, 300, 340), spacing=8, slant=0.6, color=FINE, w=1.8, op=0.6, seed=sd + 95))
@@ -411,7 +411,7 @@ def carvajal_head(expr):
         beret = ellipse_pts(206, 96, 120, 46, 22, rot=-0.22, seed=sd + 2, lump=0.03)
         blob(svg, beret, COBALT, sd + 3, shade_poly=halfplane((210, 80), 240), shade_col=COBALT_D, line=5.0)
         svg.add(ink([(214, 56), (224, 40)], w=5.0, seed=sd + 4, color=INK))
-        head = ellipse_pts(220, 214, 112, 116, 26, seed=sd + 5, lump=0.09)
+        head = ellipse_pts(220, 212, 124, 122, 28, seed=sd + 5, lump=0.13)
         head = jaw_warp(head, MY, drop, cx=220, band=44)
         blob(svg, head, skin_grad(svg), sd + 6, line=5.6, pieces=3,
              extra=lambda cid: hatch((120, 260, 200, 330), spacing=9, slant=0.5, color=FINE, w=1.8, op=0.55, seed=sd + 97))
@@ -475,17 +475,17 @@ def dog_head(expr):
 
 # ================================================================== helpers
 HEAD_FNS = {"hicks": hicks_head, "lucas": lucas_head, "lorz": lorz_head, "carvajal": carvajal_head, "dog": dog_head}
-ZOOM = 1.40   # head fills the frame: scale about the head centre
+ZOOM = 1.30   # head fills the frame: scale about the head centre
 
 def portrait(drawfn, scale=1.0):
-    """Head and shoulders at ZOOM, cropped to a 340 x 600 frame so the figure fills most of the picture."""
+    """Head and shoulders at ZOOM, cropped to a 380 x 600 frame so the figure fills most of the picture."""
     svg = Svg(440, 600)
     svg.add('<g transform="translate(220 260) scale(%.2f) translate(-220 -200)">' % ZOOM)
     drawfn(svg)
     svg.add('</g>')
     img = svg.raster(scale)
     w, h = img.size
-    return img.crop((int(50 * scale), 0, int(390 * scale), h))
+    return img.crop((int(30 * scale), 0, int(410 * scale), h))
 
 def head_for(who, expr):
     fn = HEAD_FNS[who]
