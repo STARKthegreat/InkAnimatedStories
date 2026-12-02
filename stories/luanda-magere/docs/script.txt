@@ -1,17 +1,36 @@
 TITLE: He Couldn't Be Killed Until He Got Married
-VOICE: ElevenLabs "Keith Muoki" (East African, Kenyan lilt), eleven_v4, take B; pauses tightened to 0.16 s, tempo x1.15, "Arrows" line cut in v2 -> 30.2 s
+VOICE: ElevenLabs "Keith Muoki" (East African, Kenyan lilt), eleven_v4; pauses tightened (src/tighten.py)
 
-Spears bounce off his body.
-Luanda Magere, the Luo warrior whose flesh is stone.
-The Nandi lose battle after battle. So they send a gift: a beautiful bride.
-The elders warn him. He marries her anyway.
-He falls sick.
-He whispers his secret: "Treat my shadow, not my body."
-She cuts into his shadow. It bleeds.
-That night, she runs home and tells.
-Next battle, a Nandi spear finds his shadow on the grass.
-The stone warrior falls, and becomes stone.
-He still lies by the river at Sondu. Beaten not by spears, but by a secret.
+v4 narration (~200 words, ~60 s). Lines marked + are new in v4; the rest are the approved v1-v3 lines.
 
-FLAGS: legend, undated (often placed 1600s-1700s); clan varies (Kano/Sakwa); how the secret is learned varies;
-the Sondu rock's link to Luanda is tradition, not record.
+  Spears bounce off his body.
++ This is Luanda Magere, the Luo warrior whose flesh is stone.
++ On the plains by Lake Victoria, the Luo and the Nandi raid each other's cattle.
++ And every raid ends the same way.
++ Luanda walks into the Nandi spears alone, and walks out without a scratch.
++ His people sing his name. His enemies whisper it.
+  The Nandi lose battle after battle.
++ So their elders change tactics.
+  If they cannot beat him, they will send him a gift: a beautiful bride.
+  The Luo elders warn him: never trust a gift from your enemy.
+  He marries her anyway.
++ She cooks for him. She sings for him. And she watches.
+  Then one season, he falls sick.
++ Fever burns through the stone.
+  He calls her close and whispers his secret: "My body cannot be cut. Treat my shadow, not my body."
+  She takes a knife to his shadow on the wall. And the shadow bleeds.
++ Now she knows.
+  That night, she runs home to the Nandi, and tells.
+  At the next battle, the Nandi do not aim at Luanda.
++ They aim at the ground beside him.
+  A spear finds his shadow on the grass.
+  The stone warrior falls, and becomes stone.
++ They say he still lies by the river at Sondu: a rock in the shape of a man.
+  Beaten not by spears, but by a secret.
+
+FLAGS (legend, not history):
+- Undated; often placed in the 1600s-1700s. His clan varies (Kano / Sakwa); kept as "Luo warrior".
+- Luo-Nandi raiding over cattle and grazing is the usual backdrop of the tale; "the plains by Lake Victoria" is a general setting.
+- How the secret is learned varies: he tells her / she discovers it; some say the shadow bled. We use: he whispers it while sick, she tests it, it bleeds.
+- "Never trust a gift from your enemy" and "they aim at the ground beside him" are dramatisations, not quotations from a recorded telling.
+- The Sondu rock exists; its link to Luanda is tradition, not record.

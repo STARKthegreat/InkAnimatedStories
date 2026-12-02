@@ -291,3 +291,83 @@ def fist_arm(svg, x, y, s, ang, clench=1.0, stone=0.0, seed=0, t=0.0):
         svg.add(fillp(B, CREAM), fillp(np.array([c0, c0 + u * 24 * s, c0 - n * 125 * s + u * 24 * s, c0 - n * 125 * s]), CREAM_D, 0.9), ink(np.vstack([B, B[:1]]), w=3, seed=seed + 50 + j, taper=0.05))
         svg.add(sparkle(*(c0 + n * 70 * s + u * 10 * s), r=8 * s))
     big_fist(svg, wr[0], wr[1] + 20 * s, s * 1.15, rot=ang + math.pi / 2, seed=seed + 60, stone=stone, clench=clench)
+
+
+# ====================================================================== v4 props
+def cow(svg, x, y, s, facing=1, seed=0, phase=0.0, body=None, patch=CREAM, dark=False):
+    """Long-horned (Ankole-style) cow in cel ink: hump, dewlap, lyre horns, walking legs. (x, y) = hooves line."""
+    f = facing; rng = np.random.default_rng(seed)
+    body = body or hexmix(RED_D, SKIN_D, 0.5)
+    if dark: body = hexmix(COBALT_D, INK, 0.2); patch = None
+    def P(pts): return np.array([(x + f * px * s, y + py * s) for px, py in pts])
+    sw = math.sin(phase * 2 * math.pi)
+    for k, (hx, ph) in enumerate(((-38, 0), (-28, math.pi), (30, math.pi), (40, 0))):   # legs
+        a = 0.28 * math.sin(phase * 2 * math.pi + ph)
+        top = (hx, -48); kn = (hx + math.sin(a) * 22, -24); ft = (hx + math.sin(a) * 30, 0)
+        svg.add(ink(P([top, kn, ft]), w=7.5 * s, seed=seed + k, color=hexmix(body, INK, 0.3) if k % 2 else body, taper=0.05))
+    B = cr(P([(-58, -52), (-50, -78), (10, -82), (30, -92), (48, -84), (55, -60), (40, -44), (-50, -44)]), closed=True)
+    svg.add(fillp(B, body))
+    if patch:
+        svg.add(fillp(cr(P([(-30, -76), (-5, -80), (5, -62), (-22, -54)]), closed=True), patch))
+    svg.add(fillp(cr(P([(-58, -60), (55, -60), (40, -44), (-50, -44)]), closed=True), VIOLET, 0.25))
+    svg.add(ink(np.vstack([B, B[:1]]), w=2.6 * max(s, 0.5), seed=seed + 5, taper=0.02))
+    H = cr(P([(50, -84), (76, -82), (86, -66), (78, -58), (58, -62)]), closed=True)   # head
+    svg.add(fillp(H, body), ink(np.vstack([H, H[:1]]), w=2.4 * max(s, 0.5), seed=seed + 6, taper=0.02))
+    for side in (-1, 1):   # lyre horns: ink outline under a cream core, tapering to points
+        hp = P([(62, -84), (58 + side * 8, -102), (64 + side * 18, -120), (76 + side * 12, -134)])
+        svg.add(ink(hp, w=7.5 * s, seed=seed + 7 + side, color=INK, taper=0.55, wob=0.1), ink(hp, w=4.2 * s, seed=seed + 7 + side, color=CREAM, taper=0.6, wob=0.1))
+    svg.add(ink(P([(-58, -70), (-68, -50 + 6 * sw), (-66, -32)]), w=3 * s, seed=seed + 9, color=body, taper=0.5))   # tail
+    if not dark:
+        svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (x + f * 74 * s, y - 72 * s, 2.4 * s, INK))
+
+def walker(svg, x, y, s, phase, facing=1, col=None, rim=None, seed=0):
+    """Backlit full-figure Luanda walking: heavy V torso, plume crown, tall oval hide shield, spear; gold rim on the sun side."""
+    col = col or hexmix(COBALT_D, INK, 0.15); rim = rim or GOLD_L; f = facing
+    sw = math.sin(phase * 2 * math.pi)
+    hip = (x, y - 100 * s); sh = (x + f * 4 * s, y - 175 * s)
+    def leg(a, lift):
+        kn = (hip[0] + f * math.sin(a) * 48 * s, hip[1] + math.cos(a) * 48 * s - lift * 6 * s)
+        ft = (kn[0] + f * math.sin(a - 0.35 - lift * 0.5) * 50 * s, kn[1] + math.cos(a - 0.35 - lift * 0.5) * 50 * s)
+        svg.add(ink([hip, kn, ft], w=19 * s, seed=seed, color=col, taper=0.05))
+        svg.add(ink([ft, (ft[0] + f * 14 * s, ft[1] + 2 * s)], w=8 * s, seed=seed + 1, color=col, taper=0.1))
+    leg(0.42 * sw, max(0, sw)); leg(-0.42 * sw, max(0, -sw))
+    T_ = cr([(hip[0] - 17 * s, hip[1] + 4 * s), (sh[0] - 34 * s, sh[1] + 2 * s), (sh[0] - 26 * s, sh[1] - 10 * s), (sh[0] + 26 * s, sh[1] - 10 * s), (sh[0] + 34 * s, sh[1] + 2 * s), (hip[0] + 17 * s, hip[1] + 4 * s)], closed=True)
+    svg.add(fillp(T_, col))
+    hd = (sh[0] + f * 3 * s, sh[1] - 30 * s)
+    svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (hd[0], hd[1], 15 * s, col))
+    for k, a in enumerate((-0.5, -0.25, 0.0, 0.25, 0.5)):   # plume crown
+        b = (hd[0] + a * 14 * s, hd[1] - 12 * s); t = (hd[0] + a * 55 * s + f * 6 * s, hd[1] - (70 - abs(a) * 25) * s)
+        svg.add(fillp(cr([(b[0] - 3 * s, b[1]), ((b[0] + t[0]) / 2 - 6 * s, (b[1] + t[1]) / 2), t, ((b[0] + t[0]) / 2 + 6 * s, (b[1] + t[1]) / 2), (b[0] + 3 * s, b[1])], closed=True), col))
+    # spear arm (back) and spear
+    el = (sh[0] - f * 10 * s, sh[1] + 40 * s); hn = (el[0] + f * 22 * s, el[1] + 30 * s)
+    svg.add(ink([(sh[0] - f * 20 * s, sh[1] + 4 * s), el, hn], w=13 * s, seed=seed + 2, color=col, taper=0.05))
+    svg.add(ink([(hn[0] - f * 30 * s, hn[1] + 130 * s), (hn[0] + f * 40 * s, hn[1] - 190 * s)], w=4.5 * s, seed=seed + 3, color=col, taper=0.05))
+    tipb = (hn[0] + f * 40 * s, hn[1] - 190 * s)
+    svg.add(fillp(np.array([(tipb[0] - 5 * s, tipb[1]), (tipb[0] + f * 8 * s, tipb[1] - 45 * s), (tipb[0] + 5 * s, tipb[1])]), col))
+    # shield arm (front) with tall oval hide shield
+    sc = (sh[0] + f * 30 * s, sh[1] + 50 * s)
+    Sp = ellipse_pts(sc[0], sc[1], 26 * s, 66 * s, 24, rot=f * 0.08)
+    svg.add(fillp(Sp, CREAM), fillp(ellipse_pts(sc[0], sc[1], 13 * s, 52 * s, 18, rot=f * 0.08), RED), fillp(cr([(sc[0] - f * 26 * s, sc[1] - 66 * s), (sc[0], sc[1] - 66 * s), (sc[0], sc[1] + 66 * s), (sc[0] - f * 26 * s, sc[1] + 66 * s)], closed=True), col, 0.45))
+    svg.add(ink(np.vstack([Sp, Sp[:1]]), w=2.6 * s, seed=seed + 4, taper=0.02))
+    # rim light on the sun-facing edge (sun is behind-left)
+    svg.add(ink([(hd[0] - 14 * s, hd[1] - 4 * s), (hd[0] - 10 * s, hd[1] + 10 * s)], w=3 * s, seed=seed + 5, color=rim, taper=0.3))
+    svg.add(ink([(sh[0] - 33 * s, sh[1] + 3 * s), (hip[0] - 17 * s, hip[1] + 2 * s)], w=3.2 * s, seed=seed + 6, color=rim, taper=0.3))
+
+def cook_pot(svg, x, y, s, t, seed=0):
+    """Round clay pot on three hearth stones, lid ajar, steam curling up."""
+    for k, dx in enumerate((-95, 0, 95)):
+        St = ellipse_pts(x + dx * s, y + 18 * s, 42 * s, 26 * s, 12, seed=seed + 30 + k, lump=0.15)
+        svg.add(fillp(St, hexmix(COBALT, CREAM_D, 0.4)), fillp(St[St[:, 1] < y + 18 * s], GOLD_L, 0.45), ink(np.vstack([St, St[:1]]), w=2.6 * s, seed=seed + 33 + k))
+    P = cr([(x - 90 * s, y - 10 * s), (x - 105 * s, y - 80 * s), (x - 70 * s, y - 140 * s), (x + 70 * s, y - 140 * s), (x + 105 * s, y - 80 * s), (x + 90 * s, y - 10 * s), (x, y + 8 * s)], closed=True)
+    svg.add(fillp(P, hexmix(SKIN_D, RED_D, 0.4)), fillp(cr([(x + 10 * s, y - 135 * s), (x + 70 * s, y - 140 * s), (x + 105 * s, y - 80 * s), (x + 90 * s, y - 10 * s), (x + 20 * s, y)], closed=True), VIOLET, 0.35))
+    svg.add(fillp(cr([(x - 80 * s, y - 100 * s), (x - 50 * s, y - 128 * s), (x - 40 * s, y - 112 * s), (x - 68 * s, y - 86 * s)], closed=True), GOLD_L, 0.6))
+    svg.add(ink(np.vstack([P, P[:1]]), w=3.6 * s, seed=seed, taper=0.02))
+    for k in range(3):
+        svg.add(fine([(x - 80 * s + k * 15 * s, y - 60 * s + k * 4 * s), (x + 70 * s - k * 10 * s, y - 64 * s + k * 4 * s)], w=2.0, seed=seed + 2 + k, op=0.5))
+    L = ellipse_pts(x, y - 142 * s, 78 * s, 16 * s, 18)
+    svg.add(fillp(L, hexmix(SKIN_D, INK, 0.3)), ink(np.vstack([L, L[:1]]), w=2.6 * s, seed=seed + 6))
+    for i in range(3):   # steam
+        ph = (t * 0.5 + i / 3) % 1.0
+        cx = x + (i - 1) * 40 * s + 25 * s * math.sin(t * 2 + i * 2); cy = y - 160 * s - ph * 420 * s
+        St = cr([(cx, cy + 40 * s), (cx + 20 * s * math.sin(ph * 6), cy), (cx - 15 * s, cy - 40 * s)])
+        svg.add(ink(St, w=(16 - 10 * ph) * s, seed=seed + 10 + i, color=CREAM, op=0.55 * math.sin(math.pi * ph), taper=0.4, wob=0.6))
