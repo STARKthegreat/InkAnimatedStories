@@ -66,7 +66,7 @@ def stage(frame, text, expr, set_name, props=()):
     # props sit beside the hands, larger in insert shots
     for k, name in enumerate(props):
         p = prop(name)
-        scale = 2.2 if frame == "INSERT" else (1.5 if frame == "CU" else 1.0)
+        scale = 3.2 if frame == "INSERT" else (2.4 if frame == "CU" else 1.7)
         p = p.resize((int(p.width * scale), int(p.height * scale)))
         x = int(W * 0.7 - p.width / 2) + k * 40
         y = int(H * 0.72 - p.height / 2)
