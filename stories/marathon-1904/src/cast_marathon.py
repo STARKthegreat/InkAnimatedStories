@@ -73,7 +73,7 @@ HAND_S = 0.8
 def _xf(pts, x, y, flip):
     return [(x + flip * HAND_S * px, y + HAND_S * py) for px, py in pts]
 
-def hand_drawn(svg, x, y, flip, seed):
+def hand_drawn(svg, x, y, flip, seed, pose="open"):
     """Hand drawn as separate shapes: a palm with a wrist, four fingers that curl slightly toward the tips, and a thumb.
     Local frame: palm centre at (0,0), wrist at (0,44), fingers point up. flip=-1 mirrors it for the other side."""
     # thumb first, so the palm overlaps its base
@@ -81,14 +81,22 @@ def hand_drawn(svg, x, y, flip, seed):
     blob(svg, _xf(th, x, y, flip), skin_grad(svg), seed + 1, line=3.6, pieces=1)
     palm = [(-22, -6), (-22, -30), (-8, -42), (12, -42), (24, -30), (24, -6), (18, 18), (16, 46), (-16, 46), (-18, 18)]
     blob(svg, _xf(palm, x, y, flip), skin_grad(svg), seed + 2, line=4.6, pieces=2)
-    # fingers: index to pinky, lengths and curl so the tips fold toward the palm
-    fingers = [((-16, -38), (-22, -70), 9), ((-5, -42), (-6, -80), 9.5), ((7, -42), (9, -76), 9), ((18, -36), (26, -62), 8)]
-    for k, (b, t, w) in enumerate(fingers):
-        cap = capsule(b, t, w, w * 0.8, bulge=0.12)
-        blob(svg, _xf(cap, x, y, flip), skin_grad(svg), seed + 10 + k, line=3.8, pieces=1)
-        # knuckle crease at the finger base
-        mid = ((b[0] + t[0]) / 2, (b[1] + t[1]) / 2)
-        svg.add(ink(_xf([(b[0] - 4, b[1] + 4), (b[0] + 4, b[1] + 4)], x, y, flip), w=2.2, seed=seed + 30 + k, color=FINE, op=0.8))
+    if pose == "fist":
+        # four curled fingers: short rounded knuckles across the top of the palm
+        for k, (fx, fy) in enumerate([(-14, -38), (-4, -43), (6, -43), (16, -38)]):
+            blob(svg, _xf(ellipse_pts(fx, fy, 7, 8, 10, seed=seed + k, lump=0.02), x, y, flip), skin_grad(svg), seed + 10 + k, line=3.6, pieces=1)
+            svg.add(ink(_xf([(fx - 4, fy + 6), (fx + 4, fy + 6)], x, y, flip), w=2.2, seed=seed + 30 + k, color=FINE, op=0.8))
+    else:
+        # fingers: index to pinky, lengths and curl so the tips fold toward the palm
+        fingers = [((-16, -38), (-22, -70), 9), ((-5, -42), (-6, -80), 9.5), ((7, -42), (9, -76), 9), ((18, -36), (26, -62), 8)]
+        for k, (b, t, w) in enumerate(fingers):
+            if pose == "point" and k > 0:
+                # curled fingers of a pointing hand
+                blob(svg, _xf(ellipse_pts(b[0], b[1] - 4, 7, 8, 10, seed=seed + k, lump=0.02), x, y, flip), skin_grad(svg), seed + 10 + k, line=3.6, pieces=1)
+                continue
+            cap = capsule(b, t, w, w * 0.8, bulge=0.12)
+            blob(svg, _xf(cap, x, y, flip), skin_grad(svg), seed + 10 + k, line=3.8, pieces=1)
+            svg.add(ink(_xf([(b[0] - 4, b[1] + 4), (b[0] + 4, b[1] + 4)], x, y, flip), w=2.2, seed=seed + 30 + k, color=FINE, op=0.8))
 
 def hand_simple(svg, x, y, flip, seed):
     """Palm, four fingers and a thumb, inked like the heads. flip=-1 mirrors it for the right-hand side."""
@@ -99,10 +107,10 @@ def hand_simple(svg, x, y, flip, seed):
         blob(svg, ellipse_pts(fx, fy, 6, 14, 10, seed=seed + k + 1, lump=0.02), SKIN, seed + k + 5, line=3.4)
     blob(svg, ellipse_pts(x - flip * 26, y - 6, 9, 15, 10, seed=seed + 9, lump=0.02), SKIN, seed + 10, line=3.4)
 
-def hands(svg, seed, left=True, right=True):
-    """Two hands resting in front of the lower sides of the shoulders."""
-    if left: hand_drawn(svg, 120, 404, 1, seed)
-    if right: hand_drawn(svg, 320, 404, -1, seed + 20)
+def hands(svg, seed, left="open", right="open"):
+    """Two hands in front of the lower sides of the shoulders, each in its own pose: open, fist or point."""
+    hand_drawn(svg, 120, 404, 1, seed, left)
+    hand_drawn(svg, 320, 404, -1, seed + 20, right)
 
 def _brows(svg, lx, rx, y, bdy, btilt, w, seed):
     """Two brows over the eyes; tilt raises the inner end for anger/fear and drops it for grief/smug."""
@@ -210,7 +218,7 @@ def hicks_head(expr):
         P = [(168, 284), (220, 274), (272, 284), (288, 314), (262, 322), (228, 300), (220, 308), (212, 300), (178, 322), (152, 314)]
         B_ = barbed(np.array(P, float), sd + 50, amp=5, every=2)
         blob(svg, B_, INK, sd + 51, line=3.0, pieces=1, extra=lambda cid: hatch((150, 270, 290, 326), spacing=7, slant=0.3, color=FINE, w=1.8, op=0.7, seed=sd + 60))
-        hands(svg, sd + 80)
+        hands(svg, sd + 80, "fist", "fist")
     return d
 
 # ------------------------------------------------------------------ Lucas: custom expression shapes
@@ -279,7 +287,7 @@ def lucas_head(expr):
         nose = [(214, 218), (234, 262), (224, 272), (210, 262)]
         blob(svg, nose, SKIN, sd + 20, shade_poly=halfplane((224, 262), 200), shade_col=SKIN_D, line=4.6)
         lucas_face(svg, expr, sd + 100)
-        hands(svg, sd + 70)
+        hands(svg, sd + 70, "open", "point")
     return d
 
 # ------------------------------------------------------------------ Lorz: custom expression shapes
@@ -346,7 +354,7 @@ def lorz_head(expr):
         lorz_face(svg, expr, sd + 100)
         blob(svg, ellipse_pts(220, 266, 26, 18, 14, seed=sd + 40, lump=0.04), SKIN, sd + 41, line=4.6)
 
-        hands(svg, sd + 60)
+        hands(svg, sd + 60, "fist", "open")
     return d
 
 # ------------------------------------------------------------------ Carvajal: custom expression shapes
@@ -419,7 +427,7 @@ def carvajal_head(expr):
         carv_face(svg, expr, sd + 100)
         blob(svg, ellipse_pts(220, 250, 18, 14, 12, seed=sd + 40, lump=0.05), SKIN, sd + 41, line=4.6)
 
-        hands(svg, sd + 60)
+        hands(svg, sd + 60, "open", "open")
     return d
 
 # ------------------------------------------------------------------ Dog: custom expression shapes
