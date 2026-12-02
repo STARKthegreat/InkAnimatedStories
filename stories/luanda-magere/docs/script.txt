@@ -1,7 +1,7 @@
 TITLE: He Couldn't Be Killed Until He Got Married
-VOICE: ElevenLabs "Keith Muoki" (East African, Kenyan lilt), eleven_v4, take B; pauses tightened to 0.16 s, tempo x1.10 -> 33.6 s
+VOICE: ElevenLabs "Keith Muoki" (East African, Kenyan lilt), eleven_v4, take B; pauses tightened to 0.16 s, tempo x1.15, "Arrows" line cut in v2 -> 30.2 s
 
-Spears bounce off his body. Arrows snap against his chest.
+Spears bounce off his body.
 Luanda Magere, the Luo warrior whose flesh is stone.
 The Nandi lose battle after battle. So they send a gift: a beautiful bride.
 The elders warn him. He marries her anyway.

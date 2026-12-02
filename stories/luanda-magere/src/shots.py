@@ -7,7 +7,23 @@ from cast import *
 from props import *
 import sets as SETS
 
-END = 34.8
+import json as _json, os as _os
+_A = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "audio")
+END_V1 = 34.8
+
+def _retime_map():
+    """v1 (34.8 s cut) -> v2 timeline, anchored on matching words (the removed arrows line collapses)."""
+    old = _json.load(open(_os.path.join(_A, "words_v1.json"))); new = _json.load(open(_os.path.join(_A, "words.json")))
+    old = [w for w in old if not (2.1 < w["s"] < 4.0)]          # "Arrows snap against his chest." removed in v2
+    assert len(old) == len(new), (len(old), len(new))
+    xs, ys = [0.0], [0.0]
+    for a, b in zip(old, new):
+        for ta, tb in ((a["s"], b["s"]), (a["e"], b["e"])):
+            if ta > xs[-1] + 1e-3 and tb > ys[-1]: xs.append(ta); ys.append(tb)
+    xs.append(END_V1); ys.append(new[-1]["e"] + 0.9)
+    return lambda t: float(np.interp(t, xs, ys))
+RT = _retime_map()
+END = round(RT(END_V1), 2)
 
 def ease(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
 def lerp(a, b, x): return a + (b - a) * x
@@ -136,9 +152,8 @@ def s7(lt):
     e, en, tc = pick(lt, [(0, "warn", {"open": op, "look": (0.4, 0)})], blink=(1.8, 0.6))
     en += "%.2f" % op
     def fx(svg):
-        a = -math.pi / 2 - 0.15 + 0.28 * math.sin(lt * 13)
-        hand(svg, 1080, 1620, a, "point", lit=True, s=4.2, seed=120, flip=-1)
-        svg.add(ink([(1000, 1700), (1080, 1620)], w=1, seed=1, op=0))
+        a = -math.pi / 2 - 0.12 + 0.2 * math.sin(lt * 13)
+        point_hand(svg, (1090, 1760), a, 0.6, seed=120, arm_len=900, sleeve=COBALT)
     cam = dict(x=10, y=0, z=1.02 + 0.05 * ease(lt / 1.15), r=0.0)
     return dict(cam=cam, bgx=-240, blur=9, chars=[C(char("elder", 720, 1180, 270, e, en, turn=0.12))], fx=fx)
 
@@ -197,22 +212,25 @@ def s11(lt):
 # ------------------------------------------------------------------ 12  insert: she cuts the shadow; it bleeds
 def s12(lt):
     cut = ease((lt - 0.2) / 0.6)
-    path = [(560, 1180), (700, 1240), (860, 1300), (1010, 1330)]
+    path = [(470, 1210), (600, 1255), (740, 1290), (860, 1300)]
     def back(svg):
-        luanda_shadow(svg, 760, 1250, 130, rot=0.02, col=hexmix(COBALT_D, INK, 0.25), op=0.8)
+        luanda_shadow(svg, 700, 1250, 130, rot=0.02, col=hexmix(COBALT_D, INK, 0.25), op=0.8)
     def fx(svg):
         C_ = cr(path); m = max(2, int(len(C_) * cut))
-        if cut > 0: svg.add(ink(C_[:m], w=6, seed=150, color=RED_D, taper=0.3))
-        blood(svg, path, ease((lt - 1.55) / 0.8), seed=151, w=22)
-        tip = C_[min(m, len(C_) - 1)] if cut < 1 else np.array(path[-1]) + np.array([60, -40]) * ease((lt - 0.8) * 2)
-        g = tip + np.array([190, 210]); u_ = (tip - g) / np.hypot(*(tip - g))
-        knife(svg, g, tip, seed=152)
-        wr = g - u_ * 120
-        hand(svg, wr[0], wr[1], math.atan2(u_[1], u_[0]) + 0.35, "grip", lit=False, s=4.6, seed=153)
-        svg.add(fillp(cr([wr + [-60, 30], wr + [30, -40], wr + [400, 260], wr + [300, 360]], closed=True), SKIN_D), ink(cr([wr + [30, -40], wr + [400, 260]]), w=4, seed=154), ink(cr([wr + [-60, 30], wr + [300, 360]]), w=4, seed=155))
-    z = 1.0 + 0.14 * ease((lt - 1.65) / 0.25)
-    sx, sy = shake(lt, [1.65], 6)
-    cam = dict(x=sx + 60, y=sy - 20 + 60 * ease((lt - 1.65) / 0.25), z=z, r=0.0)
+        if cut > 0: svg.add(ink(C_[:m], w=7, seed=150, color=RED_D, taper=0.3))
+        seep = 0.35 * ease((lt - 0.85) / 0.6) + 0.65 * ease((lt - 1.62) / 0.4)     # slow seep, then gush on "bleeds"
+        blood(svg, path, seep, seed=151, w=38)
+        if seep > 0.4:
+            k = ease((seep - 0.4) / 0.6)
+            P = cr([(560, 1300), (620, 1312 + 70 * k), (680, 1330 + 170 * k), (720, 1345 + 120 * k), (760, 1335 + 240 * k), (800, 1330 + 150 * k), (860, 1318 + 60 * k), (880, 1305), (760, 1294)], closed=True)
+            svg.add(fillp(P, RED, 0.85), ink(P, w=2.4, seed=156, closed=True, color=RED_D))
+        tip = C_[min(m, len(C_) - 1)] if cut < 1 else np.array(path[-1], float) + np.array([90, -70]) * ease((lt - 0.85) * 2)
+        d_ = np.array([-0.72, 0.69]); F_ = tip - d_ * 260
+        knife(svg, F_ - d_ * 80, tip, seed=152)
+        grip_fist(svg, F_, math.atan2(d_[1], d_[0]), 0.52, seed=153, arm_side=1, arm_len=1100)
+    z = 1.0 + 0.16 * ease((lt - 1.62) / 0.25)
+    sx, sy = shake(lt, [1.62], 7)
+    cam = dict(x=sx + 20, y=sy - 10 + 70 * ease((lt - 1.62) / 0.25), z=z, r=0.0)
     return dict(cam=cam, blur=0, back=back, chars=[], fx=fx, grade_all=dict(mul=(1.04, 0.95, 0.88)))
 
 # ------------------------------------------------------------------ 13  night run home
@@ -231,8 +249,10 @@ def s14(lt):
     e, en, tc = pick(lt, [(0, "resolve"), (0.22, "roar")], blink=None)
     def fx(svg):
         up = ease(lt / 0.4)
-        spear(svg, (900, 2500 - 120 * up), (1260, 560 - 160 * up), w=18, seed=170)
-        hand(svg, 1000, 1980 - 120 * up, -1.35, "grip", lit=True, s=4.8, seed=171)
+        tail, tip = np.array([900, 2500 - 120 * up]), np.array([1260, 560 - 160 * up])
+        spear(svg, tail, tip, w=18, seed=170)
+        g_ = tail + (tip - tail) * 0.3
+        grip_fist(svg, g_, math.atan2(*(tip - tail)[::-1]), 0.46, seed=171, arm_side=1)
     sx, sy = shake(lt, [0.22], 10)
     cam = dict(x=sx, y=sy, z=1.0 + 0.1 * ease(lt / 1.3), r=0.0)
     return dict(cam=cam, bgx=-120, blur=7, chars=[C(char("warrior", 760, 1200, 300, e, en, turn=-0.1), rot=spring(lt, tc, 0.03), dy=-12 * ease(lt * 4))], fx=fx)
@@ -340,5 +360,17 @@ SHOTS = [
     Shot(26.50, 29.26, "battle", "CU", "Luanda", "pain > eyes closing", "tilts and falls; his skin greys into stone, cracks spread", "follows the fall down, then holds", "cut", s16, "The stone warrior falls, and becomes stone."),
     Shot(29.26, 31.12, "river", "WIDE", "The fallen-man rock in the Sondu river at dawn", "n/a", "ripples glint, mist drifts, reeds sway", "slow push-in", "6-frame dissolve", s17, "He still lies by the river at Sondu."),
     Shot(31.12, 32.62, "river", "CU (reaction)", "The bride at dawn", "grief, a tear runs", "eyes lower, then lift toward the rock", "slow push", "cut", s18, "Beaten not by spears,"),
-    Shot(32.62, END, "river", "DETAIL", "Luanda's cowrie band and a broken spear on the rock", "n/a", "water laps, light glints on the cowries", "slow push, fade to black", "cut", s19, "but by a secret."),
+    Shot(32.62, END_V1, "river", "DETAIL", "Luanda's cowrie band and a broken spear on the rock", "n/a", "water laps, light glints on the cowries", "slow push, fade to black", "cut", s19, "but by a secret."),
 ]
+
+
+# ---- v2: drop the arrows insert, retime every shot, scale each shot's internal animation to its new length
+_old = [(x, x.t0, x.t1) for x in SHOTS if x.fn is not s2]
+SHOTS = [x for x, _, _ in _old]
+_old[0] = (_old[0][0], 0.0, 4.02)          # shot 1 now runs straight into the name reveal
+for i, (x, o0, o1) in enumerate(_old):
+    x.t0 = 0.0 if i == 0 else RT(o0)
+for i, (x, o0, o1) in enumerate(_old):
+    x.t1 = SHOTS[i + 1].t0 if i + 1 < len(SHOTS) else END
+    k = ((2.05 if i == 0 else o1) - o0) / (x.t1 - x.t0)      # shot 1 keeps its own 2.05 s of action
+    x.fn = (lambda f, k: (lambda lt: f(lt * k)))(x.fn, k)

@@ -16,13 +16,73 @@ class Layer:
     def __init__(self, depth, img, blur=0.0, name=""):
         self.depth, self.img, self.blur, self.name = depth, img, blur, name
 
+# ---------------------------------------------------------------- painterly pass
+def _hex(c): return np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+
+def _brush(seed, shape, coarse=(70, 12), fine=(180, 40)):
+    """Horizontal brush-stroke texture in -1..1: stretched noise at two scales."""
+    rng = np.random.default_rng(seed); h, w = shape; out = np.zeros(shape, np.float32)
+    for (ny, nx), amp in ((coarse, 0.65), (fine, 0.35)):
+        n = rng.normal(0, 1, (ny, nx)).astype(np.float32)
+        img = Image.fromarray(((n * 40) + 128).clip(0, 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
+        out += (np.asarray(img).astype(np.float32) / 128.0 - 1) * amp
+    return out
+
+PAINT = {   # per-layer painterly treatment: gradient blur, haze toward horizon, brush texture, light bloom
+    "battle_sky": dict(blur=45, tex=0.05, glow=((1020, 1180), 520, GOLD_L, 0.45), sun=(1020, 1180, 105, "#fff4d8")),
+    "battle_far": dict(tex=0.04, haze=(1250, 1420, SKY, 0.35)),
+    "battle_mid": dict(tex=0.07, haze=(1380, 1650, hexmix(GOLD_L, SKY, 0.4), 0.22), glow=((1020, 1250), 700, GOLD_L, 0.22), depth=(1400, 0.2)),
+    "night_sky": dict(blur=50, tex=0.05, sun=(1050, 560, 84, "#fbf1da")),
+    "night_far": dict(tex=0.04, haze=(1250, 1380, COBALT, 0.3)),
+    "night_mid": dict(tex=0.08, haze=(1360, 1700, hexmix(COBALT, COBALT_L, 0.4), 0.25), glow=((1180, 1350), 300, GOLD, 0.2), depth=(1380, 0.25)),
+    "hut_back": dict(tex=0.07, glow=((750, 1950), 900, GOLD_L, 0.28)),
+    "hut_mid": dict(tex=0.05),
+    "river_sky": dict(blur=45, tex=0.05, glow=((380, 1180), 600, hexmix(GOLD_L, CREAM, 0.5), 0.5), sun=(380, 1180, 72, "#fff6e0")),
+    "river_far": dict(tex=0.04, haze=(1200, 1360, SKY, 0.4)),
+    "river_mid": dict(tex=0.07, haze=(1340, 1650, hexmix(SKY, CREAM, 0.5), 0.22), glow=((380, 1300), 700, CREAM, 0.22), depth=(1650, 0.2)),
+    "ground": dict(tex=0.08, glow=((300, 300), 1400, GOLD_L, 0.25)),
+}
+
+def paint(img, name, seed=0):
+    P = PAINT.get(name)
+    if not P: return img
+    if P.get("blur"):
+        a0 = np.asarray(img).astype(np.float32)
+        b = np.asarray(img.filter(ImageFilter.GaussianBlur(P["blur"]))).astype(np.float32)
+        img = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8), "RGBA")
+    a = np.asarray(img).astype(np.float32); rgb = a[..., :3]; h, w = rgb.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    if P.get("haze"):
+        y0, y1, col, amt = P["haze"]
+        k = np.clip(1 - (yy - y0) / max(1, (y1 - y0)), 0, 1) * (yy >= y0 - 200) * amt
+        rgb[:] = rgb * (1 - k[..., None]) + _hex(col) * k[..., None]
+    if P.get("glow"):
+        (gx, gy), R, col, amt = P["glow"]
+        k = np.exp(-(((xx - gx) ** 2 + (yy - gy) ** 2) / (R * R))) * amt
+        rgb[:] = rgb + (_hex(col) - rgb) * k[..., None] * 0.8 + 12 * k[..., None]
+    if P.get("depth"):
+        y0, amt = P["depth"]
+        k = np.clip((yy - y0) / 1000.0, 0, 1) * amt
+        rgb[:] = rgb * (1 - k[..., None]) + _hex(VIOLET) * 0.35 * k[..., None]
+    if P.get("sun"):
+        sx_, sy_, sr, sc = P["sun"]
+        d = np.sqrt((xx - sx_) ** 2 + (yy - sy_) ** 2)
+        k = np.clip((sr - d) / 2.0, 0, 1)
+        rgb[:] = rgb * (1 - k[..., None]) + _hex(sc) * k[..., None]
+    if P.get("tex"):
+        t = _brush(abs(hash(name)) % 9999 + seed, (h, w))
+        rgb[:] = rgb * (1 + P["tex"] * t[..., None])
+    a[..., :3] = rgb
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+
 def _layer(name, depth, draw, blur=0.0):
     fn = os.path.join(CACHE, "set_%s.png" % name)
     if os.environ.get("CEL_CACHE") == "1" and os.path.exists(fn):
         img = Image.open(fn).convert("RGBA")
     else:
         svg = Svg(SW, SH); draw(svg)
-        img = svg.raster(1.0)
+        img = paint(svg.raster(1.0), name)
         if blur: img = img.filter(ImageFilter.GaussianBlur(blur))
         img.save(fn)
     return Layer(depth, img, blur, name)

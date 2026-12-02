@@ -92,7 +92,7 @@ def frame_at(fi, captions=True):
     if captions: out = burn_caption(out, t, CHUNKS)
     return out
 
-KEY = [1.2, 1.0, 0.9, 1.9, 0.9, 1.7, 0.6, 0.7, 0.6, 0.6, 1.0, 1.9, 1.0, 0.5, 1.2, 2.4, 1.2, 1.0, 1.0]
+KEY = [1.2, 0.9, 1.9, 0.9, 1.7, 0.6, 0.7, 0.6, 0.6, 1.0, 1.9, 1.0, 0.5, 1.2, 2.4, 1.2, 1.0, 1.0]
 
 if __name__ == "__main__":
     mode = sys.argv[1]

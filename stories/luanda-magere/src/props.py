@@ -100,11 +100,12 @@ def blood(svg, pts, t, seed=0, w=14):
     poly = np.vstack([C + n * wd * 0.5, (C - n * wd * 0.5)[::-1]])
     svg.add(fillp(poly, RED), ink(np.vstack([poly, poly[:1]]), w=2.2, seed=seed, taper=0.05, color=RED_D))
     rng = np.random.default_rng(seed)
-    for i in range(4):
+    for i in range(6):
         j = int(rng.uniform(0.15, 0.85) * (m - 1)); p = C[j]
-        L = 120 * max(0, t - 0.25 - i * 0.08) * rng.uniform(0.6, 1.2)
+        L = 120 * (w / 14) * max(0, t - 0.25 - i * 0.08) * rng.uniform(0.6, 1.2)
         if L < 2: continue
-        D = np.array([p + [-5, 0], p + [5, 0], p + [3, L], p + [0, L + 8], p + [-3, L]])
+        dw = 5 * (w / 14) ** 0.6
+        D = np.array([p + [-dw, 0], p + [dw, 0], p + [dw * 0.6, L], p + [0, L + dw * 1.8], p + [-dw * 0.6, L]])
         svg.add(fillp(cr(D, closed=True), RED), ink(cr(D, closed=True), w=1.8, seed=seed + 5 + i, color=RED_D, closed=True))
         svg.add(sparkle(p[0] - 2, p[1] + L * 0.5, 4, color="#ffd9c8"))
 
@@ -175,7 +176,7 @@ def runner(svg, x, y, s, phase, col=None, rim=None, seed=0, facing=-1):
     # moon rim on the back edge
     svg.add(ink([(hd[0] - f * 15 * s, hd[1] - 8 * s), (sh[0] - f * 18 * s, sh[1] + 10 * s), (hip[0] - f * 14 * s, hip[1])], w=3 * s, seed=seed + 9, color=rim, taper=0.3))
 
-def big_fist(svg, x, y, s, rot=0.0, seed=0, stone=0.0, clench=1.0):
+def big_fist(svg, x, y, s, rot=0.0, seed=0, stone=0.0, clench=1.0, point=False, lit=True):
     """Front-view clenched fist for inserts: knuckle ridge, four curled fingers with lit tops and shaded
     undersides, crease ticks, thumb wrapped across with a short nail. (x, y) = wrist centre; fist points up."""
     c, s_ = math.cos(rot), math.sin(rot)
@@ -188,6 +189,19 @@ def big_fist(svg, x, y, s, rot=0.0, seed=0, stone=0.0, clench=1.0):
     # curled fingers (middle phalanges facing camera)
     xs = [(-140, -72), (-70, 0), (2, 70), (72, 136)]
     for i, (a, b) in enumerate(xs):
+        if point and i == 0:
+            # extended index finger, back view: lit/shaded planes, two knuckle crease sets, short nail inside the tip
+            F = cr(P([(a + 2, -150), (a - 2, -330), (a + 4, -470), ((a + b) / 2, -505), (b - 4, -470), (b - 2, -330), (b, -150)]), closed=True)
+            g.append(fillp(F, SKIN))
+            g.append(fillp(cr(P([((a + b) / 2 + 6, -495), (b - 4, -470), (b - 2, -330), (b, -150), ((a + b) / 2 + 10, -150)]), closed=True), SKIN_D, 0.9))
+            g.append(fillp(cr(P([(a + 10, -440), (a + 18, -470), (a + 26, -440), (a + 20, -300), (a + 12, -300)]), closed=True), SKIN_L, 0.8))
+            N = cr(P([(a + 16, -488), ((a + b) / 2, -497), (b - 16, -488), (b - 18, -452), ((a + b) / 2, -446), (a + 18, -452)]), closed=True)
+            g.append(fillp(N, hexmix(SKIN_L, CREAM, 0.45))); g.append(ink(np.vstack([N, N[:1]]), w=2.0, seed=seed + 80, taper=0.05))
+            g.append(ink(np.vstack([F, F[:1]]), w=4.2, seed=seed + 81, taper=0.05, wob=0.4))
+            for yy in (-262, -384):
+                for j in range(3):
+                    g.append(fine(P([(a + 16, yy + j * 7), ((a + b) / 2, yy + j * 7 + 4), (b - 16, yy + j * 7)]), w=2.0, seed=seed + 82 + j - yy))
+            continue
         top = -300 + abs(i - 1.5) * 14 + (1 - clench) * 40
         F = cr(P([(a, top + 30), (a + 6, top + 4), ((a + b) / 2, top - 6), (b - 6, top + 4), (b, top + 30), (b - 2, -150), ((a + b) / 2, -140), (a + 2, -150)]), closed=True)
         g.append(fillp(F, SKIN))
@@ -209,6 +223,8 @@ def big_fist(svg, x, y, s, rot=0.0, seed=0, stone=0.0, clench=1.0):
     # outer contour of the hand mass
     g.append(ink(P([(-128, 0), (-140, -120), (-146, -180)]), w=4.6, seed=seed + 44, taper=0.2))
     g.append(ink(P([(124, 0), (142, -120), (138, -200)]), w=4.6, seed=seed + 45, taper=0.2))
+    if not lit:
+        g.append(fillp(cr(back, closed=True), VIOLET, 0.0))
     if stone > 0:
         rng = np.random.default_rng(seed + 50)
         for i in range(int(8 * stone)):
@@ -216,6 +232,37 @@ def big_fist(svg, x, y, s, rot=0.0, seed=0, stone=0.0, clench=1.0):
             g += crack(q[0], q[1], seed + 60 + i, length=60 * s, ang=rng.uniform(30, 150), depth=1, w=2.4 * s, color=INK, op=0.85)
         g += dots((back[:, 0].min(), back[:, 1].min() - 90 * s, back[:, 0].max(), back[:, 1].max()), int(220 * stone), seed + 70, r=2 * s, color=FINE, op=0.5)
     svg.add(*g)
+
+
+def forearm(svg, wrist, ang, length, w, seed=0, sleeve=None):
+    """Forearm running from the wrist back along `ang` (radians, pointing from wrist toward the elbow)."""
+    wr = np.array(wrist, float); u = np.array([math.cos(ang), math.sin(ang)]); n = np.array([-u[1], u[0]])
+    el = wr + u * length
+    F = cr([wr + n * w * 0.42, el + n * w * 0.55, el - n * w * 0.55, wr - n * w * 0.42], closed=True)
+    svg.add(fillp(F, SKIN), fillp(cr([wr, el, el - n * w * 0.55, wr - n * w * 0.42], closed=True), SKIN_D, 0.9))
+    svg.add(ink([wr + n * w * 0.42, el + n * w * 0.55], w=4.2, seed=seed, taper=0.1), ink([wr - n * w * 0.42, el - n * w * 0.55], w=4.2, seed=seed + 1, taper=0.1))
+    svg.add(fine([wr + u * w * 0.5 + n * w * 0.1, wr + u * w * 1.6 + n * w * 0.18], w=2.4, seed=seed + 2))
+    if sleeve:
+        c0 = wr + u * length * 0.55
+        S_ = np.array([c0 + n * w * 0.6, el + n * w * 0.7, el - n * w * 0.7, c0 - n * w * 0.6])
+        svg.add(fillp(S_, sleeve), ink(np.vstack([S_, S_[:1]]), w=3.6, seed=seed + 3, taper=0.05))
+
+
+def grip_fist(svg, centre, item_ang, s, seed=0, arm_side=1, arm_len=900, sleeve=None, lit=True):
+    """Fist wrapped around a shaft/handle that runs along item_ang through `centre` (draw the item first).
+    The forearm leaves perpendicular to the item, toward arm_side (+1/-1)."""
+    rot = item_ang + (math.pi / 2 if arm_side > 0 else -math.pi / 2)
+    up = np.array([math.sin(rot), -math.cos(rot)])          # wrist -> knuckles direction
+    c = np.array(centre, float)
+    wrist = c - up * 150 * s
+    forearm(svg, wrist + up * 10 * s, math.atan2(-up[1], -up[0]), arm_len * s, 300 * s, seed=seed + 5, sleeve=sleeve)
+    big_fist(svg, wrist[0], wrist[1], s, rot=rot, seed=seed, lit=lit)
+
+
+def point_hand(svg, wrist, ang_up, s, seed=0, arm_len=800, sleeve=None):
+    up = np.array([math.cos(ang_up), math.sin(ang_up)])
+    forearm(svg, np.array(wrist) - up * 10 * s, ang_up + math.pi, arm_len * s, 300 * s, seed=seed + 5, sleeve=sleeve)
+    big_fist(svg, wrist[0], wrist[1], s, rot=ang_up + math.pi / 2, seed=seed, point=True)
 
 
 def fist_arm(svg, x, y, s, ang, clench=1.0, stone=0.0, seed=0, t=0.0):
