@@ -349,6 +349,49 @@ def lorz_head(expr):
         hands(svg, sd + 60)
     return d
 
+# ------------------------------------------------------------------ Carvajal: custom expression shapes
+CARV_POSE = {
+    #          eye_open inner_brow_dy outer_brow_dy mouth
+    "neutral": dict(open=0.5,  inner=0,   outer=0,   mouth="flat"),
+    "joy":     dict(open=0.12, inner=-8,  outer=-10, mouth="grin"),
+    "smug":    dict(open=0.3,  inner=-2,  outer=-8,  mouth="smirk"),
+    "fear":    dict(open=1.0,  inner=-10, outer=-14, mouth="wobble", round=True),
+    "grief":   dict(open=0.4,  inner=-14, outer=4,   mouth="sad"),
+}
+
+def carv_face(svg, expr, sd):
+    P = CARV_POSE[expr]
+    for side, cx in ((-1, 184), (1, 256)):
+        o = P["open"]
+        if P.get("round"):
+            C = ellipse_pts(cx, 212, 14, 15, 16, seed=sd + side + 5, lump=0.02)
+            svg.add(fillp(C, LILAC), ink(C, w=3.4, seed=sd + side + 7, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx, 214, 5, 5, 10, seed=sd + side + 8), INK))
+            svg.add(ink(cr([(cx - 15, 200), (cx, 194), (cx + 15, 200)]), w=2.8, seed=sd + side + 9, color=INK, taper=0.4))
+        elif o < 0.2 and expr == "joy":
+            # squeezed-shut happy eyes: a curved arc
+            svg.add(ink(cr([(cx - 13, 214), (cx, 208), (cx + 13, 214)]), w=4.6, seed=sd + side + 9, color=INK, taper=0.3))
+        else:
+            W = cr([(cx - 12, 212), (cx - 5, 212 - 13 * o), (cx + 5, 212 - 13 * o), (cx + 12, 212), (cx + 5, 216), (cx - 5, 216)], closed=True, step=3)
+            svg.add(fillp(W, LILAC), ink(W, w=3.2, seed=sd + side + 11, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx + (3 if expr == "smug" else 0), 212, 4.6, 4.8, 10, seed=sd + side), INK))
+            svg.add(ink(cr([(cx - 13, 208 - 3 * o), (cx, 204 - 7 * o), (cx + 13, 208 - 3 * o)]), w=4.6, seed=sd + side + 13, color=INK, taper=0.4))
+        inner_x = cx + 20; outer_x = cx - 24
+        yi = 186 + P["inner"]; yo = 186 + P["outer"]
+        brow(svg, [(outer_x, yo), (cx - 2, (yi + yo) / 2 - 2), (inner_x, yi)], sd + side + 20, w=8)
+    m = P["mouth"]
+    if m == "flat":
+        svg.add(ink(cr([(204, 298), (220, 300), (236, 298)]), w=3.6, seed=sd + 40, color=INK, taper=0.4))
+    elif m == "grin":
+        blob(svg, np.array([(190, 292), (250, 292), (238, 318), (202, 318)], float), MOUTH, sd + 42, line=3.6, pieces=2,
+             extra=lambda cid: [fillp(np.array([(194, 294), (246, 294), (242, 302), (198, 302)], float), CREAM)])
+    elif m == "smirk":
+        svg.add(ink(cr([(204, 302), (220, 304), (234, 298), (248, 288)]), w=4.0, seed=sd + 43, color=INK, taper=0.3))
+    elif m == "wobble":
+        blob(svg, ellipse_pts(220, 300, 11, 9, 12, seed=sd + 44, lump=0.06), MOUTH, sd + 45, line=3.2, pieces=2)
+    elif m == "sad":
+        svg.add(ink(cr([(204, 306), (212, 300), (220, 298), (228, 300), (236, 306)]), w=3.8, seed=sd + 46, color=INK, taper=0.3))
+
 # ================================================================== CARVAJAL
 def carvajal_head(expr):
     eyes, bdy, btilt, mo, sm, nf, shape = EXPR[expr]
@@ -373,11 +416,9 @@ def carvajal_head(expr):
         blob(svg, head, skin_grad(svg), sd + 6, line=5.6, pieces=3,
              extra=lambda cid: hatch((120, 260, 200, 330), spacing=9, slant=0.5, color=FINE, w=1.8, op=0.55, seed=sd + 97))
         wrinkles(svg, [[(162, 176), (184, 172)], [(256, 172), (278, 176)], [(150, 246), (138, 268)], [(290, 246), (302, 268)]], sd + 9)
-        eye(svg, 184, 212, 13, eyes, look=(0, 0), seed=sd + 10, bags=2, flip=-1)
-        eye(svg, 256, 212, 13, eyes, look=(0, 0), seed=sd + 20, bags=2, flip=1)
-        _brows(svg, 184, 256, 186, bdy, btilt, 8, sd + 30)
+        carv_face(svg, expr, sd + 100)
         blob(svg, ellipse_pts(220, 250, 18, 14, 12, seed=sd + 40, lump=0.05), SKIN, sd + 41, line=4.6)
-        mouth(svg, 220, MY, 72 + sm * 12, open_=mo, smile=sm, seed=sd + 50, shape=shape)
+
         hands(svg, sd + 60)
     return d
 
