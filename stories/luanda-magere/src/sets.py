@@ -29,9 +29,9 @@ def _brush(seed, shape, coarse=(70, 12), fine=(180, 40)):
     return out
 
 PAINT = {   # per-layer painterly treatment: gradient blur, haze toward horizon, brush texture, light bloom
-    "battle_sky": dict(blur=45, tex=0.05, glow=((1020, 1180), 520, GOLD_L, 0.45), sun=(1020, 1180, 105, "#fff4d8")),
+    "battle_sky": dict(blur=45, tex=0.05, glow=((420, 1180), 520, GOLD_L, 0.45), sun=(420, 1180, 105, "#fff4d8")),
     "battle_far": dict(tex=0.04, haze=(1250, 1420, SKY, 0.35)),
-    "battle_mid": dict(tex=0.07, haze=(1380, 1650, hexmix(GOLD_L, SKY, 0.4), 0.22), glow=((1020, 1250), 700, GOLD_L, 0.22), depth=(1400, 0.2)),
+    "battle_mid": dict(tex=0.07, haze=(1380, 1650, hexmix(GOLD_L, SKY, 0.4), 0.22), glow=((420, 1250), 700, GOLD_L, 0.22), depth=(1400, 0.2)),
     "night_sky": dict(blur=50, tex=0.05, sun=(1050, 560, 84, "#fbf1da")),
     "night_far": dict(tex=0.04, haze=(1250, 1380, COBALT, 0.3)),
     "night_mid": dict(tex=0.08, haze=(1360, 1700, hexmix(COBALT, COBALT_L, 0.4), 0.25), glow=((1180, 1350), 300, GOLD, 0.2), depth=(1380, 0.25)),
@@ -155,8 +155,8 @@ def set_battle():
         bands = [(0, SKY), (500, hexmix(SKY, GOLD_L, 0.35)), (850, hexmix(GOLD_L, CREAM, 0.4)), (1150, GOLD_L)]
         for i, (y, c) in enumerate(bands):
             svg.add(rect(-50, y, SW + 50, SH + 50, c))
-        svg.add('<circle cx="%d" cy="%d" r="%d" fill="%s" fill-opacity="0.35"/>' % (1020, 1180, 260, CREAM))
-        svg.add('<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % (1020, 1180, 120, "#fff4d8"))
+        svg.add('<circle cx="%d" cy="%d" r="%d" fill="%s" fill-opacity="0.35"/>' % (420, 1180, 260, CREAM))
+        svg.add('<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % (420, 1180, 120, "#fff4d8"))
         for i in range(5):   # long flat clouds with a gold underside
             cx, cy = 200 + i * 290, 380 + (i % 3) * 140
             P = ellipse_pts(cx, cy, 160, 26, 18, seed=i, lump=0.15)

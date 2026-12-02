@@ -40,7 +40,7 @@ def cue(kind, name, at, *rest, **k):
     k.pop("abs_len", None)
     CUES.append(((kind, name, RT(at)) + rest, k))
 # one-shots, timed to the action frames in shots.py
-cue("fx", "clang", 0.72, -6, length=1.4); cue("fx", "clang", 1.42, -7, length=1.4)
+cue("fx", "clang", 0.1, -7, length=1.2); cue("fx", "clang", 0.72, -6, length=1.4); cue("fx", "clang", 1.42, -7, length=1.4)
 cue("fx", "crunch", 5.30 + 0.78 + 0.0, -7, length=2.2, fade_out=0.6)
 cue("fx", "whoosh", 14.52, -9, length=1.0); cue("fx", "whoosh", 21.05, -9, length=1.0); cue("fx", "whoosh", 23.16, -9, length=1.0)
 cue("fx", "whoosh", 24.45 + 0.75, -12, length=0.8)

@@ -169,3 +169,66 @@ def burn_caption(frame, t, chunks, y=1475):
             frame.paste(im2, (W // 2 - w2 // 2, y - h2 // 2), im2)
             break
     return frame
+
+
+# ------------------------------------------------------------------ v3: rim light + ambient life
+RIM = {   # per set: light direction (frame px, toward the light), colour, strength
+    "battle": ((-1.0, -0.35), (255, 222, 150), 0.85),
+    "hut": ((0.9, 0.4), (255, 190, 120), 0.8),
+    "night": ((0.6, -0.8), (190, 205, 255), 0.6),
+    "river": ((-1.0, -0.25), (255, 238, 205), 0.7),
+}
+
+def rim_light(img, setname, width=7):
+    """Warm/cool rim on the silhouette edge facing the light: alpha minus alpha shifted toward the light."""
+    if setname not in RIM: return img
+    (dx, dy), col, k = RIM[setname]
+    a = np.asarray(img).astype(np.float32)
+    al = a[..., 3] / 255.0
+    sx, sy = int(round(dx * width)), int(round(dy * width))
+    sh = np.roll(np.roll(al, sy, axis=0), sx, axis=1)
+    rim = np.clip(al - sh, 0, 1)
+    rim = np.asarray(Image.fromarray((rim * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.4))).astype(np.float32) / 255.0
+    rim = (rim * k * al)[..., None]
+    a[..., :3] = a[..., :3] * (1 - rim) + np.array(col, np.float32) * rim
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+def life(setname, t):
+    """Per-frame ambient motion drawn at far depth: birds, dust, smoke, embers, stars, fireflies."""
+    import sets as _S
+    def bird(svg, x, y, s, ph):
+        f = math.sin(ph) * 0.6
+        svg.add(ink([(x - 14 * s, y - 8 * s * f), (x - 5 * s, y - 2 * s), (x, y + 1 * s), (x + 5 * s, y - 2 * s), (x + 14 * s, y - 8 * s * f)], w=2.6 * s, seed=3, color=COBALT_D, taper=0.3, wob=0.1))
+    def draw(svg):
+        rng = np.random.default_rng(11)
+        if setname in ("battle", "river"):
+            for i in range(5):
+                sp = rng.uniform(40, 70); y0 = rng.uniform(500, 1000); x0 = rng.uniform(-200, 1500)
+                x = (x0 + t * sp) % 1900 - 200; y = y0 + 12 * math.sin(t * 0.8 + i)
+                bird(svg, x, y, rng.uniform(1.0, 1.6), t * 9 + i * 1.3)
+        if setname == "battle":
+            for i in range(4):
+                ph = ((t * 0.12 + i * 0.25) % 1.0)
+                x = 150 + i * 330 + ph * 260; y = 1395 - ph * 40
+                P = ellipse_pts(x, y, 70 + 90 * ph, 22 + 26 * ph, 16, seed=i, lump=0.2)
+                svg.add(fillp(P, hexmix(CREAM_D, GOLD, 0.4), 0.45 * math.sin(math.pi * ph)))
+        if setname == "hut":
+            for i in range(4):   # smoke wisps rising from the hearth into the thatch
+                ph = (t * 0.18 + i * 0.25) % 1.0
+                x = 750 + 60 * math.sin(t * 1.3 + i * 2) + (i - 1.5) * 40; y = 1950 - ph * 1400
+                P = ellipse_pts(x, y, 50 + 120 * ph, 30 + 60 * ph, 16, seed=i + 20, lump=0.25)
+                svg.add(fillp(P, hexmix(CREAM_D, COBALT_L, 0.3), 0.22 * math.sin(math.pi * ph)))
+            for i in range(14):   # embers
+                ph = (t * (0.35 + 0.05 * (i % 4)) + i * 0.071) % 1.0
+                x = 750 + (i - 7) * 22 + 40 * math.sin(t * 3 + i); y = 2000 - ph * 1100
+                svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="%.2f"/>' % (x, y, 4.5 * (1 - ph) + 1, GOLD_L, 0.9 * (1 - ph)))
+        if setname == "night":
+            for i in range(40):
+                x, y = rng.uniform(0, 1500), rng.uniform(0, 1150)
+                tw = 0.5 + 0.5 * math.sin(t * rng.uniform(2, 5) + i)
+                svg.add(sparkle(x, y, 2 + 4 * tw, color=CREAM))
+            for i in range(8):
+                x = 300 + i * 130 + 40 * math.sin(t * 0.9 + i * 2); y = 1500 + 120 * math.sin(t * 0.7 + i)
+                g = 0.5 + 0.5 * math.sin(t * 4 + i * 1.7)
+                svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="%.2f"/>' % (x, y, 9, GOLD_L, 0.25 * g), '<circle cx="%.1f" cy="%.1f" r="3" fill="%s" fill-opacity="%.2f"/>' % (x, y, "#fff6c8", g))
+    return draw
