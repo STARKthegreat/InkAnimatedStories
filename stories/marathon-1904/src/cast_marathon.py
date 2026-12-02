@@ -122,6 +122,59 @@ def _shoulders(svg, pts, fill, seed, stripes=None, trim=None, hatch_box=None):
     if trim is not None:
         for poly, col in trim: svg.add(fillp(poly, col))
 
+# ------------------------------------------------------------------ Hicks: custom expression shapes
+# Each expression is drawn with its own eye shapes, brow angles and mouth, not the shared parameter table.
+HICKS_POSE = {
+    #          eye_open inner_brow_dy outer_brow_dy  look   mouth
+    "neutral": dict(open=0.55, inner=0,   outer=0,   look=0, mouth="line"),
+    "blink":   dict(open=0.0,  inner=-6,  outer=-6,  look=0, mouth="line"),
+    "anger":   dict(open=0.35, inner=14,  outer=-6,  look=0, mouth="clench"),
+    "smug":    dict(open=0.3,  inner=-2,  outer=-10, look=3, mouth="grin"),
+    "shock":   dict(open=1.0,  inner=-16, outer=-16, look=0, mouth="O"),
+    "grief":   dict(open=0.45, inner=-12, outer=6,   look=-2, mouth="sad"),
+}
+
+def _almond(cx, cy, w, h, open_):
+    """Eye outline: top lid bows up by open_*h, bottom lid bows down by a little."""
+    top = [(cx - w, cy), (cx - w * 0.4, cy - h * open_), (cx + w * 0.4, cy - h * open_), (cx + w, cy)]
+    bot = [(cx + w, cy), (cx, cy + h * 0.5), (cx - w, cy)]
+    return cr(top + bot[1:], closed=True, step=3)
+
+def hicks_face(svg, expr, sd):
+    P = HICKS_POSE[expr]
+    for side, cx in ((-1, 186), (1, 254)):
+        o = P["open"]
+        if o < 0.1:
+            # closed lid: a single curved ink line with lashes
+            svg.add(ink(cr([(cx - 13, 222), (cx, 226), (cx + 13, 222)]), w=4.6, seed=sd + side + 9, color=INK, taper=0.3))
+        else:
+            W = _almond(cx, 222, 13, 16, o)
+            svg.add(fillp(W, LILAC), ink(W, w=3.4, seed=sd + side + 11, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx + P["look"] * side, 222, 4.8, 5.2, 10, seed=sd + side), INK))
+            svg.add(ink(cr([(cx - 14, 219 - 3 * o), (cx, 216 - 8 * o), (cx + 14, 219 - 3 * o)]), w=5.0, seed=sd + side + 13, color=INK, taper=0.4))
+            # heavy lower lid in shades of ink
+            svg.add(ink(cr([(cx - 9, 230), (cx, 232), (cx + 9, 230)]), w=1.8, seed=sd + side + 15, color=FINE, op=0.7))
+        # brow: inner end nearest the nose
+        inner_x, outer_x = cx + side * -22 * -1, cx - side * -22 * -1
+        inner_x = cx + 22; outer_x = cx - 24
+        yi = 190 + P["inner"]; yo = 190 + P["outer"]
+        brow(svg, [(outer_x, yo), (cx - 2, (yi + yo) / 2 - 2), (inner_x, yi)], sd + side + 20, w=8 if side < 0 else 9)
+    # mouth under the moustache: each state has its own shape
+    m = P["mouth"]
+    if m == "line":
+        svg.add(ink(cr([(196, 336), (220, 338), (244, 336)]), w=3.6, seed=sd + 40, color=INK, taper=0.4))
+    elif m == "clench":
+        blob(svg, np.array([(200, 330), (240, 330), (238, 344), (202, 344)], float), MOUTH, sd + 41, line=3.0, pieces=1,
+             extra=lambda cid: [fillp(np.array([(204, 334), (236, 334), (236, 338), (204, 338)], float), CREAM)])
+    elif m == "grin":
+        svg.add(ink(cr([(196, 340), (216, 334), (234, 330), (250, 322)]), w=4.2, seed=sd + 42, color=INK, taper=0.3))
+        svg.add(ink(cr([(200, 334), (222, 338), (244, 332)]), w=2.2, seed=sd + 43, color=FINE, op=0.7))
+    elif m == "O":
+        blob(svg, ellipse_pts(220, 340, 15, 13, 14, seed=sd + 44, lump=0.03), MOUTH, sd + 45, line=3.6, pieces=2)
+    elif m == "sad":
+        svg.add(ink(cr([(196, 344), (210, 336), (220, 334), (230, 336), (244, 344)]), w=4.2, seed=sd + 46, color=INK, taper=0.3))
+        svg.add(fillp(ellipse_pts(220, 348, 9, 3, 8), MOUTH, 0.8))
+
 # ================================================================== HICKS
 def hicks_head(expr):
     eyes, bdy, btilt, mo, sm, nf, shape = EXPR[expr]
@@ -146,14 +199,11 @@ def hicks_head(expr):
         nose = [(214, 226), (228, 262), (224, 280), (212, 282), (204, 262)]
         blob(svg, nose, SKIN, sd + 4, shade_poly=halfplane((222, 260), 200), shade_col=SKIN_D, line=4.6)
         nostril(svg, 210, 280, 4.5, nf, sd + 5, flip=-1); nostril(svg, 228, 280, 4.5, nf, sd + 6)
-        eye(svg, 186, 222, 13, eyes, look=(0, 0), seed=sd + 20, bags=3, flip=-1)
-        eye(svg, 254, 222, 13, eyes, look=(0, 0), seed=sd + 30, bags=3, flip=1)
-        _brows(svg, 186, 254, 194, bdy, btilt, 8, sd + 40)
+        hicks_face(svg, expr, sd + 100)
         # drooping barbed moustache, hatched, sits above the mouth
         P = [(168, 284), (220, 274), (272, 284), (288, 314), (262, 322), (228, 300), (220, 308), (212, 300), (178, 322), (152, 314)]
         B_ = barbed(np.array(P, float), sd + 50, amp=5, every=2)
         blob(svg, B_, INK, sd + 51, line=3.0, pieces=1, extra=lambda cid: hatch((150, 270, 290, 326), spacing=7, slant=0.3, color=FINE, w=1.8, op=0.7, seed=sd + 60))
-        mouth(svg, 220, MY - 6, 70 + sm * 12, open_=mo, smile=sm, seed=sd + 70, shape=shape)
         hands(svg, sd + 80)
     return d
 
