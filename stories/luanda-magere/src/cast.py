@@ -139,7 +139,7 @@ def luanda_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, crown=True
     # ears
     ear(h, -1, -0.2, 0.25, 0.68, seed + 6); ear(h, 1, -0.2, 0.25, 0.68, seed + 7)
     # face fill + cel shade + highlights
-    FP = cr(h.P(face, 0.0), closed=True); fd = pathd(jitter_poly(face and FP, seed, 0.3))
+    FP = cr(h.P(zf(face)), closed=True); fd = pathd(jitter_poly(face and FP, seed, 0.3))
     h.add('<path d="%s" fill="%s"/>' % (fd, SKIN))
     fcid = h.svg.clip(fd)
     sh = -light
@@ -151,8 +151,8 @@ def luanda_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, crown=True
         h.fill([(-0.14, 0.42), (0.14, 0.42), (0.1, 0.47), (-0.1, 0.47)], SKIN_D, 0.85, op=0.6),
         h.fill([(-0.16, 0.68), (0.16, 0.68), (0.1, 0.75), (-0.1, 0.75)], SKIN_D, 0.75, op=0.6),
         # highlights: forehead, lit cheekbone, chin
-        h.fill([(-sh * 0.3, -0.66), (-sh * 0.08, -0.7), (-sh * 0.1, -0.62), (-sh * 0.28, -0.6)], SKIN_L, 0.4, op=0.8),
-        h.fill([(-sh * 0.6, 0.0), (-sh * 0.46, -0.02), (-sh * 0.42, 0.04), (-sh * 0.56, 0.08)], SKIN_L, 0.5, op=0.9),
+        h.fill([(-sh * 0.3, -0.66), (-sh * 0.08, -0.7), (-sh * 0.1, -0.62), (-sh * 0.28, -0.6)], SKIN_L, 0.4, op=0.45),
+        h.fill([(-sh * 0.6, 0.0), (-sh * 0.46, -0.02), (-sh * 0.42, 0.04), (-sh * 0.56, 0.08)], SKIN_L, 0.5, op=0.45),
         h.fill([(-0.12, 0.84), (0.08, 0.83), (0.06, 0.9), (-0.1, 0.9)], SKIN_L, 0.7, op=0.5),
     ]
     if stone > 0:
@@ -217,6 +217,7 @@ def luanda_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, crown=True
     CP = h.P(cap, 0.1)
     h.add(fillp(barbed_edge(CP, seed + 90, amp=2 * k), HAIR))
     h.add(*stipple(h, (-0.6, -1.25, 0.6, -0.8), int(120 * k), seed + 93, r=1.5, color=HAIR_L, op=0.9))
+    hair_ticks(h, [(-0.6, -0.86), (-0.3, -0.95), (0, -0.97), (0.3, -0.95), (0.6, -0.86)], 22, seed + 97, ang=-1.57, ln=0.06)
     if crown:
         for i, (a, L, dark) in enumerate([(-0.9, 1.25, False), (-0.45, 1.5, True), (0.0, 1.7, False), (0.45, 1.5, True), (0.9, 1.25, False), (-0.22, 1.55, False), (0.22, 1.55, False)]):
             b = h.p(math.sin(a) * 0.35, -1.12, 0.0); t = h.p(math.sin(a) * (0.35 + L * 0.42), -1.12 - L * math.cos(a * 0.6), -0.2)
@@ -242,7 +243,7 @@ def luanda_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, stone=0.0,
     h = Head(svg, cx, cy, S, turn * 0.25, light, seed + 500)
     k = h.k; sh = -light
     by = breath * 0.03
-    torso = [(-1.9, 7.0), (-1.85, 1.95), (-1.6, 1.62 - by), (-0.9, 1.35 - by), (-0.4, 1.3), (0.4, 1.3), (0.9, 1.35 - by), (1.6, 1.62 - by), (1.85, 1.95), (1.9, 7.0)]
+    torso = pad([(-1.9, 7.0), (-1.85, 1.95), (-1.6, 1.62 - by), (-0.9, 1.35 - by), (-0.4, 1.3), (0.4, 1.3), (0.9, 1.35 - by), (1.6, 1.62 - by), (1.85, 1.95), (1.9, 7.0)])
     TP = cr(h.P(torso), closed=True); td = pathd(TP)
     h.add('<path d="%s" fill="%s"/>' % (td, SKIN)); tcid = h.svg.clip(td)
     inner = [torso_shadow(h, SKIN_D, 0.92, 0.5),
@@ -256,7 +257,8 @@ def luanda_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, stone=0.0,
             x0_, y0_ = rng.uniform(-1.6, 1.6), rng.uniform(1.5, 2.4)
             inner += crack(*h.p(x0_, y0_), seed + 40 + i, length=0.18 * S, ang=rng.uniform(40, 140), depth=1, w=1.8 * k, color=FINE, op=0.6 * stone)
     h.svg.clipped(tcid, inner)
-    h.add(h.ink(torso[:5], w=4.4, seed=seed + 1, taper=0.15), h.ink(torso[5:], w=4.4, seed=seed + 2, taper=0.15))
+    h.add(h.ink(torso, w=4.4, seed=seed + 1, taper=0.02))
+    arm_marks(h, -1, 1.9, seed + 600); arm_marks(h, 1, 1.9, seed + 610)
     # pecs + collarbones + trapezius slope
     for s_ in (-1, 1):
         h.add(h.fine([(s_ * 0.15, 1.55), (s_ * 0.6, 1.5), (s_ * 1.05, 1.58)], w=2.4, seed=seed + 3 + s_))
@@ -277,7 +279,7 @@ def luanda_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, stone=0.0,
         dash_rows((x0, y0, x1, y1), seed + 70, gap=14 * k, dash=5 * k, slant=30, w=1.6 * k, color=RED_D, op=0.7))),
         ink(np.vstack([SP, SP[:1]]), w=h.lw(3.4), seed=seed + 71, taper=0.02)])
     # fleece mantle on his left shoulder (screen right)
-    fl = [(0.75, 1.35), (1.3, 1.4), (1.8, 1.62), (2.0, 2.0), (1.95, 7.0), (1.4, 7.0), (1.15, 2.1), (0.85, 1.7)]
+    fl = pad([(0.75, 1.35), (1.3, 1.4), (1.8, 1.62), (2.0, 2.0), (1.95, 7.0), (1.4, 7.0), (1.15, 2.1), (0.85, 1.7)])
     FP = h.P(fl)
     fleece(svg, FP, seed + 80, k=k, shade_poly=halfplane(h.p(sh * 0.5 + 0.9, 0), 98 if sh > 0 else 278))
     hd = luanda_head(svg, *h.p(0.0, 0.0), S, e, turn, light, seed, stone=stone, crown=crown)
@@ -306,13 +308,13 @@ def bride_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=300, collars=Tru
         svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="%.1f" stroke-dasharray="%.1f %.1f"/>' % (hx, hy, R, RED, 6 * k, 6 * k, 3 * k))
         svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="%.1f" stroke-dasharray="%.1f %.1f" stroke-dashoffset="%.1f"/>' % (hx, hy, R, COBALT, 6 * k, 3 * k, 6 * k, 1))
         svg.add(sparkle(hx - s_ * R * 0.5, hy - R * 0.75, 4 * k))
-    FP = cr(h.P(face, 0), closed=True); fd = pathd(FP)
+    FP = cr(h.P(zf(face)), closed=True); fd = pathd(FP)
     h.add('<path d="%s" fill="%s"/>' % (fd, SKIN)); fcid = h.svg.clip(fd)
     h.svg.clipped(fcid, [
         form_shadow(h),
         socket(h, 0.27, -0.11, 0.19, op=0.45), socket(h, -0.27, -0.11, 0.19, op=0.45),
-        h.fill([(-sh * 0.52, 0.02), (-sh * 0.36, -0.02), (-sh * 0.33, 0.05), (-sh * 0.48, 0.1)], SKIN_L, 0.5, op=0.9),
-        h.fill([(-sh * 0.28, -0.7), (-sh * 0.06, -0.74), (-sh * 0.08, -0.66), (-sh * 0.26, -0.64)], SKIN_L, 0.4, op=0.8),
+        h.fill([(-sh * 0.52, 0.02), (-sh * 0.36, -0.02), (-sh * 0.33, 0.05), (-sh * 0.48, 0.1)], SKIN_L, 0.5, op=0.45),
+        h.fill([(-sh * 0.28, -0.7), (-sh * 0.06, -0.74), (-sh * 0.08, -0.66), (-sh * 0.26, -0.64)], SKIN_L, 0.4, op=0.45),
         h.fill([(-0.1, 0.62), (0.1, 0.62), (0.08, 0.68), (-0.08, 0.68)], SKIN_D, 0.75, op=0.5),
         h.fill([(-0.09, 0.78), (0.07, 0.77), (0.05, 0.84), (-0.08, 0.84)], SKIN_L, 0.7, op=0.5),
     ])
@@ -340,6 +342,7 @@ def bride_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=300, collars=Tru
     h.svg.clipped(ccid, stipple(h, (-0.65, -1.3, 0.65, -0.4), int(220 * k), seed + 91, r=1.6, color=HAIR_L, op=0.9) +
                   [h.fill([(-sh * 0.1 - 0.3, -1.2), (-sh * 0.1 + 0.2, -1.22), (-sh * 0.25 + 0.1, -1.05), (-sh * 0.2 - 0.3, -1.0)], HAIR_L, 0.1, op=0.8)])
     h.add(ink(np.vstack([CP, CP[:1]]), w=h.lw(2.6), seed=seed + 92, taper=0.02))
+    hair_ticks(h, [(-0.6, -0.42), (-0.55, -0.62), (-0.3, -0.76), (0, -0.8), (0.3, -0.76), (0.55, -0.62), (0.6, -0.42)], 30, seed + 96, ang=-1.57, ln=0.06)
     for j in range(-6, 7):
         x = j * 0.095
         y = -0.86 - 0.06 * (1 - (x / 0.62) ** 2)
@@ -367,13 +370,14 @@ def bride_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=300, collars=Tru
 def bride_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=300, breath=0.0):
     h = Head(svg, cx, cy, S, turn * 0.25, light, seed + 500); k = h.k; sh = -light
     by = breath * 0.03
-    torso = [(-1.35, 7.0), (-1.3, 1.95), (-1.05, 1.68 - by), (-0.45, 1.52), (0.45, 1.52), (1.05, 1.68 - by), (1.3, 1.95), (1.35, 7.0)]
+    torso = pad([(-1.35, 7.0), (-1.3, 1.95), (-1.05, 1.68 - by), (-0.45, 1.52), (0.45, 1.52), (1.05, 1.68 - by), (1.3, 1.95), (1.35, 7.0)])
     TP = cr(h.P(torso), closed=True); td = pathd(TP)
     h.add('<path d="%s" fill="%s"/>' % (td, SKIN)); tcid = h.svg.clip(td)
     h.svg.clipped(tcid, [torso_shadow(h, SKIN_D, 0.92, 0.4)])
-    h.add(h.ink(torso[:4], w=3.8, seed=seed + 1, taper=0.15), h.ink(torso[4:], w=3.8, seed=seed + 2, taper=0.15))
+    h.add(h.ink(torso, w=3.8, seed=seed + 1, taper=0.02))
+    clavicles(h, 1.62, 0.9, seed + 620)
     # tanned-hide cape over both shoulders, V neckline, beaded edge
-    cape = [(-1.5, 7.0), (-1.42, 1.98), (-1.12, 1.66), (-0.55, 1.6), (-0.3, 1.95), (0, 2.25), (0.3, 1.95), (0.55, 1.6), (1.12, 1.66), (1.42, 1.98), (1.5, 7.0)]
+    cape = pad([(-1.5, 7.0), (-1.42, 1.98), (-1.12, 1.66), (-0.55, 1.6), (-0.3, 1.95), (0, 2.25), (0.3, 1.95), (0.55, 1.6), (1.12, 1.66), (1.42, 1.98), (1.5, 7.0)])
     P = cr(h.P(cape), closed=True); d = pathd(P)
     h.add('<path d="%s" fill="%s"/>' % (d, GOLD_D)); c_ = h.svg.clip(d)
     h.svg.clipped(c_, [torso_shadow(h, hexmix(GOLD_D, VIOLET, 0.45), 0.95, 0.45),
@@ -400,13 +404,13 @@ def elder_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=500):
     for s_ in (-1, 1):
         h.add(h.fine([(s_ * 0.25, 0.9), (s_ * 0.15, 1.2)], w=2.2, z=-0.2, seed=seed + 3 + s_))
         ear(h, s_, -0.15, 0.35, 0.73, seed + 5 + s_)
-    FP = cr(h.P(face, 0), closed=True); fd = pathd(FP)
+    FP = cr(h.P(zf(face)), closed=True); fd = pathd(FP)
     h.add('<path d="%s" fill="%s"/>' % (fd, SKIN)); fcid = h.svg.clip(fd)
     h.svg.clipped(fcid, [
         form_shadow(h),
         socket(h, 0.27, -0.03, 0.17), socket(h, -0.27, -0.03, 0.17),
-        h.fill([(-sh * 0.62, 0.14), (-sh * 0.46, 0.1), (-sh * 0.44, 0.18), (-sh * 0.58, 0.22)], SKIN_L, 0.5, op=0.85),
-        h.fill([(-sh * 0.34, -0.62), (-sh * 0.1, -0.66), (-sh * 0.12, -0.58), (-sh * 0.32, -0.56)], SKIN_L, 0.4, op=0.8),
+        h.fill([(-sh * 0.62, 0.14), (-sh * 0.46, 0.1), (-sh * 0.44, 0.18), (-sh * 0.58, 0.22)], SKIN_L, 0.5, op=0.45),
+        h.fill([(-sh * 0.34, -0.62), (-sh * 0.1, -0.66), (-sh * 0.12, -0.58), (-sh * 0.32, -0.56)], SKIN_L, 0.4, op=0.45),
     ] + stipple(h, (-0.7, 0.4, 0.7, 0.9), int(60 * k), seed + 9, r=1.3, op=0.4))
     h.add(outline(FP, w=h.lw(4.2), seed=seed + 8, pieces=3))
     # age: forehead lines, crow's feet, sagging jowl folds, deep nasolabial
@@ -455,7 +459,7 @@ def elder_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=500, breath=0.0,
     h = Head(svg, cx, cy, S, turn * 0.25, light, seed + 500); k = h.k; sh = -light
     by = breath * 0.03
     # cobalt blanket wrapped over stooped shoulders
-    torso = [(-1.65, 7.0), (-1.6, 1.8), (-1.25, 1.3 - by), (-0.5, 1.05), (0.5, 1.05), (1.25, 1.3 - by), (1.6, 1.8), (1.65, 7.0)]
+    torso = pad([(-1.65, 7.0), (-1.6, 1.8), (-1.25, 1.3 - by), (-0.5, 1.05), (0.5, 1.05), (1.25, 1.3 - by), (1.6, 1.8), (1.65, 7.0)])
     TP = cr(h.P(torso), closed=True); td = pathd(TP)
     h.add('<path d="%s" fill="%s"/>' % (td, COBALT)); tcid = h.svg.clip(td)
     h.svg.clipped(tcid, [torso_shadow(h, COBALT_D, 0.95, 0.3),
@@ -465,7 +469,7 @@ def elder_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=500, breath=0.0,
     for j, col in enumerate((RED, CREAM, RED)):
         st = [(-1.3 + j * 0.12, 1.6), (0.1 + j * 0.12, 7.0)]
         h.add(h.ink(st, w=9 - j, seed=seed + 10 + j, color=col, taper=0.02, wob=0.4))
-    h.add(h.ink(torso[:4], w=4.2, seed=seed + 1, taper=0.15), h.ink(torso[4:], w=4.2, seed=seed + 2, taper=0.15))
+    h.add(h.ink(torso, w=4.2, seed=seed + 1, taper=0.02))
     hd = elder_head(svg, *h.p(0.0, 0.05), S, e, turn, light, seed)
     return hd
 
@@ -492,18 +496,18 @@ def warrior_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=700, mane=True
         h.svg.clipped(mcid, tk)
         h.add(ink(np.vstack([MP, MP[:1]]), w=h.lw(2.6), seed=seed + 4, wob=0.3, taper=0.02))
     face = [(-0.46, -0.95), (-0.54, -0.5), (-0.58, -0.08), (-0.52, 0.3), (-0.4, 0.66), (-0.2, 0.96 + jd), (0, 1.04 + jd), (0.2, 0.96 + jd), (0.4, 0.66), (0.52, 0.3), (0.58, -0.08), (0.54, -0.5), (0.46, -0.95), (0, -1.1)]
-    neck = [(-0.28, 0.55), (-0.3, 1.5), (0.3, 1.5), (0.28, 0.55)]
+    neck = [(-0.28, 0.55), (-0.32, 1.35), (0.32, 1.35), (0.28, 0.55)]
     NP = cr(h.P(neck, -0.3), closed=True); nd = pathd(NP); h.add('<path d="%s" fill="%s"/>' % (nd, SKIN)); ncid = h.svg.clip(nd)
     h.svg.clipped(ncid, [h.fill([(-1, 0.5), (1, 0.5), (1, 1.12), (0, 1.18), (-1, 1.12)], SKIN_D, -0.3)])
     h.add(h.ink([(-0.28, 0.7), (-0.3, 1.5)], w=3.4, z=-0.3, seed=seed + 5), h.ink([(0.28, 0.7), (0.3, 1.5)], w=3.4, z=-0.3, seed=seed + 6))
     h.add(h.fine([(-0.15, 1.05), (-0.05, 1.4)], w=2.2, z=-0.2, seed=seed + 7), h.fine([(0.15, 1.05), (0.05, 1.4)], w=2.2, z=-0.2, seed=seed + 8))
     for s_ in (-1, 1):
         ear(h, s_, -0.15, 0.22, 0.55, seed + 9 + s_)
-    FP = cr(h.P(face, 0), closed=True); fd = pathd(FP)
+    FP = cr(h.P(zf(face)), closed=True); fd = pathd(FP)
     h.add('<path d="%s" fill="%s"/>' % (fd, SKIN)); fcid = h.svg.clip(fd)
     h.svg.clipped(fcid, [
         form_shadow(h, [(0.24, -1.4), (0.2, -0.6), (0.14, -0.32), (0.28, -0.2), (0.26, -0.02), (0.12, 0.12), (0.08, 0.3), (0.14, 0.42), (0.24, 0.6), (0.14, 0.9), (0.1, 1.8)]),
-        h.fill([(-sh * 0.48, 0.02), (-sh * 0.32, -0.02), (-sh * 0.3, 0.04), (-sh * 0.44, 0.08)], SKIN_L, 0.5, op=0.9),
+        h.fill([(-sh * 0.48, 0.02), (-sh * 0.32, -0.02), (-sh * 0.3, 0.04), (-sh * 0.44, 0.08)], SKIN_L, 0.5, op=0.45),
         h.fill([(-0.5, 0.1), (-0.35, 0.18), (-0.35, 0.5), (-0.5, 0.4)], SKIN_D, 0.4, op=0.45),     # hollow cheeks
         h.fill([(0.5, 0.1), (0.35, 0.18), (0.35, 0.5), (0.5, 0.4)], SKIN_D, 0.4, op=0.45),
     ])
@@ -526,27 +530,29 @@ def warrior_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=700, mane=True
     cap = [(-0.5, -0.75), (-0.52, -0.95), (-0.35, -1.12), (0, -1.18), (0.35, -1.12), (0.52, -0.95), (0.5, -0.75), (0, -0.88)]
     h.add(h.fill(cap, HAIR, 0.1), h.ink(cap[:-1], w=2.4, z=0.1, seed=seed + 90))
     h.add(*stipple(h, (-0.5, -1.15, 0.5, -0.8), int(90 * k), seed + 91, r=1.4, color=HAIR_L, op=0.9))
+    hair_ticks(h, [(-0.5, -0.78), (-0.25, -0.86), (0, -0.89), (0.25, -0.86), (0.5, -0.78)], 18, seed + 96, ang=-1.57, ln=0.05)
     return {"chin": h.p(0, 1.04, 0), "mouth": h.p(0, 0.58, 0.8), "h": h}
 
 
 def warrior_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=700, breath=0.0):
     h = Head(svg, cx, cy, S, turn * 0.25, light, seed + 500); k = h.k; sh = -light
     by = breath * 0.03
-    torso = [(-1.3, 7.0), (-1.28, 1.95), (-1.05, 1.66 - by), (-0.4, 1.5), (0.4, 1.5), (1.05, 1.66 - by), (1.28, 1.95), (1.3, 7.0)]
+    torso = pad([(-1.3, 7.0), (-1.28, 1.75), (-1.05, 1.46 - by), (-0.4, 1.3), (0.4, 1.3), (1.05, 1.46 - by), (1.28, 1.75), (1.3, 7.0)])
     TP = cr(h.P(torso), closed=True); td = pathd(TP)
     h.add('<path d="%s" fill="%s"/>' % (td, SKIN)); tcid = h.svg.clip(td)
     h.svg.clipped(tcid, [torso_shadow(h, SKIN_D, 0.92, 0.3)])
-    h.add(h.ink(torso[:4], w=3.8, seed=seed + 1, taper=0.15), h.ink(torso[4:], w=3.8, seed=seed + 2, taper=0.15))
+    h.add(h.ink(torso, w=3.8, seed=seed + 1, taper=0.02))
+    arm_marks(h, -1, 1.3, seed + 600, top=1.55); arm_marks(h, 1, 1.3, seed + 610, top=1.55); clavicles(h, 1.46, 0.9, seed + 620)
     for s_ in (-1, 1):
-        h.add(h.fine([(s_ * 0.1, 1.68), (s_ * 0.5, 1.64), (s_ * 0.9, 1.72)], w=2.2, seed=seed + 3 + s_))
-        h.add(h.fine([(s_ * 0.15, 2.0), (s_ * 0.5, 2.08), (s_ * 0.85, 1.98)], w=2.2, seed=seed + 5 + s_, op=0.6))
+        h.add(h.fine([(s_ * 0.1, 1.48), (s_ * 0.5, 1.44), (s_ * 0.9, 1.52)], w=2.2, seed=seed + 3 + s_))
+        h.add(h.fine([(s_ * 0.15, 1.8), (s_ * 0.5, 1.88), (s_ * 0.85, 1.78)], w=2.2, seed=seed + 5 + s_, op=0.6))
     # crimson shuka knotted on one shoulder
-    cl = [(-1.32, 7.0), (-1.3, 1.95), (-1.05, 1.66), (-0.6, 1.62), (0.6, 7.0)]
+    cl = pad([(-1.32, 7.0), (-1.3, 1.75), (-1.05, 1.46), (-0.6, 1.42), (0.6, 7.0)])
     P = cr(h.P(cl), closed=True); d = pathd(P); h.add('<path d="%s" fill="%s"/>' % (d, RED)); c = h.svg.clip(d)
     h.svg.clipped(c, [torso_shadow(h, RED_D, 0.9, 0.3),
                       h.fine([(-1.0, 1.9), (-0.3, 7.0)], w=2.4, seed=seed + 9), h.fine([(-1.2, 2.1), (-0.7, 7.0)], w=2.4, seed=seed + 10)])
     h.add(ink(np.vstack([P, P[:1]]), w=h.lw(3.4), seed=seed + 11, taper=0.02))
-    kn = h.p(-0.95, 1.72); svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (kn[0], kn[1], 0.1 * S, RED))
+    kn = h.p(-0.95, 1.52); svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (kn[0], kn[1], 0.1 * S, RED))
     svg.add(ink(ellipse_pts(kn[0], kn[1], 0.1 * S, 0.09 * S, 12), w=h.lw(2.8), seed=seed + 12, closed=True))
     hd = warrior_head(svg, *h.p(0.0, -0.05), S, e, turn, light, seed)
     return hd

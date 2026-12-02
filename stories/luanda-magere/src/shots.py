@@ -70,7 +70,7 @@ def s1(lt):
                 if u < 0.8: spear(svg, c - dd * 500, c + dd * 500, w=16, seed=10 + k)
                 sparks(svg, hit[0], hit[1], u / 0.5, seed=30 + k, n=16, R=190)
     cam = dict(x=sx, y=40 + sy - 30 * ease(lt / 2), z=1.0 + 0.08 * ease(lt / 2.0), r=0.0)
-    return dict(cam=cam, blur=5, chars=[C(char("luanda", 750, 1150, 330, e, en, turn=0.05, stone=0.25), rot=spring(lt, tc, 0.02), dy=-8 * ease((lt - 1.6) * 3))], fx=fx)
+    return dict(cam=cam, bgx=0, blur=7, chars=[C(char("luanda", 750, 1150, 330, e, en, turn=0.05, stone=0.25), rot=spring(lt, tc, 0.02), dy=-8 * ease((lt - 1.6) * 3))], fx=fx)
 
 # ------------------------------------------------------------------ 2  insert: arrows snap on the chest
 def s2(lt):
@@ -116,7 +116,7 @@ def s5(lt):
         shaft(svg, (380, 2350), (560, 1780), 18, 101)
         svg.add(ink([(560, 1780), (575, 1755), (552, 1765)], w=3, seed=102))
     cam = dict(x=lerp(-60, 40, ease(lt / 2.15)), y=0, z=1.03, r=0.0)
-    return dict(cam=cam, blur=5, back=back, chars=[C(char("warrior", 740, 1180, 280, e, en, turn=0.15), rot=spring(lt, tc, 0.025))], fx=fx)
+    return dict(cam=cam, bgx=-190, blur=9, back=back, chars=[C(char("warrior", 740, 1180, 280, e, en, turn=0.15), rot=spring(lt, tc, 0.025))], fx=fx)
 
 # ------------------------------------------------------------------ 6  the bride arrives
 def s6(lt):
@@ -128,7 +128,7 @@ def s6(lt):
         for i in range(14):   # golden motes catching the sun
             x = rng.uniform(250, 1250); y = (rng.uniform(500, 2200) - lt * 40 * rng.uniform(0.5, 1.5)); svg.add(sparkle(x, y, rng.uniform(4, 9) * (0.6 + 0.4 * math.sin(lt * 5 + i)), color=GOLD_L))
     cam = dict(x=0, y=0, z=1.0 + 0.07 * ease(lt / 2.35), r=0.0)
-    return dict(cam=cam, blur=4, chars=[C(char("bride", 760, 1180, 250, e, en, turn=0.15 - 0.15 * walk), dx=lerp(260, 0, walk), dy=-bob, rot=spring(lt, tc, 0.02))], fx=fx)
+    return dict(cam=cam, bgx=170, blur=7, chars=[C(char("bride", 760, 1180, 250, e, en, turn=0.15 - 0.15 * walk), dx=lerp(260, 0, walk), dy=-bob, rot=spring(lt, tc, 0.02))], fx=fx)
 
 # ------------------------------------------------------------------ 7  elder warns
 def s7(lt):
@@ -140,7 +140,7 @@ def s7(lt):
         hand(svg, 1080, 1620, a, "point", lit=True, s=4.2, seed=120, flip=-1)
         svg.add(ink([(1000, 1700), (1080, 1620)], w=1, seed=1, op=0))
     cam = dict(x=10, y=0, z=1.02 + 0.05 * ease(lt / 1.15), r=0.0)
-    return dict(cam=cam, blur=6, chars=[C(char("elder", 720, 1180, 270, e, en, turn=0.12))], fx=fx)
+    return dict(cam=cam, bgx=-240, blur=9, chars=[C(char("elder", 720, 1180, 270, e, en, turn=0.12))], fx=fx)
 
 # ------------------------------------------------------------------ 8  two-shot: he marries her anyway
 def s8(lt):
@@ -152,7 +152,7 @@ def s8(lt):
             x = rng.uniform(250, 1250); y = rng.uniform(500, 2100) - lt * 60
             svg.add(sparkle(x, y, rng.uniform(4, 8), color=GOLD_L))
     cam = dict(x=lerp(-40, 40, ease(lt / 1.1)), y=0, z=1.0, r=0.0)
-    return dict(cam=cam, blur=5, chars=[C(char("luanda", 960, 1230, 205, e1, n1, turn=-0.25, stone=0.1), rot=-0.03 + spring(lt, t1, 0.02), pivot=(960, 1700)),
+    return dict(cam=cam, bgx=80, blur=6, chars=[C(char("luanda", 960, 1230, 205, e1, n1, turn=-0.25, stone=0.1), rot=-0.03 + spring(lt, t1, 0.02), pivot=(960, 1700)),
                                        C(char("bride", 520, 1360, 172, e2, n2, turn=0.3), rot=0.02, pivot=(520, 1800))], fx=fx)
 
 # ------------------------------------------------------------------ 9  he falls sick (hut, lying by the fire)
@@ -161,11 +161,18 @@ def s9(lt):
     fl = 0.5 + 0.5 * math.sin(lt * 17) * math.sin(lt * 5.3)
     def back(svg):
         svg.add(fillp(cr([(380, 1950), (1250, 1900), (1300, 2150), (420, 2200)], closed=True), CREAM_D), ink(cr([(380, 1950), (1250, 1900), (1300, 2150), (420, 2200)], closed=True), w=3.4, seed=140, closed=True))
-        svg.add(fillp(np.array([(330, 1860), (470, 1860), (450, 1960), (350, 1960)]), WOOD), ink(np.array([(330, 1860), (470, 1860), (450, 1960), (350, 1960), (330, 1860)]), w=3, seed=141))
     def fx(svg):
-        for i in range(3): svg.add(sparkle(560 + i * 40, 1700 + i * 25, 5, color=CREAM))
+        bl = cr([(985, 1560), (1100, 1530 - 8 * math.sin(lt * 2.1)), (1300, 1545), (1600, 1530), (1600, 2000), (1000, 2010), (960, 1800)], closed=True)
+        svg.add(fillp(bl, COBALT))
+        cid = svg.clip(pathd(bl))
+        svg.clipped(cid, [fillp(np.array([(900, 1800), (1700, 1760), (1700, 2100), (900, 2100)]), COBALT_D, 0.9)] +
+                    dash_rows((960, 1520, 1600, 2010), 143, gap=18, dash=7, slant=60, color=COBALT_L, op=0.45) +
+                    [ink([(1060 + j * 26, 1540), (1110 + j * 26, 2010)], w=10 - 2 * j, seed=144 + j, color=[RED, CREAM, RED][j], taper=0.02, wob=0.5) for j in range(3)] +
+                    [fine([(1180, 1560), (1240, 1760), (1220, 1990)], w=2.6, seed=147), fine([(1420, 1550), (1450, 1990)], w=2.6, seed=148)])
+        svg.add(ink(bl, w=4, seed=149, closed=True))
+        for i in range(3): svg.add(sparkle(800 + i * 30, 1640 + i * 22, 5, color=CREAM))
         SETS.fire(svg, 1180, 2330, 1.6, lt + 3, seed=142)
-    cam = dict(x=0, y=lerp(60, 140, ease(lt / 1.1)), z=1.06 + 0.04 * ease(lt / 1.1), r=0.0)
+    cam = dict(x=110, y=lerp(280, 330, ease(lt / 1.1)), z=1.3 + 0.05 * ease(lt / 1.1), r=0.0)
     g = dict(mul=(1.05 + 0.04 * fl, 0.9 + 0.03 * fl, 0.78))
     return dict(cam=cam, blur=2.5, back=back, chars=[C(char("luanda", 770, 1750, 165, e, en, turn=0.0, light=1, crown=False), rot=-1.5, pivot=(770, 1750), grade=g, dy=-60, dx=60, breath=lt)], fx=fx)
 
@@ -176,7 +183,7 @@ def s10(lt):
     en += "%.2f" % rq(op, 0.05)
     fl = 0.5 + 0.5 * math.sin(lt * 19) * math.sin(lt * 4.1)
     cam = dict(x=0, y=0, z=1.0 + 0.05 * ease(lt / 1.2), r=0.0)
-    return dict(cam=cam, blur=7, chars=[C(char("luanda_head", 780, 1120, 520, e, en, turn=-0.25, light=1, crown=False), grade=dict(mul=(1.06 + 0.05 * fl, 0.92 + 0.03 * fl, 0.78)))])
+    return dict(cam=cam, blur=7, chars=[C(char("luanda", 780, 1120, 520, e, en, turn=-0.25, light=1, crown=False), grade=dict(mul=(1.06 + 0.05 * fl, 0.92 + 0.03 * fl, 0.78)))])
 
 # ------------------------------------------------------------------ 11  bride listens; his shadow on the wall
 def s11(lt):
@@ -228,7 +235,7 @@ def s14(lt):
         hand(svg, 1000, 1980 - 120 * up, -1.35, "grip", lit=True, s=4.8, seed=171)
     sx, sy = shake(lt, [0.22], 10)
     cam = dict(x=sx, y=sy, z=1.0 + 0.1 * ease(lt / 1.3), r=0.0)
-    return dict(cam=cam, blur=4, chars=[C(char("warrior", 760, 1200, 300, e, en, turn=-0.1), rot=spring(lt, tc, 0.03), dy=-12 * ease(lt * 4))], fx=fx)
+    return dict(cam=cam, bgx=-120, blur=7, chars=[C(char("warrior", 760, 1200, 300, e, en, turn=-0.1), rot=spring(lt, tc, 0.03), dy=-12 * ease(lt * 4))], fx=fx)
 
 # ------------------------------------------------------------------ 15  top-down: the spear finds his shadow
 def s15(lt):
@@ -265,7 +272,7 @@ def s16(lt):
                 x = rng.uniform(520, 1000); y = rng.uniform(850, 1900)
                 svg.add(*crack(x, y, 191 + i, length=110, ang=rng.uniform(40, 140), depth=2, w=3, color=INK, op=0.85))
     cam = dict(x=0, y=lerp(0, 170, fall), z=1.04 + 0.05 * ease(lt / 2.7), r=0.0)
-    return dict(cam=cam, blur=6, chars=[C(char("luanda", 760, 1150, 300, e, en, turn=0.05, stone=0.4), rot=0.32 * fall + spring(lt, tc, 0.02), dy=260 * fall, pivot=(760, 2100), stone=st)],
+    return dict(cam=cam, bgx=150, blur=8, chars=[C(char("luanda", 760, 1150, 300, e, en, turn=0.05, stone=0.4), rot=0.32 * fall + spring(lt, tc, 0.02), dy=260 * fall, pivot=(760, 2100), stone=st)],
                 fx_char=fx, grade_all=dict(mul=(1 - 0.12 * st, 1 - 0.08 * st, 1 + 0.02 * st)))
 
 # ------------------------------------------------------------------ 17  Sondu river rock, dawn

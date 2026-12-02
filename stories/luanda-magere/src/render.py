@@ -39,7 +39,9 @@ def compose(s, t):
         if L.depth > 1.0:
             continue
         r = blur * (1.0 - 0.35 * L.depth) if L.depth < 0.99 else blur * 0.3
-        put(blurred(L, r), cam_matrix(cam, L.depth))
+        M = cam_matrix(cam, L.depth)
+        if L.depth < 0.99 and spec.get("bgx"): M = T(spec["bgx"] * (0.4 + L.depth), 0) @ M
+        put(blurred(L, r), M)
     do_back()
     for c in spec.get("chars", []):
         img = char_img(c["key"], c["draw"])

@@ -140,9 +140,10 @@ def man_shadow(svg, x, y, s, rot=0.0, skew=0.0, col=None, op=0.85, sway=0.0):
     svg.add(poly([(-0.8, -5.1), (-1.5, -4.1 + sw), (-1.35, -3.6 + sw), (-1.2, -3.6 + sw), (-1.25, -4.2 + sw), (-0.6, -4.8)]))   # arm down
     svg.add(poly([(0.8, -5.1), (1.4, -6.0 - sw), (1.3, -6.7 - sw), (1.15, -6.7 - sw), (1.1, -6.1 - sw), (0.6, -4.9)]))          # arm up
     svg.add(poly([(-0.2, -5.4), (-0.42, -5.7), (-0.4, -6.25), (0, -6.45), (0.4, -6.25), (0.42, -5.7), (0.2, -5.4)]))  # head
-    for a in (-0.5, -0.25, 0.0, 0.25, 0.5):
-        svg.add(poly([(a * 0.6 - 0.07, -6.35), (a * 1.6 - 0.12, -7.3 + abs(a) * 0.4), (a * 1.7, -7.6 + abs(a) * 0.4), (a * 1.6 + 0.12, -7.3 + abs(a) * 0.4), (a * 0.6 + 0.07, -6.35)]))
-    svg.add(ink([Tp(1.25, -6.6 - sw), Tp(1.6, -9.6 - sw)], w=6, seed=3, color=col, op=op, taper=0.2))            # his own spear shaft
+    for a in (-0.42, -0.14, 0.14, 0.42):   # soft curling plumes (tapered, wider mid, bent outward)
+        bx = a * 0.5; tx = a * 2.2; ty = -8.1 + abs(a) * 0.9
+        svg.add(poly([(bx - 0.04, -6.35), (bx + (tx - bx) * 0.45 - 0.16, -6.35 + (ty + 6.35) * 0.5), (tx, ty), (bx + (tx - bx) * 0.55 + 0.16, -6.35 + (ty + 6.35) * 0.48), (bx + 0.04, -6.35)]))
+    svg.add(ink([Tp(1.25, -6.6 - sw), Tp(1.5, -8.6 - sw)], w=7, seed=3, color=col, op=op, taper=0.4))            # his own spear shaft
     return Tp(0.15, -4.4)   # back / heart point
 
 

@@ -115,13 +115,17 @@ def set_battle():
             svg.add(fillp(cr([(-50, y), (500, y - 40), (1000, y + 10), (SW + 50, y - 50), (SW + 50, y + 40), (900, y + 80), (400, y + 50), (-50, y + 70)], closed=True), hexmix(GOLD_D, VIOLET, 0.3), 0.22))
         acacia(svg, 1180, 1520, 1.35, 70, canopy=COBALT_D, rim=GOLD_L)
         acacia(svg, 240, 1470, 1.0, 71, canopy=COBALT_D, rim=GOLD_L)
-        # distant warriors (silhouettes with spears)
+        # distant warriors: two loose lines with shields, plumes and spears at varied heights
         rng = np.random.default_rng(5)
-        for i in range(14):
-            x = 380 + i * 52 + rng.uniform(-10, 10); y = 1440 + rng.uniform(-6, 6); s = 0.9
-            body = [(x - 5 * s, y), (x - 7 * s, y - 30 * s), (x - 4 * s, y - 40 * s), (x + 4 * s, y - 40 * s), (x + 7 * s, y - 30 * s), (x + 5 * s, y)]
-            svg.add(fillp(np.array(body), COBALT_D, 0.85), '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="0.85"/>' % (x, y - 46 * s, 6 * s, COBALT_D))
-            svg.add(ink([(x + 9, y + 4), (x + 14, y - 70)], w=1.6, seed=200 + i, color=COBALT_D, op=0.85))
+        for row, (y0, s, n, col) in enumerate([(1425, 0.8, 11, hexmix(COBALT_D, GOLD_D, 0.3)), (1470, 1.15, 8, COBALT_D)]):
+            for i in range(n):
+                x = 330 + i * (760 / n) + rng.uniform(-18, 18) + row * 30; y = y0 + rng.uniform(-8, 8); h_ = rng.uniform(0.85, 1.1) * s
+                body = [(x - 6 * h_, y), (x - 8 * h_, y - 34 * h_), (x - 5 * h_, y - 46 * h_), (x + 5 * h_, y - 46 * h_), (x + 8 * h_, y - 34 * h_), (x + 6 * h_, y)]
+                svg.add(fillp(cr(body, closed=True), col), '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (x, y - 53 * h_, 7 * h_, col))
+                svg.add(fillp(ellipse_pts(x - 9 * h_, y - 30 * h_, 7 * h_, 17 * h_, 12), CREAM if row else hexmix(CREAM, GOLD, 0.4)), ink(ellipse_pts(x - 9 * h_, y - 30 * h_, 7 * h_, 17 * h_, 12), w=1.4, seed=300 + i + row * 20, closed=True, op=0.8))
+                svg.add(ink([(x + 10 * h_, y + 4), (x + 15 * h_ + rng.uniform(-4, 4), y - 82 * h_)], w=1.8 * h_, seed=200 + i + row * 20, color=col))
+                for k in (-1, 0, 1):
+                    svg.add(ink([(x, y - 58 * h_), (x + k * 6 * h_, y - 74 * h_)], w=2.2 * h_, seed=260 + i * 3 + k, color=col, taper=0.6))
     def fore(svg):
         for i, x in enumerate(range(-40, SW + 80, 120)):
             grass_tuft(svg, x, SH - 120 - (i % 3) * 30, 220 + (i % 4) * 30, 300 + i)

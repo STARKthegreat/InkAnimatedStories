@@ -241,3 +241,57 @@ def socket(h, x, y, r, op=0.55, z=0.6):
     """Eye-socket shadow tucked under the brow ridge (a shaped crescent, not a band)."""
     pts = [(x - r * 1.2, y - r * 0.2), (x - r * 0.6, y - r * 0.85), (x + r * 0.5, y - r * 0.9), (x + r * 1.3, y - r * 0.35), (x + r * 1.0, y + r * 0.1), (x, y - r * 0.35), (x - r * 0.9, y + r * 0.15)]
     return h.fill(pts, SKIN_D, z, op=op)
+
+
+def zf(pts, depth=0.55, half=0.75):
+    """Give outline points a depth that falls off toward the silhouette edge, so a head turn reshapes the jaw/cheek line."""
+    return [(q[0], q[1], depth * max(0.0, 1 - min(1.0, abs(q[0]) / half)) ** 0.8) for q in pts]
+
+
+def pad(pts, maxdy=0.9):
+    """Insert points along long straight runs so Catmull-Rom doesn't overshoot into shoulder 'horns'."""
+    out = [pts[0]]
+    for a, b in zip(pts[:-1], pts[1:]):
+        n = int(abs(b[1] - a[1]) / maxdy)
+        for k in range(1, n + 1):
+            t = k / (n + 1); out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        out.append(b)
+    return out
+
+
+def hair_ticks(h, pts, n, seed, ln=0.07, ang=-1.3, color=HAIR_L, z=0.2, w=1.8):
+    """Ordered rows of short strands just inside a hairline (reference-style hair texture)."""
+    C = cr(h.P(pts, z)); out = []
+    rng = np.random.default_rng(seed)
+    for i in range(n):
+        p = C[int(i / n * (len(C) - 1))]
+        for row in range(2):
+            a = ang + rng.uniform(-0.25, 0.25); L = ln * h.S * rng.uniform(0.7, 1.2)
+            q = p + np.array([math.cos(a), math.sin(a)]) * L * (0.2 + row * 0.9)
+            out.append(ink([q, q + np.array([math.cos(a), math.sin(a)]) * L], w=h.lw(w), seed=seed + i * 3 + row, color=color, op=0.9, wob=0.1, taper=0.5))
+    h.add(*out)
+
+
+def arm_marks(h, side, W, seed, col_line=INK, top=1.6):
+    """Hanging upper arm on a bust: deltoid bulging past the torso line, inner contour + armpit crease,
+    hard cel shadow on the side away from the light, crease ticks."""
+    s = side; sh = -h.light
+    outer = [(s * (W - 0.25), top - 0.02), (s * (W + 0.05), top + 0.2), (s * (W + 0.14), top + 0.75), (s * (W + 0.1), top + 1.6), (s * (W + 0.04), top + 3.6)]
+    inner = [(s * (W - 0.5), top + 3.6), (s * (W - 0.48), top + 1.6), (s * (W - 0.42), top + 0.8), (s * (W - 0.3), top + 0.25)]
+    A = cr(h.P(outer + inner), closed=True)
+    h.add(fillp(A, SKIN))
+    cid = h.svg.clip(pathd(A))
+    sideshade = s * sh > 0
+    h.svg.clipped(cid, [h.fill([(s * (W - 0.12), top - 0.2), (s * (W + 0.4), top - 0.2), (s * (W + 0.4), top + 3.8), (s * (W - 0.18), top + 3.8), (s * (W - 0.1), top + 1.0)], SKIN_D, op=0.92 if sideshade else 0.55),
+                        h.fill([(s * (W - 0.2), top + 0.12), (s * (W - 0.02), top + 0.1), (s * (W - 0.06), top + 0.4), (s * (W - 0.24), top + 0.42)], SKIN_L, op=0.0 if sideshade else 0.5)])
+    h.add(h.ink(outer, w=4.2, seed=seed, taper=0.1))
+    h.add(h.ink(inner[::-1] + [(s * (W - 0.18), top + 0.08)], w=3.6, seed=seed + 1, taper=0.15))
+    h.add(h.fine([(s * (W - 0.4), top + 0.75), (s * (W - 0.62), top + 0.95)], w=2.4, seed=seed + 2))
+    h.add(h.fine([(s * (W - 0.12), top + 1.15), (s * (W - 0.1), top + 1.55)], w=2.0, seed=seed + 3, op=0.55))
+
+
+def clavicles(h, y, w, seed, op=0.75):
+    for s in (-1, 1):
+        h.add(h.fine([(s * 0.12, y + 0.06), (s * w * 0.45, y - 0.02), (s * w * 0.9, y + 0.04)], w=2.6, seed=seed + s, op=op))
+        h.add(h.fill([(s * 0.14, y + 0.09), (s * w * 0.45, y + 0.03), (s * w * 0.8, y + 0.08), (s * w * 0.45, y + 0.1)], SKIN_D, op=0.35))
+    h.add(h.fill([(-0.08, y + 0.02), (0.08, y + 0.02), (0.0, y + 0.14)], SKIN_D, op=0.6))   # sternal notch
