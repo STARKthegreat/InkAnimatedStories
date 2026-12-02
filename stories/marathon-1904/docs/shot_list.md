@@ -1,4 +1,6 @@
-# Shot list (draft): He Drank Rat Poison for Gold
+# Shot list: He Drank Rat Poison for Gold
+
+Status: APPROVED by the user (38 shots). The pace note still stands: the average shot is about 2.3 s, above the 0.8 to 1.5 s target.
 
 Times are estimates from the script's word count at 3.5 words per second, scaled to 88 s. Each line's time is split evenly across its shots.
 
