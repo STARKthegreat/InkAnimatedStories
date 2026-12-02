@@ -213,6 +213,47 @@ def hicks_head(expr):
         hands(svg, sd + 80)
     return d
 
+# ------------------------------------------------------------------ Lucas: custom expression shapes
+LUCAS_POSE = {
+    #          eye_open inner_brow_dy outer_brow_dy mouth
+    "neutral": dict(open=0.5,  inner=0,   outer=0,   mouth="flat"),
+    "anger":   dict(open=0.3,  inner=12,  outer=-6,  mouth="snarl"),
+    "smug":    dict(open=0.25, inner=-2,  outer=-10, mouth="smirk"),
+    "shock":   dict(open=1.0,  inner=-16, outer=-16, mouth="O", round=True),
+    "grief":   dict(open=0.45, inner=-12, outer=6,   mouth="sad"),
+}
+
+def lucas_face(svg, expr, sd):
+    P = LUCAS_POSE[expr]
+    for side, cx in ((-1, 184), (1, 256)):
+        o = P["open"]
+        if P.get("round"):
+            C = ellipse_pts(cx, 220, 14, 15, 16, seed=sd + side + 5, lump=0.02)
+            svg.add(fillp(C, LILAC), ink(C, w=3.4, seed=sd + side + 7, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx, 222, 5, 5, 10, seed=sd + side + 8), INK))
+            svg.add(ink(cr([(cx - 15, 208), (cx, 202), (cx + 15, 208)]), w=2.8, seed=sd + side + 9, color=INK, taper=0.4))
+        else:
+            W = cr([(cx - 12, 220), (cx - 5, 220 - 14 * o), (cx + 5, 220 - 14 * o), (cx + 12, 220)] + [(cx + 6, 224), (cx, 226), (cx - 6, 224)], closed=True, step=3)
+            svg.add(fillp(W, LILAC), ink(W, w=3.2, seed=sd + side + 11, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx + (3 if expr == "smug" else 0), 221, 4.4, 4.8, 10, seed=sd + side), INK))
+            svg.add(ink(cr([(cx - 13, 218 - 3 * o), (cx, 214 - 7 * o), (cx + 13, 218 - 3 * o)]), w=4.6, seed=sd + side + 13, color=INK, taper=0.4))
+        # brows: inner end nearest the nose
+        inner_x = cx + 20; outer_x = cx - 22
+        yi = 188 + P["inner"]; yo = 188 + P["outer"]
+        brow(svg, [(outer_x, yo), (cx - 1, (yi + yo) / 2 - 2), (inner_x, yi)], sd + side + 20, w=7)
+    m = P["mouth"]
+    if m == "flat":
+        svg.add(ink(cr([(206, 308), (220, 310), (234, 308)]), w=3.4, seed=sd + 40, color=INK, taper=0.4))
+    elif m == "snarl":
+        blob(svg, np.array([(202, 298), (238, 298), (236, 316), (204, 316)], float), MOUTH, sd + 41, line=3.0, pieces=1,
+             extra=lambda cid: [fillp(np.array([(206, 300), (234, 300), (234, 306), (206, 306)], float), CREAM)])
+    elif m == "smirk":
+        svg.add(ink(cr([(204, 312), (220, 314), (236, 308), (246, 298)]), w=3.8, seed=sd + 42, color=INK, taper=0.3))
+    elif m == "O":
+        blob(svg, ellipse_pts(220, 312, 13, 12, 14, seed=sd + 44, lump=0.03), MOUTH, sd + 45, line=3.4, pieces=2)
+    elif m == "sad":
+        svg.add(ink(cr([(204, 316), (212, 310), (220, 308), (228, 310), (236, 316)]), w=3.8, seed=sd + 46, color=INK, taper=0.3))
+
 # ================================================================== LUCAS
 def lucas_head(expr):
     eyes, bdy, btilt, mo, sm, nf, shape = EXPR[expr]
@@ -237,10 +278,7 @@ def lucas_head(expr):
         blob(svg, ellipse_pts(220, 116, 108, 16, 18), GOLD, sd + 11, line=4.6)
         nose = [(214, 218), (234, 262), (224, 272), (210, 262)]
         blob(svg, nose, SKIN, sd + 20, shade_poly=halfplane((224, 262), 200), shade_col=SKIN_D, line=4.6)
-        eye(svg, 184, 220, 12, eyes, look=(0, 0), seed=sd + 30, bags=2, flip=-1)
-        eye(svg, 256, 220, 12, eyes, look=(0, 0), seed=sd + 40, bags=2, flip=1)
-        _brows(svg, 184, 256, 190, bdy, btilt, 7, sd + 50)
-        mouth(svg, 220, MY + 6, 68 + sm * 12, open_=mo, smile=sm, seed=sd + 60, shape=shape)
+        lucas_face(svg, expr, sd + 100)
         hands(svg, sd + 70)
     return d
 
