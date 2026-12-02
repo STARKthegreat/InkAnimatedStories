@@ -422,6 +422,37 @@ def carvajal_head(expr):
         hands(svg, sd + 60)
     return d
 
+# ------------------------------------------------------------------ Dog: custom expression shapes
+DOG_POSE = {
+    #          eye_open inner_brow_dy outer_brow_dy mouth
+    "snarl":    dict(open=0.3,  inner=14,  outer=-4,  mouth="snarl"),
+    "friendly": dict(open=0.0,  inner=-6,  outer=-6,  mouth="pant"),
+}
+
+def dog_face(svg, expr, sd):
+    P = DOG_POSE[expr]
+    for side, cx in ((-1, 176), (1, 254)):
+        if expr == "friendly":
+            # happy closed eyes: a bright arc
+            svg.add(ink(cr([(cx - 12, 200), (cx, 192), (cx + 12, 200)]), w=5.0, seed=sd + side + 9, color=INK, taper=0.3))
+        else:
+            W = cr([(cx - 12, 196), (cx - 5, 196 - 12 * P["open"]), (cx + 5, 196 - 12 * P["open"]), (cx + 12, 196), (cx + 5, 200), (cx - 5, 200)], closed=True, step=3)
+            svg.add(fillp(W, LILAC), ink(W, w=3.2, seed=sd + side + 11, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx, 196, 4.4, 4.6, 10, seed=sd + side), INK))
+        # brows: the snarl brows slant down to the nose; friendly brows sit soft and raised
+        inner_x = cx + 22 * side * -1 if False else (cx + 20); outer_x = cx - 22
+        yi = 178 + P["inner"]; yo = 178 + P["outer"]
+        brow(svg, [(outer_x, yo), (cx - 2, (yi + yo) / 2 - 2), (inner_x, yi)], sd + side + 20, w=9)
+    if P["mouth"] == "snarl":
+        # wide open snarl: dark mouth with two fangs and a row of teeth
+        blob(svg, np.array([(248, 282), (340, 282), (344, 318), (300, 336), (250, 318)], float), MOUTH, sd + 42, line=3.6, pieces=2,
+             extra=lambda cid: [fillp(np.array([(254, 284), (262, 296), (270, 284)], float), CREAM),
+                                fillp(np.array([(326, 284), (334, 296), (340, 284)], float), CREAM)])
+    else:
+        # open panting mouth with a tongue
+        blob(svg, np.array([(256, 290), (336, 286), (340, 316), (300, 332), (258, 316)], float), MOUTH, sd + 43, line=3.6, pieces=2)
+        blob(svg, ellipse_pts(300, 320, 18, 10, 12, seed=sd + 44, lump=0.03), TONGUE, sd + 45, line=3.0, pieces=1)
+
 # ================================================================== STRAY DOG
 def dog_head(expr):
     cfg = DOG_EXPR[expr]
@@ -436,12 +467,10 @@ def dog_head(expr):
              extra=lambda cid: hatch((110, 100, 330, 340), spacing=10, slant=0.4, color=FINE, w=2.0, op=0.6, seed=sd + 98))
         muzzle = [(196, 252), (334, 246), (358, 286), (336, 326), (196, 318)]
         blob(svg, np.array(muzzle, float), GOLD_L, sd + 5, line=5.0)
-        eye(svg, 176, 196, 9, eyes, look=(0, 0), seed=sd + 10, bags=1, flip=-1)
-        eye(svg, 254, 196, 9, eyes, look=(0, 0), seed=sd + 20, bags=1, flip=1)
-        brow(svg, [(146, 170 + cfg["brow"][0] * -1), (176, 176), (206, 184 + cfg["brow"][1] * 8)], sd + 30, w=9)
-        brow(svg, [(234, 184 + cfg["brow"][1] * 8), (264, 176), (294, 170 + cfg["brow"][0] * -1)], sd + 31, w=9)
+        dog_face(svg, expr, sd + 100)
+
         blob(svg, ellipse_pts(352, 270, 16, 12, 10, seed=sd + 40, lump=0.05), INK, sd + 41, line=3.4)
-        mouth(svg, 284, 300, 78 if cfg["sm"] > 0 else 92, open_=cfg["mo"], smile=cfg["sm"], seed=sd + 50, shape="wide")
+
     return d
 
 # ================================================================== helpers
