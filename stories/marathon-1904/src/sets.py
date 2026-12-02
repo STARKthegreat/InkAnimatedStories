@@ -97,6 +97,10 @@ def orchard_back(svg):
     svg.add(fillp(rect(0, 0, SW, SH), SKY))
     # warm light on the far ground
     svg.add(fillp(np.array([(0, 1500), (SW, 1300), (SW, SH), (0, SH)], float), GOLD_L, 0.6))
+    # trunk runs up into the canopy, so the leaves cover its top and no stem shows separately
+    blob(svg, np.array([(600, 560), (770, 560), (830, 2300), (560, 2300)], float), BARK, 510, line=5.0,
+         shade_poly=halfplane((700, 1500), 90), shade_col=hexmix(BARK, INK, 0.3),
+         extra=lambda c: ticks((560, 900, 830, 2300), 120, 511, ln=12, ang=90, spread=10, w=2.6, op=0.7))
     # foliage clusters with lit and shaded halves
     for k, (x, y, r) in enumerate([(240, 380, 280), (760, 300, 320), (1280, 420, 270), (520, 760, 260), (1100, 800, 280)]):
         blob(svg, ellipse_pts(x, y, r, r * 0.82, 18, seed=500 + k, lump=0.12), LEAF, 500 + k,
@@ -105,9 +109,6 @@ def orchard_back(svg):
 
 def orchard_mid(svg):
     # trunk with gnarled bark
-    blob(svg, np.array([(610, 900), (760, 900), (830, 2300), (560, 2300)], float), BARK, 510, line=5.0,
-         shade_poly=halfplane((700, 1500), 90), shade_col=hexmix(BARK, INK, 0.3),
-         extra=lambda c: ticks((560, 900, 830, 2300), 120, 511, ln=12, ang=90, spread=10, w=2.6, op=0.7))
     # diagonal light shaft through the leaves
     svg.add(fillp(np.array([(900, 0), (1180, 0), (620, 1900), (360, 1900)], float), CREAM, 0.28))
     # crimson apples
