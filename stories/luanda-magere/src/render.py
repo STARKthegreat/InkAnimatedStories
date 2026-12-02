@@ -108,7 +108,7 @@ if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "stills":
         out = sys.argv[2]
-        th_w, th_h = 360, 640; cols = 5
+        th_w, th_h = 300, 533; cols = 7
         rows = math.ceil(len(SHOTS) / cols)
         F = lambda n: ImageFont.truetype(FONT, n)
         sheet = Image.new("RGB", (cols * (th_w + 30) + 30, rows * (th_h + 170) + 130), "#e9dcc0")
@@ -116,7 +116,7 @@ if __name__ == "__main__":
         d.text((30, 30), "He Couldn't Be Killed Until He Got Married  ·  shot list contact sheet (one key still per shot)", font=F(40), fill="#170b08")
         os.makedirs(os.path.join(HERE, "..", "docs", "stills"), exist_ok=True)
         for i, s in enumerate(SHOTS):
-            t = s.t0 + min(KEY[i], (s.t1 - s.t0) * 0.9)
+            t = s.t0 + (s.t1 - s.t0) * 0.62
             im = frame_at(int(round(t * FPS)))
             im.save(os.path.join(HERE, "..", "docs", "stills", "shot%02d.png" % (i + 1)))
             r, c = divmod(i, cols)
