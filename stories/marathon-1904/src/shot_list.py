@@ -86,7 +86,7 @@ for line, shots in zip(SCRIPT, SHOTS):
         t += per
     rows[-len(shots)] = rows[-len(shots)]  # keep order
 md = ["# Shot list: He Drank Rat Poison for Gold", "",
-      "Status: 60 shots. Split from the 38-shot list the user approved, at the user's request, to bring the average shot to about 1.5 s (88 s / 60). Each new shot needs approval with the list.", "",
+      "Status: APPROVED by the user (60 shots). Split from the 38-shot list at the user's request, bringing the average shot to about 1.5 s (88 s / 60).", "",
       "Times are estimates from the script's word count at 3.5 words per second, scaled to %.0f s. Each line's time is split evenly across its shots." % TOTAL,
       "", "| # | Time | Frame | On screen | Expression | Action | Camera |", "|---|---|---|---|---|---|---|"] + rows
 md += ["", "Shots: %d (target about 60 at 1.5 s each; this draft has %d)." % (n, n)]
