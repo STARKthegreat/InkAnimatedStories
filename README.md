@@ -9,4 +9,4 @@ No image or video generators, no stock art.
 | How One Priest Cancelled the Roman Empire | [`stories/how-one-priest-cancelled-the-roman-empire`](stories/how-one-priest-cancelled-the-roman-empire) | 62 s, 1080x1920, 30 fps |
 | How One Song Brought Wanjiru Back From the Earth (Kikuyu legend) | [`stories/wanjiru-and-the-rain`](stories/wanjiru-and-the-rain) | 41 s, 1080x1920, 30 fps |
 | The Emu War (1932) | [`stories/emu-war-1932`](stories/emu-war-1932) | 90 s, 1080x1920, 30 fps |
-| He Couldn't Be Killed Until He Got Married (Luanda Magere, Luo legend) | [`stories/luanda-magere`](stories/luanda-magere) | 35 s, 1080x1920, 30 fps |
+| He Couldn't Be Killed Until He Got Married (Luanda Magere, Luo legend) | [`stories/luanda-magere`](stories/luanda-magere) | 31 s, 1080x1920, 30 fps |
