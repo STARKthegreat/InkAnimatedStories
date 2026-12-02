@@ -427,7 +427,7 @@ def carvajal_head(expr):
         carv_face(svg, expr, sd + 100)
         blob(svg, ellipse_pts(220, 250, 18, 14, 12, seed=sd + 40, lump=0.05), SKIN, sd + 41, line=4.6)
 
-        hands(svg, sd + 60, "open", "open")
+        hands(svg, sd + 60, "fist", "open")
     return d
 
 # ------------------------------------------------------------------ Dog: custom expression shapes
