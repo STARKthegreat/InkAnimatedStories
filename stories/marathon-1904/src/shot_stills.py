@@ -26,6 +26,16 @@ def who_chars(text):
         if re.search(r"\b%s\b" % key, t) and who not in out: out.append(who)
     return out
 
+# the set for each script line (see docs/script.txt); each line's shots all use it
+LINE_SET = ["field", "field", "field", "field", "field",      # 1-5: the line-up and the start
+            "road", "road", "road", "road", "road", "road",   # 6-11: dust, water, dogs, Carvajal arrives
+            "orchard", "road",                                # 12: the apples and the nap; 13: Lorz quits
+            "roadster", "roadster", "field",                  # 14-15: the car; 16: officials boo him
+            "field", "road", "field", "road", "road",         # 17-21: Hicks falls; the poison; staggering
+            "road", "field", "field", "field", "field"]          # 22-26: the brandy; the finish; the trophy
+TARGET = [2, 3, 1, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 3, 3, 2, 2, 2, 1, 3, 2, 4, 2, 2, 2, 3]
+SET_OF_SHOT = [LINE_SET[i] for i, c in enumerate(TARGET) for _ in range(c)]
+
 def pick_set(text):
     t = text.lower()
     if re.search(r"roadster|car\b|bonnet|touring", t): return "roadster"
@@ -41,8 +51,8 @@ def pick_expr(who, expr):
     return first if first in states else states[0]
 
 FRAME_H = {"CU": 1250, "MED": 820, "WIDE": 460, "INSERT": 0}
-def stage(frame, text, expr):
-    img = set_image(pick_set(text)).copy()
+def stage(frame, text, expr, set_name):
+    img = set_image(set_name).copy()
     chars = who_chars(text)
     if chars and frame in FRAME_H and FRAME_H[frame]:
         h = FRAME_H[frame]
@@ -66,8 +76,9 @@ sheet_rows = (len(rows) + COLS - 1) // COLS
 sheet = Image.new("RGB", (COLS * (TW + 12) + 12, sheet_rows * (TH + 34) + 60), (236, 230, 216))
 dr = ImageDraw.Draw(sheet)
 dr.text((12, 14), "HE DRANK RAT POISON FOR GOLD - contact sheet (first pass, auto-staged)", font=ImageFont.truetype(FONT, 26), fill=(23, 11, 8))
+assert len(rows) == len(SET_OF_SHOT), (len(rows), len(SET_OF_SHOT))
 for i, (n, frame, who, expr, action) in enumerate(rows):
-    still = stage(frame, who, expr).convert("RGB").resize((TW, TH))
+    still = stage(frame, who, expr, SET_OF_SHOT[i]).convert("RGB").resize((TW, TH))
     x = 12 + (i % COLS) * (TW + 12); y = 60 + (i // COLS) * (TH + 34)
     sheet.paste(still, (x, y))
     dr.text((x, y + TH + 6), "%d  %s" % (n, frame), font=ImageFont.truetype(FONT, 16), fill=(23, 11, 8))
