@@ -89,16 +89,25 @@ def road_fore(svg):
     svg.add(*dash_rows((0, 2250, SW, SH), 481, gap=28, dash=10, slant=20, color=FINE, op=0.4))
 
 # ------------------------------------------------------------------ ORCHARD
+# the palette has no leaf green, so the foliage is a warm olive mixed from slate teal and sand gold
+LEAF = hexmix(GREEN, GOLD, 0.5); LEAF_D = hexmix(GREEN_D, GOLD_D, 0.5); LEAF_L = hexmix(GREEN_L, GOLD_L, 0.5)
+BARK = hexmix(RED_D, GOLD_D, 0.35)
+
 def orchard_back(svg):
-    svg.add(fillp(rect(0, 0, SW, SH), GREEN_L))
-    # cool foliage clusters
-    for k, (x, y, r) in enumerate([(240, 380, 260), (760, 300, 300), (1280, 420, 250), (520, 760, 240), (1100, 820, 260)]):
-        blob(svg, ellipse_pts(x, y, r, r * 0.8, 18, seed=500 + k, lump=0.1), GREEN, 500 + k, shade_poly=halfplane((x, y), 230), shade_col=GREEN_D, line=4.0)
+    svg.add(fillp(rect(0, 0, SW, SH), SKY))
+    # warm light on the far ground
+    svg.add(fillp(np.array([(0, 1500), (SW, 1300), (SW, SH), (0, SH)], float), GOLD_L, 0.6))
+    # foliage clusters with lit and shaded halves
+    for k, (x, y, r) in enumerate([(240, 380, 280), (760, 300, 320), (1280, 420, 270), (520, 760, 260), (1100, 800, 280)]):
+        blob(svg, ellipse_pts(x, y, r, r * 0.82, 18, seed=500 + k, lump=0.12), LEAF, 500 + k,
+             shade_poly=halfplane((x, y), 230), shade_col=LEAF_D, line=5.0,
+             extra=lambda c, x=x, y=y, r=r, k=k: [fillp(ellipse_pts(x - r * 0.3, y - r * 0.3, r * 0.4, r * 0.25, 10, seed=520 + k), LEAF_L)])
 
 def orchard_mid(svg):
     # trunk with gnarled bark
-    blob(svg, np.array([(680, 900), (780, 900), (820, 2300), (640, 2300)], float), RED_D, 510, line=4.2,
-         extra=lambda c: ticks((640, 900, 820, 2300), 80, 511, ln=10, ang=90, spread=8, w=2.4, op=0.7))
+    blob(svg, np.array([(610, 900), (760, 900), (830, 2300), (560, 2300)], float), BARK, 510, line=5.0,
+         shade_poly=halfplane((700, 1500), 90), shade_col=hexmix(BARK, INK, 0.3),
+         extra=lambda c: ticks((560, 900, 830, 2300), 120, 511, ln=12, ang=90, spread=10, w=2.6, op=0.7))
     # diagonal light shaft through the leaves
     svg.add(fillp(np.array([(900, 0), (1180, 0), (620, 1900), (360, 1900)], float), CREAM, 0.28))
     # crimson apples
