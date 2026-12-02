@@ -70,15 +70,15 @@ DAWN = dict(mul=(0.98, 0.96, 1.02))
 
 # ------------------------------------------------------------------ 1  hook: spears bounce
 def s1(lt):
-    e, en, tc = pick(lt, [(0, "fierce"), (1.62, "smug")], blink=(9, 0))
-    hits = [0.72, 1.42]
+    e, en, tc = pick(lt, [(0, "fierce"), (1.62, "smug")], blink=(9, 4.5))
+    hits = [0.1, 0.72, 1.42]
     sx, sy = shake(lt, hits, 16)
     def fx(svg):
-        for k, (th, start, hit, out) in enumerate([(0.72, (-500, 1250), (560, 1700), (-1.9, -1.0)), (1.42, (2000, 1450), (980, 1760), (1.2, -1.4))]):
+        for k, (th, start, hit, out) in enumerate([(0.1, (1900, 500), (900, 1560), (1.4, -1.2)), (0.72, (-500, 1250), (560, 1700), (-1.9, -1.0)), (1.42, (2000, 1450), (980, 1760), (1.2, -1.4))]):
             start = np.array(start, float); hit = np.array(hit, float); d = (hit - start) / np.hypot(*(hit - start))
             if lt < th:
                 p = th - lt; tip = hit - d * p * 2600
-                if p < 0.5: spear(svg, tip - d * 1000, tip, w=16, seed=10 + k)
+                if p < 0.5 or k == 0: spear(svg, tip - d * 1000, tip, w=16, seed=10 + k)
             else:
                 u = lt - th; o = np.array(out) / np.hypot(*out); ang = u * 7 * (1 if k else -1)
                 c = hit + o * u * 1300 + np.array([0, 900 * u * u]) - d * 300
@@ -110,8 +110,8 @@ def s2(lt):
 # ------------------------------------------------------------------ 3  hero tilt-up: "Luanda Magere"
 def s3(lt):
     e, en, tc = pick(lt, [(0, "fierce", {"look": (0.2, -0.1)}), (0.55, "smug", {"look": (-0.2, 0.0)})], blink=(5, 0.4))
-    cam = dict(x=-20 + 30 * ease(lt / 1.3), y=lerp(330, 0, ease(lt / 1.1)), z=1.04, r=0.0)
-    return dict(cam=cam, blur=1.5, chars=[C(char("luanda", 750, 1180, 270, e, en, turn=-0.1, stone=0.2), rot=-0.04 * ease((lt - 0.5) * 3) + spring(lt, tc, 0.02))])
+    cam = dict(x=-20 + 30 * ease(lt / 1.3), y=lerp(300, 40, ease(lt / 1.1)), z=1.06, r=0.03 * ease(lt / 1.3))
+    return dict(cam=cam, bgy=-220, blur=2.5, chars=[C(char("luanda", 750, 1130, 290, e, en, turn=-0.1, stone=0.2), rot=-0.04 * ease((lt - 0.5) * 3) + spring(lt, tc, 0.02))])
 
 # ------------------------------------------------------------------ 4  insert: fist turns to stone
 def s4(lt):
@@ -166,9 +166,10 @@ def s8(lt):
         for i in range(16):
             x = rng.uniform(250, 1250); y = rng.uniform(500, 2100) - lt * 60
             svg.add(sparkle(x, y, rng.uniform(4, 8), color=GOLD_L))
-    cam = dict(x=lerp(-40, 40, ease(lt / 1.1)), y=0, z=1.0, r=0.0)
-    return dict(cam=cam, bgx=80, blur=6, chars=[C(char("luanda", 960, 1230, 205, e1, n1, turn=-0.25, stone=0.1), rot=-0.03 + spring(lt, t1, 0.02), pivot=(960, 1700)),
-                                       C(char("bride", 520, 1360, 172, e2, n2, turn=0.3), rot=0.02, pivot=(520, 1800))], fx=fx)
+    tw = ease(lt / 0.8)
+    cam = dict(x=lerp(-40, 40, ease(lt / 1.1)), y=0, z=1.0 + 0.1 * ease(lt / 1.1), r=0.0)
+    return dict(cam=cam, bgx=80, blur=6, chars=[C(char("luanda", 960, 1230, 205, e1, n1, turn=-0.1 - 0.22 * tw, stone=0.1), rot=-0.03 + spring(lt, t1, 0.02), pivot=(960, 1700)),
+                                       C(char("bride", 520, 1360, 172, e2, n2, turn=0.12 + 0.24 * tw), rot=0.02 + 0.02 * tw, pivot=(520, 1800))], fx=fx)
 
 # ------------------------------------------------------------------ 9  he falls sick (hut, lying by the fire)
 def s9(lt):
@@ -235,8 +236,8 @@ def s12(lt):
 
 # ------------------------------------------------------------------ 13  night run home
 def s13(lt):
-    p = ease(lt / 2.1) * 0.85 + lt / 2.1 * 0.15
-    x, y, s = lerp(820, 1120, p), lerp(2250, 1520, p), lerp(1.7, 0.42, p)
+    p = min(1.0, ease(lt / 2.1) * 0.7 + lt / 2.1 * 0.3)
+    x, y, s = lerp(640, 1120, p), lerp(2330, 1520, p), lerp(2.4, 0.45, p ** 0.7)
     def fx(svg):
         runner(svg, x, y, s, lt * 2.6, seed=160)
         fl = ease((lt - 1.6) / 0.4)
@@ -291,9 +292,18 @@ def s16(lt):
             for i in range(int(18 * st)):
                 x = rng.uniform(520, 1000); y = rng.uniform(850, 1900)
                 svg.add(*crack(x, y, 191 + i, length=110, ang=rng.uniform(40, 140), depth=2, w=3, color=INK, op=0.85))
-    cam = dict(x=0, y=lerp(0, 170, fall), z=1.04 + 0.05 * ease(lt / 2.7), r=0.0)
+    cam = dict(x=0, y=lerp(0, 170, fall), z=1.12 + 0.05 * ease(lt / 2.7), r=-0.06 + 0.03 * fall)
     return dict(cam=cam, bgx=150, blur=8, chars=[C(char("luanda", 760, 1150, 300, e, en, turn=0.05, stone=0.4), rot=0.32 * fall + spring(lt, tc, 0.02), dy=260 * fall, pivot=(760, 2100), stone=st)],
                 fx_char=fx, grade_all=dict(mul=(1 - 0.12 * st, 1 - 0.08 * st, 1 + 0.02 * st)))
+
+ROCK = [(250, 1705), (262, 1630), (300, 1585), (350, 1572), (395, 1590), (420, 1620), (470, 1600), (540, 1560), (640, 1545), (800, 1550), (950, 1530), (1090, 1555), (1190, 1620), (1235, 1705)]
+def rock_shadow(svg, op):
+    """Luanda's shadow (plume crown at the head end) lying along the rock: the story's motif, made literal."""
+    if op <= 0.01: return
+    cid = svg.clip(pathd(cr(ROCK, closed=True)))
+    svg.add('<g clip-path="url(#%s)"><g transform="translate(0 1640) scale(1 0.42) translate(0 -1640)">' % cid)
+    man_shadow(svg, 1200, 1640, 118, rot=-math.pi / 2, col=hexmix(COBALT_D, VIOLET, 0.35), op=op)
+    svg.add('</g></g>')
 
 # ------------------------------------------------------------------ 17  Sondu river rock, dawn
 def s17(lt):
@@ -306,7 +316,8 @@ def s17(lt):
             yy = 1480 + i * 70
             svg.add(fillp(cr([(-50 + lt * 30, yy), (700 + lt * 30, yy - 25), (1550, yy), (1550, yy + 40), (700 + lt * 30, yy + 55), (-50, yy + 35)], closed=True), CREAM, 0.28))
     cam = dict(x=lerp(-40, 0, ease(lt / 1.9)), y=lerp(140, 100, ease(lt / 1.9)), z=1.0 + 0.06 * ease(lt / 1.9), r=0.0)
-    return dict(cam=cam, blur=0, chars=[], fx=fx, fore_sway=lt)
+    def back(svg): rock_shadow(svg, 0.6 * ease((lt - 0.5) / 1.2))
+    return dict(cam=cam, blur=0, chars=[], fx=fx, back=back, fore_sway=lt)
 
 # ------------------------------------------------------------------ 18  the bride at dawn (grief)
 def s18(lt):
@@ -322,6 +333,7 @@ def s18(lt):
 # ------------------------------------------------------------------ 19  detail: his cowrie band on the rock
 def s19(lt):
     def fx(svg):
+        rock_shadow(svg, 0.42)
         svg.add(*dots((250, 1540, 760, 1705), 420, 217, r=1.3, color=FINE, op=0.5))
         svg.add(*crack(300, 1630, 218, length=40, ang=70, w=1.6), *crack(470, 1615, 219, length=50, ang=100, w=1.6), *crack(640, 1580, 220, length=45, ang=85, w=1.6))
         for i in range(5):
@@ -374,3 +386,6 @@ for i, (x, o0, o1) in enumerate(_old):
     x.t1 = SHOTS[i + 1].t0 if i + 1 < len(SHOTS) else END
     k = ((2.05 if i == 0 else o1) - o0) / (x.t1 - x.t0)      # shot 1 keeps its own 2.05 s of action
     x.fn = (lambda f, k: (lambda lt: f(lt * k)))(x.fn, k)
+
+for _x in SHOTS:
+    if _x.words.startswith("That night"): _x.cap_y = 760     # the runner fills the lower frame: caption goes to the sky

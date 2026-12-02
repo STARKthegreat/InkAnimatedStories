@@ -11,5 +11,5 @@ for p in "${pids[@]}"; do wait "$p"; done
 python3 mix.py
 ffmpeg -v error -y -framerate 30 -i "$OUT/f%05d.png" -i ../audio/final_mix.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 17 \
   -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart ../video/luanda-magere_master.mp4
-ffmpeg -v error -y -i ../video/luanda-magere_master.mp4 -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a copy -movflags +faststart ../video/luanda-magere_v2_share.mp4
-echo "done: video/luanda-magere_v2_share.mp4"
+ffmpeg -v error -y -i ../video/luanda-magere_master.mp4 -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a copy -movflags +faststart ../video/luanda-magere_v3_share.mp4
+echo "done: video/luanda-magere_v3_share.mp4"
