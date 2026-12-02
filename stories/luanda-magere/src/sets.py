@@ -287,7 +287,22 @@ def set_river():
     return [_layer("river_sky", 0.05, sky), _layer("river_far", 0.3, far, blur=1.4), _layer("river_mid", 0.8, mid), _layer("river_fore", 1.4, fore, blur=2.0)]
 
 
-SETS = {"battle": set_battle, "night": set_plain_night, "hut": set_hut, "river": set_river}
+# =============================================================== SET D: top-down grass (shadow + spear insert)
+def set_ground():
+    def g(svg):
+        svg.add(rect(-50, -50, SW + 50, SH + 50, GOLD))
+        rng = np.random.default_rng(91)
+        for i in range(1800):
+            x, y = rng.uniform(0, SW), rng.uniform(0, SH)
+            a = rng.uniform(-0.6, 0.6) + 0.9; L = rng.uniform(14, 30)
+            svg.add(ink([(x, y), (x + math.cos(a) * L, y - math.sin(a) * L)], w=2.2, seed=i, color=GOLD_D if i % 3 else INK, op=0.6 if i % 3 else 0.35, wob=0.1, taper=0.5))
+        for i in range(60):
+            x, y = rng.uniform(0, SW), rng.uniform(0, SH)
+            svg.add(fillp(ellipse_pts(x, y, rng.uniform(8, 18), rng.uniform(5, 10), 10, seed=i, lump=0.2), GOLD_L, 0.8))
+    return [_layer("ground", 1.0, g)]
+
+
+SETS = {"ground": set_ground, "battle": set_battle, "night": set_plain_night, "hut": set_hut, "river": set_river}
 
 def flat(name, t=0.0):
     """Flattened set at camera rest (for design sheet / tests)."""

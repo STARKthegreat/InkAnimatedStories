@@ -1,0 +1,337 @@
+"""Shot list for 'He Couldn't Be Killed Until He Got Married'. Times are seconds on the final voiceover
+(audio/voiceover.wav, word timings in audio/words.json). Set coords: frame centre at rest = (750, 1250)."""
+import math
+import numpy as np
+from kit import *
+from cast import *
+from props import *
+import sets as SETS
+
+END = 34.8
+
+def ease(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+def lerp(a, b, x): return a + (b - a) * x
+def spring(lt, tc, amp, freq=11.0, damp=6.0):
+    if lt < tc: return 0.0
+    u = lt - tc; return amp * math.exp(-damp * u) * math.sin(freq * u)
+def shake(lt, hits, amp=14.0, seed=0):
+    x = y = 0.0
+    for h in hits:
+        if lt >= h:
+            u = lt - h; k = amp * math.exp(-u * 9)
+            x += k * math.sin(u * 61 + seed); y += k * math.cos(u * 47 + seed * 2)
+    return x, y
+def pick(lt, seq, blink=(2.3, 0.0)):
+    """seq = [(t, expr_name, overrides)], last entry with t <= lt wins; periodic 3-frame blinks."""
+    cur = seq[0]
+    for s in seq:
+        if lt >= s[0]: cur = s
+    e = ex(cur[1], **(cur[2] if len(cur) > 2 else {}))
+    name = cur[1]
+    if blink and ((lt + blink[1]) % blink[0]) < 0.1 and e["lid"] < 0.7:
+        e["lid"] = 1.0; name += "-b"
+    return e, name + repr(cur[2] if len(cur) > 2 else {}), cur[0]
+
+def rq(x, q=0.02): return round(x / q) * q
+
+class Shot:
+    def __init__(self, t0, t1, set_, framing, subject, face, action, camera, trans, fn, words=""):
+        self.t0, self.t1, self.set, self.fn = t0, t1, set_, fn
+        self.framing, self.subject, self.face, self.action, self.camera, self.trans, self.words = framing, subject, face, action, camera, trans, words
+
+def char(fnname, cx, cy, S, e, ename, turn=0.0, light=-1, **kw):
+    fn = {"luanda": luanda_bust, "bride": bride_bust, "elder": elder_bust, "warrior": warrior_bust, "luanda_head": luanda_head, "bride_head": bride_head}[fnname]
+    turn = rq(turn)
+    key = (fnname, cx, cy, S, ename, turn, light, tuple(sorted(kw.items())))
+    return key, (lambda svg: fn(svg, cx, cy, S, e, turn=turn, light=light, **kw))
+
+def C(key_draw, dx=0, dy=0, rot=0.0, sc=1.0, pivot=(750, 1250), grade=None, stone=0.0, breath=0.0):
+    return dict(key=key_draw[0], draw=key_draw[1], dx=dx, dy=dy, rot=rot, sc=sc, pivot=pivot, grade=grade, stone=stone, breath=breath)
+
+WARM = dict(mul=(1.06, 0.93, 0.8))
+NIGHT = dict(mul=(0.62, 0.68, 0.98), add=(4, 6, 22))
+DAWN = dict(mul=(0.98, 0.96, 1.02))
+
+# ------------------------------------------------------------------ 1  hook: spears bounce
+def s1(lt):
+    e, en, tc = pick(lt, [(0, "fierce"), (1.62, "smug")], blink=(9, 0))
+    hits = [0.72, 1.42]
+    sx, sy = shake(lt, hits, 16)
+    def fx(svg):
+        for k, (th, start, hit, out) in enumerate([(0.72, (-500, 1250), (560, 1700), (-1.9, -1.0)), (1.42, (2000, 1450), (980, 1760), (1.2, -1.4))]):
+            start = np.array(start, float); hit = np.array(hit, float); d = (hit - start) / np.hypot(*(hit - start))
+            if lt < th:
+                p = th - lt; tip = hit - d * p * 2600
+                if p < 0.5: spear(svg, tip - d * 1000, tip, w=16, seed=10 + k)
+            else:
+                u = lt - th; o = np.array(out) / np.hypot(*out); ang = u * 7 * (1 if k else -1)
+                c = hit + o * u * 1300 + np.array([0, 900 * u * u]) - d * 300
+                dd = np.array([math.cos(math.atan2(d[1], d[0]) + ang), math.sin(math.atan2(d[1], d[0]) + ang)])
+                if u < 0.8: spear(svg, c - dd * 500, c + dd * 500, w=16, seed=10 + k)
+                sparks(svg, hit[0], hit[1], u / 0.5, seed=30 + k, n=16, R=190)
+    cam = dict(x=sx, y=40 + sy - 30 * ease(lt / 2), z=1.0 + 0.08 * ease(lt / 2.0), r=0.0)
+    return dict(cam=cam, blur=5, chars=[C(char("luanda", 750, 1150, 330, e, en, turn=0.05, stone=0.25), rot=spring(lt, tc, 0.02), dy=-8 * ease((lt - 1.6) * 3))], fx=fx)
+
+# ------------------------------------------------------------------ 2  insert: arrows snap on the chest
+def s2(lt):
+    hits = [0.55, 1.5]
+    sx, sy = shake(lt, hits, 12, 3)
+    def fx(svg):
+        for k, (th, ang, hit) in enumerate([(0.55, math.pi - 0.25, (720, 1500)), (1.5, math.pi + 0.18, (930, 1650))]):
+            d = np.array([math.cos(ang), math.sin(ang)]); hit = np.array(hit, float)
+            if lt < th:
+                tip = hit - d * (th - lt) * 3400
+                arrow(svg, tip - d * 480, tip, seed=50 + k)
+            else:
+                u = lt - th
+                if u < 0.9: broken_arrow(svg, hit + np.array([140, -60]) * u * 3, ang, 30 + 400 * u, u * 9, seed=60 + k)
+                sparks(svg, hit[0], hit[1], u / 0.45, seed=70 + k, n=14, R=160)
+                dust(svg, hit[0], hit[1], u / 0.8, seed=80 + k)
+    cam = dict(x=sx, y=sy, z=1.0 + 0.06 * ease(lt / 2), r=0.0)
+    e = ex("fierce")
+    return dict(cam=cam, blur=8, chars=[C(char("luanda", 760, 210, 700, e, "fierce", stone=0.85))], fx=fx)
+
+# ------------------------------------------------------------------ 3  hero tilt-up: "Luanda Magere"
+def s3(lt):
+    e, en, tc = pick(lt, [(0, "fierce", {"look": (0.2, -0.1)}), (0.55, "smug", {"look": (-0.2, 0.0)})], blink=(5, 0.4))
+    cam = dict(x=-20 + 30 * ease(lt / 1.3), y=lerp(330, 0, ease(lt / 1.1)), z=1.04, r=0.0)
+    return dict(cam=cam, blur=1.5, chars=[C(char("luanda", 750, 1180, 270, e, en, turn=-0.1, stone=0.2), rot=-0.04 * ease((lt - 0.5) * 3) + spring(lt, tc, 0.02))])
+
+# ------------------------------------------------------------------ 4  insert: fist turns to stone
+def s4(lt):
+    rise = ease(lt / 0.55); st = ease((lt - 0.9) / 1.2)
+    def fx(svg):
+        fist_arm(svg, 780, lerp(2700, 1250, rise), 1.9, -math.pi / 2 - 0.12, clench=1.0 if lt > 0.75 else 0.0, stone=st, seed=90)
+        if 0.75 <= lt < 1.2: sparks(svg, 800, 1000, (lt - 0.75) / 0.45, seed=91, n=10, R=120, col=CREAM)
+    sx, sy = shake(lt, [0.78], 8)
+    cam = dict(x=sx, y=sy, z=1.0 + 0.05 * ease(lt / 2.4), r=0.03 * math.sin(lt * 0.8))
+    return dict(cam=cam, blur=9, chars=[], fx=fx)
+
+# ------------------------------------------------------------------ 5  Nandi warrior reaction: "lose battle after battle"
+def s5(lt):
+    e, en, tc = pick(lt, [(0, "resolve", {"look": (0.5, 0)}), (0.62, "pain", {"look": (-0.4, 0.2)}), (1.4, "fierce")], blink=(2.0, 0.3))
+    def back(svg):
+        for i in range(3): dust(svg, 400 + i * 350, 1550 - i * 40, ((lt + i * 0.6) % 1.8) / 1.8, seed=100 + i, n=8, R=160, col=hexmix(CREAM_D, GOLD, 0.4))
+    def fx(svg):   # broken spear shaft he grips
+        shaft(svg, (380, 2350), (560, 1780), 18, 101)
+        svg.add(ink([(560, 1780), (575, 1755), (552, 1765)], w=3, seed=102))
+    cam = dict(x=lerp(-60, 40, ease(lt / 2.15)), y=0, z=1.03, r=0.0)
+    return dict(cam=cam, blur=5, back=back, chars=[C(char("warrior", 740, 1180, 280, e, en, turn=0.15), rot=spring(lt, tc, 0.025))], fx=fx)
+
+# ------------------------------------------------------------------ 6  the bride arrives
+def s6(lt):
+    e, en, tc = pick(lt, [(0, "neutral", {"look": (-0.6, 0)}), (0.7, "sly", {"look": (0.0, 0)}), (1.5, "warm", {"look": (0.2, 0)})], blink=(2.4, 1.0))
+    walk = ease(lt / 0.9)
+    bob = 10 * abs(math.sin(lt * 7)) * (1 - walk)
+    def fx(svg):
+        rng = np.random.default_rng(110)
+        for i in range(14):   # golden motes catching the sun
+            x = rng.uniform(250, 1250); y = (rng.uniform(500, 2200) - lt * 40 * rng.uniform(0.5, 1.5)); svg.add(sparkle(x, y, rng.uniform(4, 9) * (0.6 + 0.4 * math.sin(lt * 5 + i)), color=GOLD_L))
+    cam = dict(x=0, y=0, z=1.0 + 0.07 * ease(lt / 2.35), r=0.0)
+    return dict(cam=cam, blur=4, chars=[C(char("bride", 760, 1180, 250, e, en, turn=0.15 - 0.15 * walk), dx=lerp(260, 0, walk), dy=-bob, rot=spring(lt, tc, 0.02))], fx=fx)
+
+# ------------------------------------------------------------------ 7  elder warns
+def s7(lt):
+    op = 0.25 + 0.35 * (math.sin(lt * 21) > 0)
+    e, en, tc = pick(lt, [(0, "warn", {"open": op, "look": (0.4, 0)})], blink=(1.8, 0.6))
+    en += "%.2f" % op
+    def fx(svg):
+        a = -math.pi / 2 - 0.15 + 0.28 * math.sin(lt * 13)
+        hand(svg, 1080, 1620, a, "point", lit=True, s=4.2, seed=120, flip=-1)
+        svg.add(ink([(1000, 1700), (1080, 1620)], w=1, seed=1, op=0))
+    cam = dict(x=10, y=0, z=1.02 + 0.05 * ease(lt / 1.15), r=0.0)
+    return dict(cam=cam, blur=6, chars=[C(char("elder", 720, 1180, 270, e, en, turn=0.12))], fx=fx)
+
+# ------------------------------------------------------------------ 8  two-shot: he marries her anyway
+def s8(lt):
+    e1, n1, t1 = pick(lt, [(0, "smug", {"look": (-0.6, 0)}), (0.5, "warm", {"look": (-0.5, 0)})], blink=(3, 0.7))
+    e2, n2, t2 = pick(lt, [(0, "warm", {"look": (0.6, -0.1)})], blink=(3, 1.6))
+    def fx(svg):
+        rng = np.random.default_rng(130)
+        for i in range(16):
+            x = rng.uniform(250, 1250); y = rng.uniform(500, 2100) - lt * 60
+            svg.add(sparkle(x, y, rng.uniform(4, 8), color=GOLD_L))
+    cam = dict(x=lerp(-40, 40, ease(lt / 1.1)), y=0, z=1.0, r=0.0)
+    return dict(cam=cam, blur=5, chars=[C(char("luanda", 960, 1230, 205, e1, n1, turn=-0.25, stone=0.1), rot=-0.03 + spring(lt, t1, 0.02), pivot=(960, 1700)),
+                                       C(char("bride", 520, 1360, 172, e2, n2, turn=0.3), rot=0.02, pivot=(520, 1800))], fx=fx)
+
+# ------------------------------------------------------------------ 9  he falls sick (hut, lying by the fire)
+def s9(lt):
+    e, en, tc = pick(lt, [(0, "weak", {"lid": 0.7})], blink=(1.0, 0.3))
+    fl = 0.5 + 0.5 * math.sin(lt * 17) * math.sin(lt * 5.3)
+    def back(svg):
+        svg.add(fillp(cr([(380, 1950), (1250, 1900), (1300, 2150), (420, 2200)], closed=True), CREAM_D), ink(cr([(380, 1950), (1250, 1900), (1300, 2150), (420, 2200)], closed=True), w=3.4, seed=140, closed=True))
+        svg.add(fillp(np.array([(330, 1860), (470, 1860), (450, 1960), (350, 1960)]), WOOD), ink(np.array([(330, 1860), (470, 1860), (450, 1960), (350, 1960), (330, 1860)]), w=3, seed=141))
+    def fx(svg):
+        for i in range(3): svg.add(sparkle(560 + i * 40, 1700 + i * 25, 5, color=CREAM))
+        SETS.fire(svg, 1180, 2330, 1.6, lt + 3, seed=142)
+    cam = dict(x=0, y=lerp(60, 140, ease(lt / 1.1)), z=1.06 + 0.04 * ease(lt / 1.1), r=0.0)
+    g = dict(mul=(1.05 + 0.04 * fl, 0.9 + 0.03 * fl, 0.78))
+    return dict(cam=cam, blur=2.5, back=back, chars=[C(char("luanda", 770, 1750, 165, e, en, turn=0.0, light=1, crown=False), rot=-1.5, pivot=(770, 1750), grade=g, dy=-60, dx=60, breath=lt)], fx=fx)
+
+# ------------------------------------------------------------------ 10  ECU whisper
+def s10(lt):
+    op = 0.1 + 0.22 * abs(math.sin(lt * 14))
+    e, en, tc = pick(lt, [(0, "whisper", {"open": rq(op, 0.05)})], blink=(1.6, 0.9))
+    en += "%.2f" % rq(op, 0.05)
+    fl = 0.5 + 0.5 * math.sin(lt * 19) * math.sin(lt * 4.1)
+    cam = dict(x=0, y=0, z=1.0 + 0.05 * ease(lt / 1.2), r=0.0)
+    return dict(cam=cam, blur=7, chars=[C(char("luanda_head", 780, 1120, 520, e, en, turn=-0.25, light=1, crown=False), grade=dict(mul=(1.06 + 0.05 * fl, 0.92 + 0.03 * fl, 0.78)))])
+
+# ------------------------------------------------------------------ 11  bride listens; his shadow on the wall
+def s11(lt):
+    e, en, tc = pick(lt, [(0, "neutral", {"look": (-0.4, 0.1)}), (0.55, "sly", {"look": (0.8, 0.0)}), (1.35, "sly", {"look": (0.8, 0.4), "lid": 0.5})], blink=(2.2, 0.5))
+    fl = math.sin(lt * 15) * 0.5 + 0.5
+    def back(svg):
+        luanda_shadow(svg, 1150 + 6 * math.sin(lt * 9), 1450, 95, rot=0.05, col=hexmix(COBALT_D, INK, 0.2), op=0.55 + 0.1 * fl)
+    cam = dict(x=lerp(-30, 30, ease(lt / 1.9)), y=0, z=1.02, r=0.0)
+    return dict(cam=cam, blur=3, back=back, chars=[C(char("bride", 650, 1150, 320, e, en, turn=0.25, light=-1), rot=spring(lt, tc, 0.02), grade=dict(mul=(1.05 + 0.04 * fl, 0.9, 0.78)))])
+
+# ------------------------------------------------------------------ 12  insert: she cuts the shadow; it bleeds
+def s12(lt):
+    cut = ease((lt - 0.2) / 0.6)
+    path = [(560, 1180), (700, 1240), (860, 1300), (1010, 1330)]
+    def back(svg):
+        luanda_shadow(svg, 760, 1250, 130, rot=0.02, col=hexmix(COBALT_D, INK, 0.25), op=0.8)
+    def fx(svg):
+        C_ = cr(path); m = max(2, int(len(C_) * cut))
+        if cut > 0: svg.add(ink(C_[:m], w=6, seed=150, color=RED_D, taper=0.3))
+        blood(svg, path, ease((lt - 1.55) / 0.8), seed=151, w=22)
+        tip = C_[min(m, len(C_) - 1)] if cut < 1 else np.array(path[-1]) + np.array([60, -40]) * ease((lt - 0.8) * 2)
+        g = tip + np.array([190, 210]); u_ = (tip - g) / np.hypot(*(tip - g))
+        knife(svg, g, tip, seed=152)
+        wr = g - u_ * 120
+        hand(svg, wr[0], wr[1], math.atan2(u_[1], u_[0]) + 0.35, "grip", lit=False, s=4.6, seed=153)
+        svg.add(fillp(cr([wr + [-60, 30], wr + [30, -40], wr + [400, 260], wr + [300, 360]], closed=True), SKIN_D), ink(cr([wr + [30, -40], wr + [400, 260]]), w=4, seed=154), ink(cr([wr + [-60, 30], wr + [300, 360]]), w=4, seed=155))
+    z = 1.0 + 0.14 * ease((lt - 1.65) / 0.25)
+    sx, sy = shake(lt, [1.65], 6)
+    cam = dict(x=sx + 60, y=sy - 20 + 60 * ease((lt - 1.65) / 0.25), z=z, r=0.0)
+    return dict(cam=cam, blur=0, back=back, chars=[], fx=fx, grade_all=dict(mul=(1.04, 0.95, 0.88)))
+
+# ------------------------------------------------------------------ 13  night run home
+def s13(lt):
+    p = ease(lt / 2.1) * 0.85 + lt / 2.1 * 0.15
+    x, y, s = lerp(820, 1120, p), lerp(2250, 1520, p), lerp(1.7, 0.42, p)
+    def fx(svg):
+        runner(svg, x, y, s, lt * 2.6, seed=160)
+        fl = ease((lt - 1.6) / 0.4)
+        if fl > 0: svg.add('<circle cx="1180" cy="1350" r="%.1f" fill="%s" fill-opacity="0.35"/>' % (40 + 50 * fl, GOLD), sparkle(1180, 1345, 10 + 25 * fl, color=GOLD_L))
+    cam = dict(x=lerp(-60, 150, ease(lt / 2.1)), y=lerp(250, 80, ease(lt / 2.1)), z=1.05, r=0.0)
+    return dict(cam=cam, blur=0, chars=[], fx=fx)
+
+# ------------------------------------------------------------------ 14  next battle: Nandi warrior roars, spear up
+def s14(lt):
+    e, en, tc = pick(lt, [(0, "resolve"), (0.22, "roar")], blink=None)
+    def fx(svg):
+        up = ease(lt / 0.4)
+        spear(svg, (900, 2500 - 120 * up), (1260, 560 - 160 * up), w=18, seed=170)
+        hand(svg, 1000, 1980 - 120 * up, -1.35, "grip", lit=True, s=4.8, seed=171)
+    sx, sy = shake(lt, [0.22], 10)
+    cam = dict(x=sx, y=sy, z=1.0 + 0.1 * ease(lt / 1.3), r=0.0)
+    return dict(cam=cam, blur=4, chars=[C(char("warrior", 760, 1200, 300, e, en, turn=-0.1), rot=spring(lt, tc, 0.03), dy=-12 * ease(lt * 4))], fx=fx)
+
+# ------------------------------------------------------------------ 15  top-down: the spear finds his shadow
+def s15(lt):
+    th = 0.95
+    sway = 0.06 * math.sin(lt * 3)
+    def fx(svg):
+        hit = np.array(man_shadow(svg, 980, 2150, 150, rot=-0.42, skew=0.25, sway=sway * 4))
+        d = np.array([-0.45, 0.89]); d /= np.hypot(*d)
+        if lt < th:
+            tip = hit - d * (th - lt) * 3000
+        else:
+            tip = hit + d * 30
+        spear(svg, tip - d * 1200, tip, w=20, seed=180)
+        if lt >= th:
+            u = lt - th
+            P = ellipse_pts(hit[0], hit[1] + 10, 30 + 140 * ease(u / 0.8), 20 + 80 * ease(u / 0.8), 22, seed=181, lump=0.25)
+            svg.add(fillp(P, RED, 0.9), ink(np.vstack([P, P[:1]]), w=3, seed=182, color=RED_D))
+            dust(svg, hit[0], hit[1], u / 0.7, seed=183, n=9, R=200, col=GOLD_L)
+            sparks(svg, hit[0], hit[1], u / 0.4, seed=184, n=10, R=150)
+    z = 1.0 + 0.12 * ease((lt - th) / 0.2)
+    sx, sy = shake(lt, [th], 18)
+    cam = dict(x=sx, y=sy + 120 * ease((lt - th) / 0.2), z=z, r=0.0)
+    return dict(cam=cam, blur=0, chars=[], fx=fx)
+
+# ------------------------------------------------------------------ 16  he falls, and becomes stone
+def s16(lt):
+    e, en, tc = pick(lt, [(0, "pain"), (0.85, "weak", {"lid": 0.85}), (1.5, "blink")], blink=None)
+    fall = ease((lt - 0.85) / 0.9)
+    st = ease((lt - 1.55) / 1.0)
+    def fx(svg):
+        if st > 0:
+            rng = np.random.default_rng(190)
+            for i in range(int(18 * st)):
+                x = rng.uniform(520, 1000); y = rng.uniform(850, 1900)
+                svg.add(*crack(x, y, 191 + i, length=110, ang=rng.uniform(40, 140), depth=2, w=3, color=INK, op=0.85))
+    cam = dict(x=0, y=lerp(0, 170, fall), z=1.04 + 0.05 * ease(lt / 2.7), r=0.0)
+    return dict(cam=cam, blur=6, chars=[C(char("luanda", 760, 1150, 300, e, en, turn=0.05, stone=0.4), rot=0.32 * fall + spring(lt, tc, 0.02), dy=260 * fall, pivot=(760, 2100), stone=st)],
+                fx_char=fx, grade_all=dict(mul=(1 - 0.12 * st, 1 - 0.08 * st, 1 + 0.02 * st)))
+
+# ------------------------------------------------------------------ 17  Sondu river rock, dawn
+def s17(lt):
+    def fx(svg):
+        rng = np.random.default_rng(200)
+        for i in range(30):
+            x = (rng.uniform(0, SETS.SW) + lt * 40 * rng.uniform(0.5, 1.5)) % SETS.SW; y = rng.uniform(1720, 2300)
+            svg.add(ink([(x, y), (x + 40 + rng.uniform(0, 40), y)], w=2.4, seed=201 + i, color=CREAM, op=0.6 * (0.5 + 0.5 * math.sin(lt * 4 + i)), taper=0.45))
+        for i in range(2):   # mist bands
+            yy = 1480 + i * 70
+            svg.add(fillp(cr([(-50 + lt * 30, yy), (700 + lt * 30, yy - 25), (1550, yy), (1550, yy + 40), (700 + lt * 30, yy + 55), (-50, yy + 35)], closed=True), CREAM, 0.28))
+    cam = dict(x=lerp(-40, 0, ease(lt / 1.9)), y=lerp(140, 100, ease(lt / 1.9)), z=1.0 + 0.06 * ease(lt / 1.9), r=0.0)
+    return dict(cam=cam, blur=0, chars=[], fx=fx, fore_sway=lt)
+
+# ------------------------------------------------------------------ 18  the bride at dawn (grief)
+def s18(lt):
+    e, en, tc = pick(lt, [(0, "sad", {"look": (-0.3, 0.5)}), (0.9, "sad", {"look": (0.2, 0.1), "lid": 0.4})], blink=(2.5, 0.2))
+    def fx(svg):
+        y = 1150 + 30 + lt * 110
+        svg.add(sparkle(706 + 0.27 * 320 * 0 - 75, y, 9, color="#fffaf0"))
+        P = np.array([(631, y - 10), (639, y + 10), (631, y + 20), (623, y + 10)])
+        svg.add(fillp(cr(P, closed=True), hexmix(CREAM, COBALT_L, 0.4), 0.85))
+    cam = dict(x=0, y=0, z=1.02 + 0.06 * ease(lt / 1.5), r=0.0)
+    return dict(cam=cam, blur=7, chars=[C(char("bride", 760, 1150, 320, e, en, turn=-0.1, light=-1), grade=DAWN, breath=lt)], fx=fx)
+
+# ------------------------------------------------------------------ 19  detail: his cowrie band on the rock
+def s19(lt):
+    def fx(svg):
+        svg.add(*dots((250, 1540, 760, 1705), 420, 217, r=1.3, color=FINE, op=0.5))
+        svg.add(*crack(300, 1630, 218, length=40, ang=70, w=1.6), *crack(470, 1615, 219, length=50, ang=100, w=1.6), *crack(640, 1580, 220, length=45, ang=85, w=1.6))
+        for i in range(5):
+            x0 = 260 + i * 100 + 12 * math.sin(lt * 2 + i)
+            svg.add(ink([(x0, 1708 + 3 * math.sin(lt * 3 + i)), (x0 + 60, 1704)], w=2.4, seed=221 + i, color=CREAM, op=0.9, taper=0.45))
+        band = cr([(360, 1585), (430, 1600), (500, 1592)]); band2 = band + [0, 22]
+        poly = np.vstack([band, band2[::-1]])
+        svg.add(fillp(poly, RED), fillp(np.vstack([band[len(band) // 2:], band2[len(band) // 2:][::-1]]), RED_D, 0.9), ink(np.vstack([poly, poly[:1]]), w=2.4, seed=210))
+        for j in range(5):
+            p = band[int(j * (len(band) - 1) / 4)] + [0, 11]
+            cowrie(svg, p[0], p[1], 7, math.pi / 2, 211 + j, k=0.5)
+            if (j + int(lt * 3)) % 4 == 0: svg.add(sparkle(p[0] + 2, p[1] - 3, 5 + 2 * math.sin(lt * 8), color="#fffaf0"))
+        shaft(svg, (520, 1640), (610, 1500), 7, 215)
+        spear(svg, (560, 1700), (620, 1560), w=6, seed=216, blade=0.25)
+    z = 2.3 + 0.15 * ease(lt / 2.2)
+    cam = dict(x=-310, y=345, z=z, r=0.0)
+    return dict(cam=cam, blur=0, chars=[], fx=fx, fade_out=(1.4, 2.18))
+
+
+SHOTS = [
+    Shot(0.00, 2.05, "battle", "MCU", "Luanda, chest-up, golden hour", "fierce, unblinking > smug half-smile on 'body'", "spear from left glances off his shoulder (spark), second spear from right glances off his chest", "push-in 1.00>1.08, impact shakes", "cold open", s1, "Spears bounce off his body."),
+    Shot(2.05, 4.02, "battle", "INSERT", "Luanda's chest (cowrie necklace, crimson sash, stone-speckled skin)", "n/a", "two arrows hit and snap in half, splinters + sparks + dust", "push-in, impact shakes", "cut", s2, "Arrows snap against his chest."),
+    Shot(4.02, 5.30, "battle", "LOW-ANGLE MCU", "Luanda hero framing, plume crown against the sky", "fierce > smug, chin lifts", "head lifts, chin-up pose snap with overshoot", "tilt up from chest to face", "cut", s3, "Luanda Magere,"),
+    Shot(5.30, 7.78, "battle", "INSERT", "Luanda's forearm with ivory armlets, fist", "n/a", "arm rises into frame, fist clenches, stone cracks spread across the skin", "slow push + roll drift", "cut", s4, "the Luo warrior whose flesh is stone."),
+    Shot(7.78, 9.94, "battle", "CU (reaction)", "Nandi warrior, broken spear shaft in hand, battle dust behind", "resolve > pained frustration > teeth-gritted anger", "jaw sets, eyes drop then snap back", "lateral drift L>R", "cut", s5, "The Nandi lose battle after battle."),
+    Shot(9.94, 12.25, "battle", "MS", "The bride walks into frame, collars catching the light", "neutral > sly > warm smile on 'beautiful'", "walks in from right, settles, golden motes drift", "slow push-in", "cut", s6, "So they send a gift: a beautiful bride."),
+    Shot(12.25, 13.40, "battle", "CU (reaction)", "Luo elder", "warning, mouth working", "wags a pointed finger", "push-in", "cut", s7, "The elders warn him."),
+    Shot(13.40, 14.52, "battle", "TWO-SHOT", "Luanda and the bride side by side", "Luanda smug > warm; bride warm, eyes on him", "he leans toward her, motes drift", "drift L>R", "cut", s8, "He marries her anyway."),
+    Shot(14.52, 15.62, "hut", "MS (high)", "Luanda lying on a hide by the fire, crown off", "weak, heavy lids, sweat beads", "slow breathing, fire flickers across him", "push down/in", "WHIP (5 fr) to hut", s9, "He falls sick."),
+    Shot(15.62, 16.82, "hut", "ECU", "Luanda's face in firelight", "whisper, eyes sliding to her", "lips move in a whisper", "creep-in", "cut", s10, "He whispers his secret:"),
+    Shot(16.82, 18.72, "hut", "CU (reaction)", "The bride listening; his firelit shadow on the wall behind her", "neutral > sly; eyes flick to the shadow on 'shadow'", "eye shift, slight head turn", "drift", "cut", s11, "\"Treat my shadow, not my body.\""),
+    Shot(18.72, 21.05, "hut", "INSERT", "Luanda's shadow on the mud wall; her hand with a knife", "n/a", "knife slices across the shadow's shoulder; the cut bleeds crimson and drips", "hold > punch-in on 'bleeds'", "cut", s12, "She cuts into his shadow. It bleeds."),
+    Shot(21.05, 23.16, "night", "WIDE", "The bride running across the moonlit plain toward a distant Nandi fire", "n/a (silhouette)", "runs away from camera, cape flapping; the distant fire flares on 'tells'", "pan + rise following her", "WHIP to night", s13, "That night, she runs home and tells."),
+    Shot(23.16, 24.45, "battle", "CU", "Nandi warrior, spear raised", "resolve > roar", "lifts spear overhead, roars", "punch-in, shake", "WHIP to battle", s14, "Next battle,"),
+    Shot(24.45, 26.50, "ground", "TOP-DOWN INSERT", "Luanda's long shadow on the gold grass", "n/a", "spear plunges into the shadow's back; crimson spreads, dust bursts", "snap zoom + shake on impact", "cut", s15, "a Nandi spear finds his shadow on the grass."),
+    Shot(26.50, 29.26, "battle", "CU", "Luanda", "pain > eyes closing", "tilts and falls; his skin greys into stone, cracks spread", "follows the fall down, then holds", "cut", s16, "The stone warrior falls, and becomes stone."),
+    Shot(29.26, 31.12, "river", "WIDE", "The fallen-man rock in the Sondu river at dawn", "n/a", "ripples glint, mist drifts, reeds sway", "slow push-in", "6-frame dissolve", s17, "He still lies by the river at Sondu."),
+    Shot(31.12, 32.62, "river", "CU (reaction)", "The bride at dawn", "grief, a tear runs", "eyes lower, then lift toward the rock", "slow push", "cut", s18, "Beaten not by spears,"),
+    Shot(32.62, END, "river", "DETAIL", "Luanda's cowrie band and a broken spear on the rock", "n/a", "water laps, light glints on the cowries", "slow push, fade to black", "cut", s19, "but by a secret."),
+]

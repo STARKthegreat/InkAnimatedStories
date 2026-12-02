@@ -237,12 +237,12 @@ def luanda_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, crown=True
     return {"chin": h.p(0, 1.0, 0), "neck": h.p(0, 1.45, -0.3), "mouth": h.p(0, 0.56, 0.8), "eyeL": h.p(-0.29, -0.12, 0.6), "eyeR": h.p(0.29, -0.12, 0.6), "h": h}
 
 
-def luanda_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, stone=0.0, breath=0.0):
+def luanda_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, stone=0.0, breath=0.0, crown=True):
     """Head-and-shoulders: huge trapezius, cream fleece mantle on his left shoulder, crimson sash, ivory armlet hint."""
     h = Head(svg, cx, cy, S, turn * 0.25, light, seed + 500)
     k = h.k; sh = -light
     by = breath * 0.03
-    torso = [(-1.9, 2.6), (-1.85, 1.95), (-1.6, 1.62 - by), (-0.9, 1.35 - by), (-0.4, 1.3), (0.4, 1.3), (0.9, 1.35 - by), (1.6, 1.62 - by), (1.85, 1.95), (1.9, 2.6)]
+    torso = [(-1.9, 7.0), (-1.85, 1.95), (-1.6, 1.62 - by), (-0.9, 1.35 - by), (-0.4, 1.3), (0.4, 1.3), (0.9, 1.35 - by), (1.6, 1.62 - by), (1.85, 1.95), (1.9, 7.0)]
     TP = cr(h.P(torso), closed=True); td = pathd(TP)
     h.add('<path d="%s" fill="%s"/>' % (td, SKIN)); tcid = h.svg.clip(td)
     inner = [torso_shadow(h, SKIN_D, 0.92, 0.5),
@@ -250,7 +250,7 @@ def luanda_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, stone=0.0,
              h.fill([(-1.15, 2.06), (-0.6, 2.24), (-0.1, 2.16), (-0.12, 2.26), (-0.6, 2.36), (-1.1, 2.2)], SKIN_D, op=0.7),
              h.fill([(1.15, 2.06), (0.6, 2.24), (0.1, 2.16), (0.12, 2.26), (0.6, 2.36), (1.1, 2.2)], SKIN_D, op=0.7)]
     if stone > 0:
-        inner += stipple(h, (-1.9, 1.3, 1.9, 2.6), int(260 * stone), seed + 7, r=1.6, op=0.4 * stone)
+        inner += stipple(h, (-1.9, 1.3, 1.9, 7.0), int(260 * stone), seed + 7, r=1.6, op=0.4 * stone)
         rng = np.random.default_rng(seed + 9)
         for i in range(int(10 * stone)):
             x0_, y0_ = rng.uniform(-1.6, 1.6), rng.uniform(1.5, 2.4)
@@ -269,7 +269,7 @@ def luanda_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, stone=0.0,
         p = h.p(a * 0.62, 1.42 + 0.22 * (1 - a * a))
         cowrie(svg, p[0], p[1], 0.055 * S, math.pi / 2 + a * 0.9, seed + 60 + j, k=k)
     # crimson sash across chest (his right shoulder to left hip), clipped to the torso
-    sash = [(-1.5, 1.55), (-1.05, 1.42), (1.35, 2.75), (0.7, 2.75)]
+    sash = [(-1.5, 1.55), (-1.05, 1.42), (2.6, 4.4), (2.0, 4.6)]
     SP = cr(h.P(sash), closed=True)
     x0, y0 = SP.min(0); x1, y1 = SP.max(0)
     sd = pathd(SP); scid = h.svg.clip(sd)
@@ -277,10 +277,10 @@ def luanda_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=100, stone=0.0,
         dash_rows((x0, y0, x1, y1), seed + 70, gap=14 * k, dash=5 * k, slant=30, w=1.6 * k, color=RED_D, op=0.7))),
         ink(np.vstack([SP, SP[:1]]), w=h.lw(3.4), seed=seed + 71, taper=0.02)])
     # fleece mantle on his left shoulder (screen right)
-    fl = [(0.75, 1.35), (1.3, 1.4), (1.8, 1.62), (2.0, 2.0), (1.95, 2.62), (1.4, 2.62), (1.15, 2.1), (0.85, 1.7)]
+    fl = [(0.75, 1.35), (1.3, 1.4), (1.8, 1.62), (2.0, 2.0), (1.95, 7.0), (1.4, 7.0), (1.15, 2.1), (0.85, 1.7)]
     FP = h.P(fl)
     fleece(svg, FP, seed + 80, k=k, shade_poly=halfplane(h.p(sh * 0.5 + 0.9, 0), 98 if sh > 0 else 278))
-    hd = luanda_head(svg, *h.p(0.0, 0.0), S, e, turn, light, seed, stone=stone)
+    hd = luanda_head(svg, *h.p(0.0, 0.0), S, e, turn, light, seed, stone=stone, crown=crown)
     return hd
 
 
@@ -367,18 +367,18 @@ def bride_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=300, collars=Tru
 def bride_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=300, breath=0.0):
     h = Head(svg, cx, cy, S, turn * 0.25, light, seed + 500); k = h.k; sh = -light
     by = breath * 0.03
-    torso = [(-1.35, 2.6), (-1.3, 1.95), (-1.05, 1.68 - by), (-0.45, 1.52), (0.45, 1.52), (1.05, 1.68 - by), (1.3, 1.95), (1.35, 2.6)]
+    torso = [(-1.35, 7.0), (-1.3, 1.95), (-1.05, 1.68 - by), (-0.45, 1.52), (0.45, 1.52), (1.05, 1.68 - by), (1.3, 1.95), (1.35, 7.0)]
     TP = cr(h.P(torso), closed=True); td = pathd(TP)
     h.add('<path d="%s" fill="%s"/>' % (td, SKIN)); tcid = h.svg.clip(td)
     h.svg.clipped(tcid, [torso_shadow(h, SKIN_D, 0.92, 0.4)])
     h.add(h.ink(torso[:4], w=3.8, seed=seed + 1, taper=0.15), h.ink(torso[4:], w=3.8, seed=seed + 2, taper=0.15))
     # tanned-hide cape over both shoulders, V neckline, beaded edge
-    cape = [(-1.5, 2.7), (-1.42, 1.98), (-1.12, 1.66), (-0.55, 1.6), (-0.3, 1.95), (0, 2.25), (0.3, 1.95), (0.55, 1.6), (1.12, 1.66), (1.42, 1.98), (1.5, 2.7)]
+    cape = [(-1.5, 7.0), (-1.42, 1.98), (-1.12, 1.66), (-0.55, 1.6), (-0.3, 1.95), (0, 2.25), (0.3, 1.95), (0.55, 1.6), (1.12, 1.66), (1.42, 1.98), (1.5, 7.0)]
     P = cr(h.P(cape), closed=True); d = pathd(P)
     h.add('<path d="%s" fill="%s"/>' % (d, GOLD_D)); c_ = h.svg.clip(d)
     h.svg.clipped(c_, [torso_shadow(h, hexmix(GOLD_D, VIOLET, 0.45), 0.95, 0.45),
-                       h.fine([(-0.9, 1.75), (-0.8, 2.7)], w=2.4, seed=seed + 25), h.fine([(0.9, 1.75), (0.8, 2.7)], w=2.4, seed=seed + 26),
-                       h.fine([(-1.2, 2.0), (-1.25, 2.7)], w=2.0, seed=seed + 27, op=0.5)] +
+                       h.fine([(-0.9, 1.75), (-0.8, 7.0)], w=2.4, seed=seed + 25), h.fine([(0.9, 1.75), (0.8, 7.0)], w=2.4, seed=seed + 26),
+                       h.fine([(-1.2, 2.0), (-1.25, 7.0)], w=2.0, seed=seed + 27, op=0.5)] +
                   ticks((P[:, 0].min(), P[:, 1].min(), P[:, 0].max(), P[:, 1].max()), int(70 * k), seed + 20, ln=8 * k, ang=80, spread=10, w=1.4 * k, color=INK, op=0.4))
     h.add(ink(np.vstack([P, P[:1]]), w=h.lw(3.4), seed=seed + 30, taper=0.02))
     edge = cr(h.P(cape[2:9]))
@@ -455,15 +455,15 @@ def elder_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=500, breath=0.0,
     h = Head(svg, cx, cy, S, turn * 0.25, light, seed + 500); k = h.k; sh = -light
     by = breath * 0.03
     # cobalt blanket wrapped over stooped shoulders
-    torso = [(-1.65, 2.6), (-1.6, 1.8), (-1.25, 1.3 - by), (-0.5, 1.05), (0.5, 1.05), (1.25, 1.3 - by), (1.6, 1.8), (1.65, 2.6)]
+    torso = [(-1.65, 7.0), (-1.6, 1.8), (-1.25, 1.3 - by), (-0.5, 1.05), (0.5, 1.05), (1.25, 1.3 - by), (1.6, 1.8), (1.65, 7.0)]
     TP = cr(h.P(torso), closed=True); td = pathd(TP)
     h.add('<path d="%s" fill="%s"/>' % (td, COBALT)); tcid = h.svg.clip(td)
     h.svg.clipped(tcid, [torso_shadow(h, COBALT_D, 0.95, 0.3),
-                         h.fill([(-0.3, 1.4), (0.9, 2.6), (0.6, 2.6), (-0.5, 1.45)], COBALT_D, op=0.6)] +
+                         h.fill([(-0.3, 1.4), (0.9, 7.0), (0.6, 7.0), (-0.5, 1.45)], COBALT_D, op=0.6)] +
                   dash_rows((TP[:, 0].min(), TP[:, 1].min(), TP[:, 0].max(), TP[:, 1].max()), seed + 5, gap=16 * k, dash=6 * k, slant=60, w=1.6 * k, color=COBALT_L, op=0.45))
     # blanket fringe stripes in crimson/cream
     for j, col in enumerate((RED, CREAM, RED)):
-        st = [(-1.3 + j * 0.12, 1.6), (0.1 + j * 0.12, 2.62)]
+        st = [(-1.3 + j * 0.12, 1.6), (0.1 + j * 0.12, 7.0)]
         h.add(h.ink(st, w=9 - j, seed=seed + 10 + j, color=col, taper=0.02, wob=0.4))
     h.add(h.ink(torso[:4], w=4.2, seed=seed + 1, taper=0.15), h.ink(torso[4:], w=4.2, seed=seed + 2, taper=0.15))
     hd = elder_head(svg, *h.p(0.0, 0.05), S, e, turn, light, seed)
@@ -532,7 +532,7 @@ def warrior_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=700, mane=True
 def warrior_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=700, breath=0.0):
     h = Head(svg, cx, cy, S, turn * 0.25, light, seed + 500); k = h.k; sh = -light
     by = breath * 0.03
-    torso = [(-1.3, 2.6), (-1.28, 1.95), (-1.05, 1.66 - by), (-0.4, 1.5), (0.4, 1.5), (1.05, 1.66 - by), (1.28, 1.95), (1.3, 2.6)]
+    torso = [(-1.3, 7.0), (-1.28, 1.95), (-1.05, 1.66 - by), (-0.4, 1.5), (0.4, 1.5), (1.05, 1.66 - by), (1.28, 1.95), (1.3, 7.0)]
     TP = cr(h.P(torso), closed=True); td = pathd(TP)
     h.add('<path d="%s" fill="%s"/>' % (td, SKIN)); tcid = h.svg.clip(td)
     h.svg.clipped(tcid, [torso_shadow(h, SKIN_D, 0.92, 0.3)])
@@ -541,10 +541,10 @@ def warrior_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=700, breath=0.
         h.add(h.fine([(s_ * 0.1, 1.68), (s_ * 0.5, 1.64), (s_ * 0.9, 1.72)], w=2.2, seed=seed + 3 + s_))
         h.add(h.fine([(s_ * 0.15, 2.0), (s_ * 0.5, 2.08), (s_ * 0.85, 1.98)], w=2.2, seed=seed + 5 + s_, op=0.6))
     # crimson shuka knotted on one shoulder
-    cl = [(-1.32, 2.62), (-1.3, 1.95), (-1.05, 1.66), (-0.6, 1.62), (0.6, 2.62)]
+    cl = [(-1.32, 7.0), (-1.3, 1.95), (-1.05, 1.66), (-0.6, 1.62), (0.6, 7.0)]
     P = cr(h.P(cl), closed=True); d = pathd(P); h.add('<path d="%s" fill="%s"/>' % (d, RED)); c = h.svg.clip(d)
     h.svg.clipped(c, [torso_shadow(h, RED_D, 0.9, 0.3),
-                      h.fine([(-1.0, 1.9), (-0.3, 2.62)], w=2.4, seed=seed + 9), h.fine([(-1.2, 2.1), (-0.7, 2.62)], w=2.4, seed=seed + 10)])
+                      h.fine([(-1.0, 1.9), (-0.3, 7.0)], w=2.4, seed=seed + 9), h.fine([(-1.2, 2.1), (-0.7, 7.0)], w=2.4, seed=seed + 10)])
     h.add(ink(np.vstack([P, P[:1]]), w=h.lw(3.4), seed=seed + 11, taper=0.02))
     kn = h.p(-0.95, 1.72); svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (kn[0], kn[1], 0.1 * S, RED))
     svg.add(ink(ellipse_pts(kn[0], kn[1], 0.1 * S, 0.09 * S, 12), w=h.lw(2.8), seed=seed + 12, closed=True))
