@@ -1,0 +1,4 @@
+cache/
+frames_out/
+*.tmp
+video/*_master.mp4
