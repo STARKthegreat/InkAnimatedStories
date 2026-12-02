@@ -14,7 +14,7 @@ width = LABEL_W + CELL * max(len(v) for _, v in rows) + 40
 height = 140 + len(rows) * (PH + 60)
 sheet = Image.new("RGB", (width, height), (236, 230, 216))
 dr = ImageDraw.Draw(sheet)
-dr.text((40, 30), "MARATHON CAST - expressions (drawn, first pass)", font=ImageFont.truetype(FONT, 46), fill=(23, 11, 8))
+dr.text((40, 30), "MARATHON CAST - expressions", font=ImageFont.truetype(FONT, 46), fill=(23, 11, 8))
 for r, (who, exprs) in enumerate(rows):
     y = 140 + r * (PH + 60)
     first, _, second = NAMES[who].partition(" - ")

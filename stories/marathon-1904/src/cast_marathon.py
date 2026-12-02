@@ -434,7 +434,7 @@ def dog_face(svg, expr, sd):
     for side, cx in ((-1, 176), (1, 254)):
         if expr == "friendly":
             # happy closed eyes: a bright arc
-            svg.add(ink(cr([(cx - 12, 200), (cx, 192), (cx + 12, 200)]), w=5.0, seed=sd + side + 9, color=INK, taper=0.3))
+            svg.add(ink(cr([(cx - 17, 202), (cx, 190), (cx + 17, 202)]), w=7.0, seed=sd + side + 9, color=INK, taper=0.3))
         else:
             W = cr([(cx - 12, 196), (cx - 5, 196 - 12 * P["open"]), (cx + 5, 196 - 12 * P["open"]), (cx + 12, 196), (cx + 5, 200), (cx - 5, 200)], closed=True, step=3)
             svg.add(fillp(W, LILAC), ink(W, w=3.2, seed=sd + side + 11, color=INK, closed=True))
