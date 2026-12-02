@@ -8,6 +8,7 @@ Heads are drawn in a 440 x 440 box, enlarged by portrait() so the head fills the
 import numpy as np
 from kit import *
 from kit import _normals
+from rig import capsule
 
 EXPR = {
     #          eyes    brow_dy brow_tilt mouth_open smile  nostril  shape
@@ -68,6 +69,27 @@ def wrinkles(svg, segs, seed, w=2.6):
     for k, s in enumerate(segs):
         svg.add(ink(s, w=w, seed=seed + k, color=FINE, op=0.85, taper=0.5))
 
+HAND_S = 0.8
+def _xf(pts, x, y, flip):
+    return [(x + flip * HAND_S * px, y + HAND_S * py) for px, py in pts]
+
+def hand_drawn(svg, x, y, flip, seed):
+    """Hand drawn as separate shapes: a palm with a wrist, four fingers that curl slightly toward the tips, and a thumb.
+    Local frame: palm centre at (0,0), wrist at (0,44), fingers point up. flip=-1 mirrors it for the other side."""
+    # thumb first, so the palm overlaps its base
+    th = capsule((-18, 6), (-32, -10), 9, 7, bulge=0.1)
+    blob(svg, _xf(th, x, y, flip), skin_grad(svg), seed + 1, line=3.6, pieces=1)
+    palm = [(-22, -6), (-22, -30), (-8, -42), (12, -42), (24, -30), (24, -6), (18, 18), (16, 46), (-16, 46), (-18, 18)]
+    blob(svg, _xf(palm, x, y, flip), skin_grad(svg), seed + 2, line=4.6, pieces=2)
+    # fingers: index to pinky, lengths and curl so the tips fold toward the palm
+    fingers = [((-16, -38), (-22, -70), 9), ((-5, -42), (-6, -80), 9.5), ((7, -42), (9, -76), 9), ((18, -36), (26, -62), 8)]
+    for k, (b, t, w) in enumerate(fingers):
+        cap = capsule(b, t, w, w * 0.8, bulge=0.12)
+        blob(svg, _xf(cap, x, y, flip), skin_grad(svg), seed + 10 + k, line=3.8, pieces=1)
+        # knuckle crease at the finger base
+        mid = ((b[0] + t[0]) / 2, (b[1] + t[1]) / 2)
+        svg.add(ink(_xf([(b[0] - 4, b[1] + 4), (b[0] + 4, b[1] + 4)], x, y, flip), w=2.2, seed=seed + 30 + k, color=FINE, op=0.8))
+
 def hand_simple(svg, x, y, flip, seed):
     """Palm, four fingers and a thumb, inked like the heads. flip=-1 mirrors it for the right-hand side."""
     palm = ellipse_pts(x, y, 26, 30, 14, seed=seed, lump=0.03)
@@ -79,8 +101,8 @@ def hand_simple(svg, x, y, flip, seed):
 
 def hands(svg, seed, left=True, right=True):
     """Two hands resting in front of the lower sides of the shoulders."""
-    if left: hand_simple(svg, 116, 396, 1, seed)
-    if right: hand_simple(svg, 324, 396, -1, seed + 20)
+    if left: hand_drawn(svg, 120, 404, 1, seed)
+    if right: hand_drawn(svg, 320, 404, -1, seed + 20)
 
 def _brows(svg, lx, rx, y, bdy, btilt, w, seed):
     """Two brows over the eyes; tilt raises the inner end for anger/fear and drops it for grief/smug."""
@@ -113,7 +135,7 @@ def hicks_head(expr):
         hair = [(144, 140), (110, 96), (152, 106), (134, 56), (178, 94), (192, 36), (214, 90), (238, 32), (250, 90), (290, 52), (276, 106), (318, 96), (294, 140)]
         blob(svg, hair, FINE, sd + 2, line=5.0, pieces=2, extra=lambda cid: hatch((120, 40, 310, 120), spacing=12, seed=sd + 90))
         # gaunt pear-shaped head: wide cheeks, sunken temples
-        head = [(172, 110), (220, 98), (270, 110), (294, 170), (302, 240), (298, 300), (272, 330), (220, 346), (168, 330), (142, 300), (138, 240), (146, 170)]
+        head = [(178, 104), (220, 94), (262, 104), (286, 150), (292, 210), (276, 262), (286, 300), (252, 340), (220, 352), (188, 340), (154, 300), (164, 262), (148, 210), (154, 150)]
         head = jaw_warp(head, MY, drop, cx=220, band=44)
         def tex(cid):
             return [fillp(halfplane((176, 220), 230), SKIN_D), fillp(ellipse_pts(270, 200, 24, 16, 10, rot=-0.2), SKIN_L)]
