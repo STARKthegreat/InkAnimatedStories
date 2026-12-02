@@ -217,7 +217,7 @@ def hicks_head(expr):
 LUCAS_POSE = {
     #          eye_open inner_brow_dy outer_brow_dy mouth
     "neutral": dict(open=0.5,  inner=0,   outer=0,   mouth="flat"),
-    "anger":   dict(open=0.3,  inner=12,  outer=-6,  mouth="snarl"),
+    "anger":   dict(open=0.3,  inner=20,  outer=-10, mouth="snarl"),
     "smug":    dict(open=0.25, inner=-2,  outer=-10, mouth="smirk"),
     "shock":   dict(open=1.0,  inner=-16, outer=-16, mouth="O", round=True),
     "grief":   dict(open=0.45, inner=-12, outer=6,   mouth="sad"),
@@ -282,6 +282,48 @@ def lucas_head(expr):
         hands(svg, sd + 70)
     return d
 
+# ------------------------------------------------------------------ Lorz: custom expression shapes
+LORZ_POSE = {
+    #          eye_open inner_brow_dy outer_brow_dy mouth
+    "neutral": dict(open=0.35, inner=0,   outer=0,   mouth="flat"),
+    "anger":   dict(open=0.25, inner=18,  outer=-8,  mouth="snarl"),
+    "joy":     dict(open=0.15, inner=-6,  outer=-6,  mouth="grin"),
+    "smug":    dict(open=0.2,  inner=-2,  outer=-10, mouth="smirk"),
+    "shock":   dict(open=1.0,  inner=-18, outer=-18, mouth="O", round=True),
+}
+
+def lorz_face(svg, expr, sd):
+    P = LORZ_POSE[expr]
+    for side, cx in ((-1, 182), (1, 258)):
+        o = P["open"]
+        if P.get("round"):
+            C = ellipse_pts(cx, 222, 13, 14, 16, seed=sd + side + 5, lump=0.02)
+            svg.add(fillp(C, LILAC), ink(C, w=3.4, seed=sd + side + 7, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx, 224, 4.6, 4.6, 10, seed=sd + side + 8), INK))
+            svg.add(ink(cr([(cx - 14, 210), (cx, 204), (cx + 14, 210)]), w=3.0, seed=sd + side + 9, color=INK, taper=0.4))
+        else:
+            W = cr([(cx - 11, 222), (cx - 4, 222 - 12 * o), (cx + 4, 222 - 12 * o), (cx + 11, 222), (cx + 5, 226), (cx - 5, 226)], closed=True, step=3)
+            svg.add(fillp(W, LILAC), ink(W, w=3.0, seed=sd + side + 11, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx, 222, 3.8, 4.2, 10, seed=sd + side), INK))
+            svg.add(ink(cr([(cx - 12, 218 - 3 * o), (cx, 214 - 6 * o), (cx + 12, 218 - 3 * o)]), w=4.4, seed=sd + side + 13, color=INK, taper=0.4))
+        # heavy flat brows, the inner end dropping for anger
+        inner_x = cx + 22; outer_x = cx - 26
+        yi = 196 + P["inner"]; yo = 196 + P["outer"]
+        brow(svg, [(outer_x, yo), (cx - 2, (yi + yo) / 2 - 2), (inner_x, yi)], sd + side + 20, w=13)
+    m = P["mouth"]
+    if m == "flat":
+        svg.add(ink(cr([(200, 318), (220, 320), (240, 318)]), w=4.0, seed=sd + 40, color=INK, taper=0.4))
+    elif m == "snarl":
+        blob(svg, np.array([(196, 306), (244, 306), (242, 326), (198, 326)], float), MOUTH, sd + 41, line=3.4, pieces=1,
+             extra=lambda cid: [fillp(np.array([(200, 308), (240, 308), (240, 316), (200, 316)], float), CREAM)])
+    elif m == "grin":
+        blob(svg, np.array([(192, 304), (248, 304), (236, 330), (204, 330)], float), MOUTH, sd + 42, line=3.6, pieces=2,
+             extra=lambda cid: [fillp(np.array([(196, 306), (244, 306), (242, 314), (198, 314)], float), CREAM)])
+    elif m == "smirk":
+        svg.add(ink(cr([(200, 320), (220, 322), (238, 314), (252, 302)]), w=4.2, seed=sd + 43, color=INK, taper=0.3))
+    elif m == "O":
+        blob(svg, ellipse_pts(220, 318, 15, 14, 14, seed=sd + 44, lump=0.03), MOUTH, sd + 45, line=3.6, pieces=2)
+
 # ================================================================== LORZ
 def lorz_head(expr):
     eyes, bdy, btilt, mo, sm, nf, shape = EXPR[expr]
@@ -301,11 +343,9 @@ def lorz_head(expr):
         blob(svg, head, skin_grad(svg), sd + 3, line=5.8, pieces=3,
              extra=lambda cid: hatch((150, 290, 300, 340), spacing=8, slant=0.6, color=FINE, w=1.8, op=0.6, seed=sd + 95))
         wrinkles(svg, [[(160, 150), (220, 146), (280, 150)], [(160, 176), (280, 176)]], sd + 9)
-        eye(svg, 182, 222, 11, eyes, look=(0, 0), seed=sd + 10, bags=1, flip=-1)
-        eye(svg, 258, 222, 11, eyes, look=(0, 0), seed=sd + 20, bags=1, flip=1)
-        _brows(svg, 182, 258, 196, bdy * 0.6, btilt * 0.4, 14, sd + 30)
+        lorz_face(svg, expr, sd + 100)
         blob(svg, ellipse_pts(220, 266, 26, 18, 14, seed=sd + 40, lump=0.04), SKIN, sd + 41, line=4.6)
-        mouth(svg, 220, MY, 82 + sm * 12, open_=mo, smile=sm, seed=sd + 50, shape=shape)
+
         hands(svg, sd + 60)
     return d
 
