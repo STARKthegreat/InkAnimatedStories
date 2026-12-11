@@ -75,21 +75,25 @@ def stage(frame, text, expr, set_name, props=()):
         img = img.crop((int(W * 0.25), int(H * 0.2), int(W * 0.75), int(H * 0.6))).resize((W, H))
     return img.crop((0, 0, W, H)) if img.height >= H else img
 
-rows = []
-for line in open(os.path.join(DOCS, "shot_list.md")):
-    m = re.match(r"\| (\d+) \| \S+-\S+ \| (\w+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|", line)
-    if m:
-        rows.append((int(m.group(1)), m.group(2), m.group(3).strip(), m.group(4).strip(), m.group(5).strip()))
+def main():
+    rows = []
+    for line in open(os.path.join(DOCS, "shot_list.md")):
+        m = re.match(r"\| (\d+) \| \S+-\S+ \| (\w+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|", line)
+        if m:
+            rows.append((int(m.group(1)), m.group(2), m.group(3).strip(), m.group(4).strip(), m.group(5).strip()))
 
-sheet_rows = (len(rows) + COLS - 1) // COLS
-sheet = Image.new("RGB", (COLS * (TW + 12) + 12, sheet_rows * (TH + 34) + 60), (236, 230, 216))
-dr = ImageDraw.Draw(sheet)
-dr.text((12, 14), "HE DRANK RAT POISON FOR GOLD - contact sheet (first pass, auto-staged)", font=ImageFont.truetype(FONT, 26), fill=(23, 11, 8))
-assert len(rows) == len(SET_OF_SHOT), (len(rows), len(SET_OF_SHOT))
-for i, (n, frame, who, expr, action) in enumerate(rows):
-    still = stage(frame, who, expr, SET_OF_SHOT[i], props_for(who + " " + action)).convert("RGB").resize((TW, TH))
-    x = 12 + (i % COLS) * (TW + 12); y = 60 + (i // COLS) * (TH + 34)
-    sheet.paste(still, (x, y))
-    dr.text((x, y + TH + 6), "%d  %s" % (n, frame), font=ImageFont.truetype(FONT, 16), fill=(23, 11, 8))
-sheet.save(os.path.join(DOCS, "shot_contact_sheet.png"))
-print("ok", len(rows), sheet.size)
+    sheet_rows = (len(rows) + COLS - 1) // COLS
+    sheet = Image.new("RGB", (COLS * (TW + 12) + 12, sheet_rows * (TH + 34) + 60), (236, 230, 216))
+    dr = ImageDraw.Draw(sheet)
+    dr.text((12, 14), "HE DRANK RAT POISON FOR GOLD - contact sheet (first pass, auto-staged)", font=ImageFont.truetype(FONT, 26), fill=(23, 11, 8))
+    assert len(rows) == len(SET_OF_SHOT), (len(rows), len(SET_OF_SHOT))
+    for i, (n, frame, who, expr, action) in enumerate(rows):
+        still = stage(frame, who, expr, SET_OF_SHOT[i], props_for(who + " " + action)).convert("RGB").resize((TW, TH))
+        x = 12 + (i % COLS) * (TW + 12); y = 60 + (i // COLS) * (TH + 34)
+        sheet.paste(still, (x, y))
+        dr.text((x, y + TH + 6), "%d  %s" % (n, frame), font=ImageFont.truetype(FONT, 16), fill=(23, 11, 8))
+    sheet.save(os.path.join(DOCS, "shot_contact_sheet.png"))
+    print("ok", len(rows), sheet.size)
+
+if __name__ == "__main__":
+    main()
