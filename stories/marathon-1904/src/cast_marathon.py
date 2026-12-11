@@ -24,6 +24,8 @@ EXPR = {
 DOG_EXPR = {"snarl": dict(eyes="anger", mo=0.95, sm=-0.6, brow=(8, 0.6)), "friendly": dict(eyes="joy", mo=0.35, sm=1.0, brow=(-6, -0.2))}
 
 CHARACTERS = {
+    "runner":   ["neutral", "grief", "joy"],
+    "crowd":    ["joy"],
     "trainer2": ["neutral", "anger", "fear"],
     "doctor":   ["neutral", "fear"],
     "hicks":    ["neutral", "blink", "anger", "smug", "shock", "grief"],
@@ -557,9 +559,59 @@ def doctor_head(expr):
             blob(svg, ellipse_pts(220, 304, 10, 12, 12, seed=sd + 40, lump=0.03), MOUTH, sd + 41, line=3.0)
     return d
 
+# ================================================================== RUNNER (singlet, headband, sweat)
+RUNNER_POSE = {
+    #          eye_open brow_dy  mouth
+    "neutral": dict(open=0.5, brow=0,   mouth="flat"),
+    "grief":   dict(open=0.4, brow=-10, mouth="sad"),
+    "joy":     dict(open=0.15, brow=-6, mouth="grin"),
+}
+
+def runner_head(expr):
+    P = RUNNER_POSE[expr]
+    def d(svg):
+        sd = 68000
+        _shoulders(svg, [(120, 440), (130, 356), (176, 332), (264, 332), (310, 356), (320, 440)], CREAM, sd + 1,
+                   trim=[(np.array([(186, 336), (254, 336), (220, 440), (206, 440)]), RED)], hatch_box=(140, 380, 300, 440))
+        head = [(176, 120), (220, 104), (264, 120), (284, 200), (278, 290), (250, 336), (220, 346), (190, 336), (162, 290), (156, 200)]
+        blob(svg, head, skin_grad(svg), sd + 2, line=5.4, pieces=3)
+        # red headband with a knot at the side
+        blob(svg, np.array([(160, 150), (220, 132), (280, 150), (282, 168), (220, 150), (158, 168)], float), RED, sd + 3, line=3.6)
+        svg.add(fillp(ellipse_pts(286, 162, 9, 7, 10), RED))
+        # sweat drops
+        svg.add(fillp(ellipse_pts(150, 230, 5, 8, 8), LILAC), fillp(ellipse_pts(292, 268, 5, 8, 8), LILAC))
+        wrinkles(svg, [[(186, 186), (220, 182), (254, 186)], [(170, 244), (182, 256)], [(270, 244), (258, 256)]], sd + 9)
+        for cx in (186, 254):
+            W = cr([(cx - 11, 224), (cx - 4, 224 - 11 * P["open"]), (cx + 4, 224 - 11 * P["open"]), (cx + 11, 224), (cx + 5, 228), (cx - 5, 228)], closed=True, step=3)
+            svg.add(fillp(W, LILAC), ink(W, w=3.2, seed=sd + cx, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx, 225, 4.2, 4.4, 10, seed=sd + cx + 2), INK))
+        brow(svg, [(160, 202 + P["brow"]), (186, 198), (206, 202 + P["brow"] * 0.4)], sd + 20, w=6)
+        brow(svg, [(234, 202 + P["brow"] * 0.4), (254, 198), (280, 202 + P["brow"])], sd + 21, w=6)
+        m = P["mouth"]
+        if m == "sad":
+            svg.add(ink(cr([(200, 300), (210, 292), (220, 290), (230, 292), (240, 300)]), w=3.8, seed=sd + 30, color=INK, taper=0.3))
+        elif m == "grin":
+            blob(svg, np.array([(192, 290), (248, 290), (238, 314), (202, 314)], float), MOUTH, sd + 31, line=3.4, pieces=2)
+        else:
+            svg.add(ink(cr([(200, 296), (220, 298), (240, 296)]), w=3.6, seed=sd + 32, color=INK, taper=0.3))
+    return d
+
+# ================================================================== CROWD (small cheering heads)
+def crowd_head(expr):
+    def d(svg):
+        sd = 69000
+        hair = [INK, FINE, GOLD_D, INK, FINE]
+        for k, cx in enumerate([84, 166, 248, 330, 404]):
+            cy = 180 + (k % 2) * 30
+            blob(svg, ellipse_pts(cx, cy + 40, 52, 60, 14, seed=sd + k, lump=0.04), SKIN, sd + 10 + k, line=4.0)
+            svg.add(fillp(ellipse_pts(cx, cy - 26, 50, 22, 12, seed=sd + 20 + k), hair[k]))
+            svg.add(fillp(ellipse_pts(cx - 14, cy + 30, 5, 5, 8), INK), fillp(ellipse_pts(cx + 14, cy + 30, 5, 5, 8), INK))
+            blob(svg, np.array([(cx - 16, cy + 62), (cx + 16, cy + 62), (cx + 10, cy + 80), (cx - 10, cy + 80)], float), MOUTH, sd + 40 + k, line=2.6, pieces=1)
+    return d
+
 # ================================================================== helpers
 HEAD_FNS = {"hicks": hicks_head, "lucas": lucas_head, "lorz": lorz_head, "carvajal": carvajal_head, "dog": dog_head,
-            "trainer2": trainer2_head, "doctor": doctor_head}
+            "trainer2": trainer2_head, "doctor": doctor_head, "runner": runner_head, "crowd": crowd_head}
 ZOOM = 1.30   # head fills the frame: scale about the head centre
 
 def portrait(drawfn, scale=1.0):

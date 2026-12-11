@@ -20,7 +20,7 @@ def set_image(name):
     return canvas.resize((W, int(SH * W / SW)))
 
 CHAR_KEYS = [("hicks", "hicks"), ("lucas", "lucas"), ("trainer", "lucas"), ("lorz", "lorz"), ("carvajal", "carvajal"),
-             ("postman", "carvajal"), ("dog", "dog"), ("dogs", "dog"), ("doctor", "doctor"), ("doctors", "doctor")]
+             ("postman", "carvajal"), ("dog", "dog"), ("dogs", "dog"), ("doctor", "doctor"), ("doctors", "doctor"), ("runners", "runner"), ("runner", "runner"), ("crowd", "crowd")]
 def who_chars(text):
     t = text.lower(); out = []
     for key, who in CHAR_KEYS:
