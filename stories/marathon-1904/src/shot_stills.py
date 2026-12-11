@@ -53,13 +53,16 @@ def pick_expr(who, expr):
         return "snarl" if first in ("anger", "fear", "shock", "grief", "-", "") else "friendly"
     return first if first in states else states[0]
 
-FRAME_H = {"CU": 1250, "MED": 820, "WIDE": 460, "INSERT": 0}
+FRAME_H = {"CU": 1250, "MED": 820, "WIDE": 580, "INSERT": 0}
 def stage(frame, text, expr, set_name, props=()):
     img = set_image(set_name).copy()
     chars = who_chars(text)
     if chars and frame in FRAME_H and FRAME_H[frame]:
         h = FRAME_H[frame]
         slots = [W * 0.5] if len(chars) == 1 else [W * 0.32, W * 0.68]
+        if chars == ["crowd"]:
+            # the crowd is a wide strip: bigger, and set to the left so a prop can sit on the right
+            h = int(h * 1.5); slots = [W * 0.3]
         for who, cx in zip(chars[:2], slots):
             p = portrait(head_for(who, pick_expr(who, expr)), 1.0)
             scale = h / p.height

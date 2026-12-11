@@ -601,10 +601,10 @@ def crowd_head(expr):
     def d(svg):
         sd = 69000
         hair = [INK, FINE, GOLD_D, INK, FINE]
-        for k, cx in enumerate([84, 166, 248, 330, 404]):
+        for k, cx in enumerate([148, 184, 220, 256, 292]):
             cy = 180 + (k % 2) * 30
-            blob(svg, ellipse_pts(cx, cy + 40, 52, 60, 14, seed=sd + k, lump=0.04), SKIN, sd + 10 + k, line=4.0)
-            svg.add(fillp(ellipse_pts(cx, cy - 26, 50, 22, 12, seed=sd + 20 + k), hair[k]))
+            blob(svg, ellipse_pts(cx, cy + 40, 40, 52, 14, seed=sd + k, lump=0.04), SKIN, sd + 10 + k, line=4.0)
+            svg.add(fillp(ellipse_pts(cx, cy - 26, 40, 18, 12, seed=sd + 20 + k), hair[k]))
             svg.add(fillp(ellipse_pts(cx - 14, cy + 30, 5, 5, 8), INK), fillp(ellipse_pts(cx + 14, cy + 30, 5, 5, 8), INK))
             blob(svg, np.array([(cx - 16, cy + 62), (cx + 16, cy + 62), (cx + 10, cy + 80), (cx - 10, cy + 80)], float), MOUTH, sd + 40 + k, line=2.6, pieces=1)
     return d
