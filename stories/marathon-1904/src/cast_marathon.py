@@ -24,6 +24,8 @@ EXPR = {
 DOG_EXPR = {"snarl": dict(eyes="anger", mo=0.95, sm=-0.6, brow=(8, 0.6)), "friendly": dict(eyes="joy", mo=0.35, sm=1.0, brow=(-6, -0.2))}
 
 CHARACTERS = {
+    "trainer2": ["neutral", "anger", "fear"],
+    "doctor":   ["neutral", "fear"],
     "hicks":    ["neutral", "blink", "anger", "smug", "shock", "grief"],
     "lucas":    ["neutral", "anger", "smug", "shock", "grief"],
     "lorz":     ["neutral", "anger", "joy", "smug", "shock"],
@@ -481,8 +483,83 @@ def dog_head(expr):
 
     return d
 
+# ================================================================== SECOND TRAINER (bowler hat, thin moustache)
+TRAINER2_POSE = {
+    #          eye_open brow_dy   mouth
+    "neutral": dict(open=0.5, brow=0,   mouth="flat"),
+    "anger":   dict(open=0.3, brow=14,  mouth="snarl"),
+    "fear":    dict(open=1.0, brow=-12, mouth="O"),
+}
+
+def trainer2_head(expr):
+    P = TRAINER2_POSE[expr]
+    def d(svg):
+        sd = 66000
+        _shoulders(svg, [(136, 440), (144, 356), (178, 332), (262, 332), (296, 356), (304, 440)], GREEN, sd + 1,
+                   trim=[(np.array([(178, 336), (262, 336), (236, 440), (204, 440)]), CREAM)], hatch_box=(150, 380, 290, 440))
+        head = [(170, 150), (220, 132), (270, 150), (286, 220), (280, 300), (250, 344), (220, 352), (190, 344), (160, 300), (154, 220)]
+        blob(svg, head, skin_grad(svg), sd + 3, line=5.4, pieces=3)
+        # bowler: a dark dome and a wide brim
+        blob(svg, np.array([(180, 130), (184, 62), (256, 62), (260, 130)], float), INK, sd + 4, line=4.0)
+        blob(svg, np.array(ellipse_pts(220, 132, 84, 14, 18), float), INK, sd + 5, line=4.0)
+        svg.add(fillp(np.array([(184, 118), (256, 118), (256, 126), (184, 126)], float), RED))
+        wrinkles(svg, [[(186, 176), (220, 172), (254, 176)], [(170, 232), (182, 246)], [(270, 232), (258, 246)]], sd + 9)
+        # small eyes with heavy lids
+        if P["open"] < 0.2:
+            svg.add(ink(cr([(172, 214), (186, 218), (200, 214)]), w=4.6, seed=sd + 10, color=INK, taper=0.3))
+            svg.add(ink(cr([(240, 214), (254, 218), (268, 214)]), w=4.6, seed=sd + 11, color=INK, taper=0.3))
+        else:
+            for cx in (186, 254):
+                W = cr([(cx - 11, 214), (cx - 4, 214 - 11 * P["open"]), (cx + 4, 214 - 11 * P["open"]), (cx + 11, 214), (cx + 5, 218), (cx - 5, 218)], closed=True, step=3)
+                svg.add(fillp(W, LILAC), ink(W, w=3.2, seed=sd + int(cx), color=INK, closed=True))
+                svg.add(fillp(ellipse_pts(cx, 215, 4.2, 4.4, 10, seed=sd + cx), INK))
+        brow(svg, [(160, 196 + P["brow"]), (186, 190), (206, 196 + P["brow"] * 0.4)], sd + 20, w=7)
+        brow(svg, [(234, 196 + P["brow"] * 0.4), (254, 190), (280, 196 + P["brow"])], sd + 21, w=7)
+        # thin waxed moustache
+        svg.add(ink(cr([(192, 286), (220, 280), (248, 286)]), w=5.0, seed=sd + 30, color=INK, taper=0.2))
+        svg.add(ink(cr([(186, 280), (176, 288)]), w=3.2, seed=sd + 31, color=INK), ink(cr([(254, 280), (264, 288)]), w=3.2, seed=sd + 32, color=INK))
+        if P["mouth"] == "snarl":
+            blob(svg, np.array([(204, 306), (236, 306), (232, 318), (208, 318)], float), MOUTH, sd + 40, line=3.0)
+        elif P["mouth"] == "O":
+            blob(svg, ellipse_pts(220, 312, 10, 10, 12, seed=sd + 41, lump=0.03), MOUTH, sd + 42, line=3.0)
+        else:
+            svg.add(ink(cr([(204, 312), (220, 314), (236, 312)]), w=3.6, seed=sd + 43, color=INK, taper=0.3))
+    return d
+
+# ================================================================== DOCTOR (white coat, round glasses)
+DOCTOR_POSE = {
+    #          eye_open brow_dy
+    "neutral": dict(open=0.5, brow=0),
+    "fear":    dict(open=1.0, brow=-12),
+}
+
+def doctor_head(expr):
+    P = DOCTOR_POSE[expr]
+    def d(svg):
+        sd = 67000
+        _shoulders(svg, [(128, 440), (138, 356), (176, 332), (264, 332), (302, 356), (312, 440)], CREAM, sd + 1,
+                   trim=[(np.array([(206, 336), (234, 336), (226, 440), (214, 440)]), CREAM_D)], hatch_box=(150, 380, 290, 440))
+        head = ellipse_pts(220, 220, 96, 112, 24, seed=sd + 2, lump=0.05)
+        blob(svg, head, skin_grad(svg), sd + 3, line=5.4, pieces=3)
+        # short hair at the sides only
+        svg.add(*hatch((120, 130, 320, 170), spacing=9, slant=0.3, color=FINE, w=2.0, op=0.7, seed=sd + 4))
+        # round wire glasses over the eyes
+        for cx in (186, 254):
+            svg.add(ink(ellipse_pts(cx, 214, 22, 22, 14, seed=sd + 10 + cx), w=3.2, seed=sd + 20 + cx, color=INK, closed=True))
+            W = cr([(cx - 10, 214), (cx - 4, 214 - 9 * P["open"]), (cx + 4, 214 - 9 * P["open"]), (cx + 10, 214), (cx + 5, 218), (cx - 5, 218)], closed=True, step=3)
+            svg.add(fillp(W, LILAC), ink(W, w=2.8, seed=sd + cx, color=INK, closed=True))
+            svg.add(fillp(ellipse_pts(cx, 215, 4, 4, 10, seed=sd + cx + 1), INK))
+        svg.add(ink([(208, 212), (232, 212)], w=2.8, seed=sd + 30, color=INK))
+        brow(svg, [(160, 186 + P["brow"]), (186, 180), (206, 186 + P["brow"] * 0.4)], sd + 31, w=6)
+        brow(svg, [(234, 186 + P["brow"] * 0.4), (254, 180), (280, 186 + P["brow"])], sd + 32, w=6)
+        svg.add(ink(cr([(200, 284), (220, 288), (240, 284)]), w=3.4, seed=sd + 33, color=INK, taper=0.3))
+        if P["brow"] < -5:
+            blob(svg, ellipse_pts(220, 304, 10, 12, 12, seed=sd + 40, lump=0.03), MOUTH, sd + 41, line=3.0)
+    return d
+
 # ================================================================== helpers
-HEAD_FNS = {"hicks": hicks_head, "lucas": lucas_head, "lorz": lorz_head, "carvajal": carvajal_head, "dog": dog_head}
+HEAD_FNS = {"hicks": hicks_head, "lucas": lucas_head, "lorz": lorz_head, "carvajal": carvajal_head, "dog": dog_head,
+            "trainer2": trainer2_head, "doctor": doctor_head}
 ZOOM = 1.30   # head fills the frame: scale about the head centre
 
 def portrait(drawfn, scale=1.0):

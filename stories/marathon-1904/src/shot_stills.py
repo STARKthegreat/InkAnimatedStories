@@ -20,11 +20,13 @@ def set_image(name):
     return canvas.resize((W, int(SH * W / SW)))
 
 CHAR_KEYS = [("hicks", "hicks"), ("lucas", "lucas"), ("trainer", "lucas"), ("lorz", "lorz"), ("carvajal", "carvajal"),
-             ("postman", "carvajal"), ("dog", "dog"), ("dogs", "dog")]
+             ("postman", "carvajal"), ("dog", "dog"), ("dogs", "dog"), ("doctor", "doctor"), ("doctors", "doctor")]
 def who_chars(text):
     t = text.lower(); out = []
     for key, who in CHAR_KEYS:
         if re.search(r"\b%s\b" % key, t) and who not in out: out.append(who)
+    # "two trainers" is the trainer plus a second trainer
+    if re.search(r"\btwo trainers\b", t) and "trainer2" not in out: out.append("trainer2")
     return out
 
 # the set for each script line (see docs/script.txt); each line's shots all use it
