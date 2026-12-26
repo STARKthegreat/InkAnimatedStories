@@ -281,7 +281,7 @@ Requires `python3` with numpy and Pillow, `rsvg-convert` (librsvg) and `ffmpeg`.
 ./build.sh
 ```
 
-It renders all frames on 4 processes, builds the mix and encodes `video/luanda-magere_master.mp4` (CRF 17) and the share copy. The v5 render took about RENDERTIME minutes on 4 cores. Set `CEL_CACHE=1` to reuse rasterised set layers from `src/cache/`.
+It renders all frames on 4 processes, builds the mix and encodes `video/luanda-magere_master.mp4` (CRF 17) and the share copy. The v5 render took about 22 minutes on 4 cores. Set `CEL_CACHE=1` to reuse rasterised set layers from `src/cache/`.
 
 To use another voice take: `python3 src/tighten.py <take.mp3> audio/voiceover.wav`, transcribe the raw take into `audio/words_raw.json`, run `python3 src/align.py`, then `./build.sh`. The shot list re-times itself from the new word times.
 
