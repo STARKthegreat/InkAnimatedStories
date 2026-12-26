@@ -3,7 +3,7 @@ Writes <dst>.map.json (removed intervals in raw time + tempo) so word timings ca
 import subprocess, re, sys, json, numpy as np, wave
 src, dst = sys.argv[1], sys.argv[2]
 KEEP, SR, TEMPO = 0.2, 44100, 1.12
-CUT_LINES = []                      # v4: the full expanded script is kept
+CUT_LINES = [(75.35, 75.92)]          # v5: "at Sondu" removed; every located source puts the stone on the Nyando River
 subprocess.run(["ffmpeg","-v","error","-y","-i",src,"-ac","1","-ar",str(SR),"_raw.wav"],check=True)
 log = subprocess.run(["ffmpeg","-hide_banner","-i","_raw.wav","-af","silencedetect=n=-38dB:d=0.25","-f","null","-"],capture_output=True,text=True).stderr
 st=[float(x) for x in re.findall(r"silence_start: ([\d.]+)",log)]; en=[float(x) for x in re.findall(r"silence_end: ([\d.]+)",log)]

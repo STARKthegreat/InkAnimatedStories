@@ -34,7 +34,7 @@ def compose(s, t):
             ov = overlay(spec["back"])
             if ov is not None:
                 if blur > 0: ov = ov.filter(ImageFilter.GaussianBlur(blur * 0.4))
-                put(ov, cam_matrix(cam, 0.95))
+                put(ov, cam_matrix(cam, spec.get("back_depth", 0.95)))
     for L in layers:
         if L.depth > 1.0:
             continue
@@ -44,7 +44,7 @@ def compose(s, t):
         if L.depth < 0.1: M = T(55 * math.sin(t * 0.15) - 55 * math.sin(s.t0 * 0.15) * 0, 0) @ M      # slow cloud drift
         put(blurred(L, r), M)
         li = layers.index(L)
-        if (s.set in ("battle", "night", "river") and li == 1) or (s.set == "hut" and li == 0):
+        if (s.set in ("battle", "village", "night", "river") and li == 1) or (s.set == "hut" and li == 0):
             ov = overlay(life(s.set, t))
             if ov is not None:
                 if blur > 0: ov = ov.filter(ImageFilter.GaussianBlur(blur * (0.8 if s.set != "hut" else 0.4)))
@@ -57,10 +57,11 @@ def compose(s, t):
         if c.get("stone", 0) > 0: img = stone_grade(img, c["stone"])
         if c.get("grade"): img = tint(img, **c["grade"])
         pv = np.array(c["pivot"], float)
-        br = 0.006 * math.sin(c.get("breath", lt) * 2.1)
+        br = 0.0 if c.get("still") else 0.006 * math.sin(c.get("breath", lt) * 2.1)
         P = T(pv[0] + c["dx"], pv[1] + c["dy"]) @ Rm(c["rot"]) @ Sm(c["sc"], c["sc"] * (1 + br)) @ T(-pv[0], -pv[1])
         Mc = np.linalg.inv(P) @ cam_matrix(cam, 1.0)
-        frame.alpha_composite(rim_light(warp(img, Mc), spec.get("rim_set", s.set)))
+        im = warp(img, Mc)
+        frame.alpha_composite(rim_light(im, spec.get("rim_set", s.set)) if c.get("rim", True) else im)
         if spec.get("fx_char") and c is spec["chars"][0]:
             ov = overlay(spec["fx_char"])
             if ov is not None: put(ov, np.linalg.inv(P) @ cam_matrix(cam, 1.0))

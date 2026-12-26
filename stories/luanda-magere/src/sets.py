@@ -1,379 +1,360 @@
-"""Multiplane sets. Each set = list of Layer(depth, RGBA image). Sets are drawn larger than the frame
-(SW x SH, centred on the frame) so camera pans/zooms/whips never expose void.
+"""Multiplane sets (v5). Each layer is an underpainting (gradients, cloud noise, vector shapes without ink lines) that
+paint.repaint() then covers in brush dabs. Layers are larger than the frame (SW x SH) so the camera never finds an edge.
 depth: 0 = sky (barely moves), 1 = character plane, >1 = foreground (moves faster than the camera)."""
 import os, math
 import numpy as np
 from PIL import Image, ImageFilter
 from kit import *
+from kit import ink as _ink
+from paint import repaint, fbm
 
 W, H = 1080, 1920
 SW, SH = 1500, 2500          # set canvas, frame sits in the middle
-OX, OY = (SW - W) // 2, (SH - H) // 2
-CACHE = os.path.join(os.path.dirname(__file__), "cache")
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache")
 os.makedirs(CACHE, exist_ok=True)
 
 class Layer:
     def __init__(self, depth, img, blur=0.0, name=""):
         self.depth, self.img, self.blur, self.name = depth, img, blur, name
 
-# ---------------------------------------------------------------- painterly pass
+def ink(pts, color=INK, op=1.0, **k):
+    """Backgrounds carry no black outline: dark lines become a soft sepia underdrawing the paint half covers."""
+    if color == INK: color, op = FINE, op * 0.45
+    return _ink(pts, color=color, op=op, **k)
+
 def _hex(c): return np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+def rect(x0, y0, x1, y1, c, op=1.0): return fillp(np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), c, op)
 
-def _brush(seed, shape, coarse=(70, 12), fine=(180, 40)):
-    """Horizontal brush-stroke texture in -1..1: stretched noise at two scales."""
-    rng = np.random.default_rng(seed); h, w = shape; out = np.zeros(shape, np.float32)
-    for (ny, nx), amp in ((coarse, 0.65), (fine, 0.35)):
-        n = rng.normal(0, 1, (ny, nx)).astype(np.float32)
-        img = Image.fromarray(((n * 40) + 128).clip(0, 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
-        out += (np.asarray(img).astype(np.float32) / 128.0 - 1) * amp
-    return out
-
-PAINT = {   # per-layer painterly treatment: gradient blur, haze toward horizon, brush texture, light bloom
-    "battle_sky": dict(blur=45, tex=0.05, glow=((420, 1180), 520, GOLD_L, 0.45), sun=(420, 1180, 105, "#fff4d8")),
-    "battle_far": dict(tex=0.04, haze=(1250, 1420, SKY, 0.35)),
-    "battle_mid": dict(tex=0.07, haze=(1380, 1650, hexmix(GOLD_L, SKY, 0.4), 0.22), glow=((420, 1250), 700, GOLD_L, 0.22), depth=(1400, 0.2)),
-    "night_sky": dict(blur=50, tex=0.05, sun=(1050, 560, 84, "#fbf1da")),
-    "night_far": dict(tex=0.04, haze=(1250, 1380, COBALT, 0.3)),
-    "night_mid": dict(tex=0.08, haze=(1360, 1700, hexmix(COBALT, COBALT_L, 0.4), 0.25), glow=((1180, 1350), 300, GOLD, 0.2), depth=(1380, 0.25)),
-    "hut_back": dict(tex=0.07, glow=((750, 1950), 900, GOLD_L, 0.28)),
-    "hut_mid": dict(tex=0.05),
-    "river_sky": dict(blur=45, tex=0.05, glow=((380, 1180), 600, hexmix(GOLD_L, CREAM, 0.5), 0.5), sun=(380, 1180, 72, "#fff6e0")),
-    "river_far": dict(tex=0.04, haze=(1200, 1360, SKY, 0.4)),
-    "river_mid": dict(tex=0.07, haze=(1340, 1650, hexmix(SKY, CREAM, 0.5), 0.22), glow=((380, 1300), 700, CREAM, 0.22), depth=(1650, 0.2)),
-    "ground": dict(tex=0.08, glow=((300, 300), 1400, GOLD_L, 0.25)),
-}
-
-def paint(img, name, seed=0):
-    P = PAINT.get(name)
-    if not P: return img
-    if P.get("blur"):
-        a0 = np.asarray(img).astype(np.float32)
-        b = np.asarray(img.filter(ImageFilter.GaussianBlur(P["blur"]))).astype(np.float32)
-        img = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8), "RGBA")
-    a = np.asarray(img).astype(np.float32); rgb = a[..., :3]; h, w = rgb.shape[:2]
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    if P.get("haze"):
-        y0, y1, col, amt = P["haze"]
-        k = np.clip(1 - (yy - y0) / max(1, (y1 - y0)), 0, 1) * (yy >= y0 - 200) * amt
-        rgb[:] = rgb * (1 - k[..., None]) + _hex(col) * k[..., None]
-    if P.get("glow"):
-        (gx, gy), R, col, amt = P["glow"]
-        k = np.exp(-(((xx - gx) ** 2 + (yy - gy) ** 2) / (R * R))) * amt
-        rgb[:] = rgb + (_hex(col) - rgb) * k[..., None] * 0.8 + 12 * k[..., None]
-    if P.get("depth"):
-        y0, amt = P["depth"]
-        k = np.clip((yy - y0) / 1000.0, 0, 1) * amt
-        rgb[:] = rgb * (1 - k[..., None]) + _hex(VIOLET) * 0.35 * k[..., None]
-    if P.get("sun"):
-        sx_, sy_, sr, sc = P["sun"]
-        d = np.sqrt((xx - sx_) ** 2 + (yy - sy_) ** 2)
-        k = np.clip((sr - d) / 2.0, 0, 1)
-        rgb[:] = rgb * (1 - k[..., None]) + _hex(sc) * k[..., None]
-    if P.get("tex"):
-        t = _brush(abs(hash(name)) % 9999 + seed, (h, w))
-        rgb[:] = rgb * (1 + P["tex"] * t[..., None])
-    a[..., :3] = rgb
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
-
-
-def _layer(name, depth, draw, blur=0.0):
-    fn = os.path.join(CACHE, "set_%s.png" % name)
-    if os.environ.get("CEL_CACHE") == "1" and os.path.exists(fn):
-        img = Image.open(fn).convert("RGBA")
-    else:
-        svg = Svg(SW, SH); draw(svg)
-        img = paint(svg.raster(1.0), name)
-        if blur: img = img.filter(ImageFilter.GaussianBlur(blur))
-        img.save(fn)
+def _layer(name, depth, under, blur=0.0, sizes=(64, 30, 15, 8), flow=0.0, jitter=7.0, seed=0):
+    """under: fn(svg) for vector layers, or fn() -> RGBA image."""
+    fn = os.path.join(CACHE, "v5_%s.png" % name)
+    if os.environ.get("CEL_CACHE") == "1" and os.path.exists(fn): return Layer(depth, Image.open(fn).convert("RGBA"), blur, name)
+    img = under()
+    img = repaint(img, sizes=sizes, seed=seed or (sum(map(ord, name)) % 997), jitter=jitter, flow=flow)
+    tmp = "%s.%d.png" % (fn, os.getpid()); img.save(tmp, compress_level=1); os.replace(tmp, fn)
     return Layer(depth, img, blur, name)
 
-def rect(x0, y0, x1, y1, c, op=1.0):
-    return fillp(np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), c, op)
+def vec(draw):
+    s = Svg(SW, SH); draw(s); return s.raster(1.0)
 
-def ridge(svg, y, amp, seed, color, n=9, line=True, w=3.0, x0=-50, x1=SW + 50, bottom=SH + 50, op=1.0):
-    rng = np.random.default_rng(seed)
-    xs = np.linspace(x0, x1, n); ys = y - amp * rng.uniform(0.2, 1.0, n)
-    top = cr(list(zip(xs, ys)))
-    poly = np.vstack([top, [(x1, bottom), (x0, bottom)]])
-    svg.add(fillp(poly, color, op))
-    if line: svg.add(ink(top, w=w, seed=seed, wob=0.8, op=0.8))
+def grade(img, y0, y1, top, bot, amt0, amt1, glow=None):
+    """Aerial light over a vector layer: blend to `top` near y0 fading to `bot` at y1, plus an optional light bloom."""
+    a = np.asarray(img).astype(np.float32).copy(); yy, xx = np.mgrid[0:SH, 0:SW].astype(np.float32)
+    k = np.clip((yy - y0) / (y1 - y0), 0, 1)[..., None]
+    a[..., :3] = a[..., :3] * (1 - (amt0 * (1 - k) + amt1 * k)) + _hex(top) * amt0 * (1 - k) + _hex(bot) * amt1 * k
+    if glow:
+        gx, gy, R, col, g = glow; e = np.exp(-(((xx - gx) / R) ** 2 + ((yy - gy) / (R * 0.7)) ** 2))[..., None] * g
+        a[..., :3] = a[..., :3] * (1 - e) + _hex(col) * e
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+def sky(stops, seed, sun=None, cloud=(0.52, 0.8), lit=CREAM, dark="#a9a3bd", y1=1500, stars=0):
+    """Gradient sky with noise clouds lit from the sun's side. stops = [(y, hex)], sun = (x, y, r, disc, glow, R, amt)."""
+    yy, xx = np.mgrid[0:SH, 0:SW].astype(np.float32); ys = [s[0] for s in stops]; cs = np.array([_hex(s[1]) for s in stops])
+    a = np.stack([np.interp(yy[:, 0], ys, cs[:, i]) for i in range(3)], 1)[:, None, :].repeat(SW, 1).astype(np.float32)
+    if sun:
+        x, y, r, disc, glow, R, amt = sun; d = np.hypot(xx - x, (yy - y) * 1.15)
+        for q, m in ((R, amt), (R * 0.38, amt * 0.8)): e = np.exp(-(d / q) ** 2)[..., None] * m; a = a * (1 - e) + _hex(glow) * e
+    if cloud:
+        n = fbm((SH, SW), seed, base=(3, 11), octaves=6); th, op = cloud
+        band = np.clip((y1 - yy) / 500, 0, 1) * np.clip((yy + 200) / 300, 0, 1)
+        d = np.clip((n - th) / 0.16, 0, 1) * band
+        sx = -26 if (sun and sun[0] < SW / 2) else 26
+        rim = np.clip((n - np.roll(np.roll(n, sx, 1), -22, 0)) * 7 + 0.45, 0, 1)[..., None]      # which side of the puff faces the light
+        col = _hex(dark) * (1 - rim) + _hex(lit) * rim
+        a = a * (1 - d[..., None] * op) + col * d[..., None] * op
+    if stars:
+        rng = np.random.default_rng(seed + 5)
+        for i in range(stars):
+            x, y = int(rng.uniform(4, SW - 4)), int(rng.uniform(4, 1250)); v = rng.uniform(.3, 1); a[y - 1:y + 2, x - 1:x + 2] = a[y - 1:y + 2, x - 1:x + 2] * (1 - v * .7) + _hex(CREAM) * v * .7
+    img = Image.fromarray(np.clip(np.dstack([a, np.full((SH, SW), 255.0)]), 0, 255).astype(np.uint8), "RGBA")
+    return img
+
+def disc(name, x, y, r, col):
+    """Crisp sun/moon laid over a painted sky layer."""
+    def f(L):
+        yy, xx = np.mgrid[0:SH, 0:SW].astype(np.float32); k = np.clip((r - np.hypot(xx - x, yy - y)) / 3 + 0.5, 0, 1)[..., None]
+        a = np.asarray(L.img).astype(np.float32).copy(); a[..., :3] = a[..., :3] * (1 - k) + _hex(col) * k; L.img = Image.fromarray(a.astype(np.uint8), "RGBA"); return L
+    return f
+
+# ------------------------------------------------------------------ painted props of the landscape
+def ridge(svg, y, amp, seed, color, n=9, lit=None, bottom=SH + 50):
+    rng = np.random.default_rng(seed); xs = np.linspace(-60, SW + 60, n); top = cr(list(zip(xs, y - amp * rng.uniform(0.15, 1.0, n))))
+    svg.add(fillp(np.vstack([top, [(SW + 60, bottom), (-60, bottom)]]), color))
+    if lit:                                                          # light catching the shoulders of the hill
+        for i in range(n * 3):
+            q = top[int(rng.uniform(0.02, 0.96) * len(top))]; w, h = rng.uniform(60, 170), rng.uniform(16, 50)
+            svg.add(fillp(cr([(q[0], q[1] + 4), (q[0] + w * 0.4, q[1] + h * 0.7), (q[0] + w * 0.2, q[1] + h * 1.7), (q[0] - w * 0.5, q[1] + h)], closed=True), lit, 0.5))
     return top
 
-def acacia(svg, x, y, s, seed, canopy=COBALT_D, rim=None, trunk=HAIR):
-    """Umbrella acacia: forked trunk, flat layered canopy with a lit rim."""
-    rng = np.random.default_rng(seed)
-    tr = [(x - 6 * s, y), (x - 4 * s, y - 60 * s), (x - 30 * s, y - 120 * s), (x - 24 * s, y - 124 * s), (x + 2 * s, y - 70 * s), (x + 30 * s, y - 128 * s), (x + 36 * s, y - 124 * s), (x + 8 * s, y - 60 * s), (x + 8 * s, y)]
-    svg.add(fillp(cr(tr, closed=True), trunk))
-    svg.add(ink(tr, w=2.6 * max(s, 0.6), seed=seed, closed=False, op=0.9))
-    for k in range(3):
-        cy = y - (125 + k * 14) * s; rx = (120 - k * 30) * s; ry = 18 * s
-        P = ellipse_pts(x + rng.uniform(-10, 10) * s, cy, rx, ry, 22, seed=seed + k, lump=0.12)
-        svg.add(fillp(P, canopy))
-        if rim:
-            Q = P.copy(); Q = Q[Q[:, 1] < cy]
-            if len(Q) > 3: svg.add(ink(Q, w=4 * s, seed=seed + 10 + k, color=rim, op=0.9))
-        svg.add(ink(np.vstack([P, P[:1]]), w=2.4 * max(s, 0.6), seed=seed + 20 + k, op=0.85))
-        svg.add(*ticks((x - rx * 0.8, cy - ry * 0.4, x + rx * 0.8, cy + ry * 0.6), int(14 * s + 4), seed + 30 + k, ln=6 * s, ang=10, spread=25, w=1.4, color=COBALT_L if not rim else rim, op=0.5))
+def escarpment(svg, y, h, seed, face, top_c, gully):
+    """The Nandi escarpment: a long flat-topped wall with gullies running down its face."""
+    rng = np.random.default_rng(seed); xs = np.linspace(-60, SW + 60, 14); ty = y - h + np.cumsum(rng.uniform(-14, 14, 14)) - np.linspace(0, 40, 14)
+    top = cr(list(zip(xs, ty)), step=8)
+    svg.add(fillp(np.vstack([top, [(SW + 60, y + 60), (-60, y + 60)]]), face))
+    svg.add(fillp(np.vstack([top, top[::-1] + [0, 16]]), top_c))
+    for i in range(34):
+        q = top[int(rng.uniform(0, len(top) - 1))]; w = rng.uniform(10, 34); l = rng.uniform(0.5, 1.0) * h
+        svg.add(fillp(cr([(q[0], q[1] + 14), (q[0] + w, q[1] + l * 0.5), (q[0] + w * 1.7, q[1] + l), (q[0] - w * 0.7, q[1] + l), (q[0] - w * 0.3, q[1] + l * 0.4)], closed=True), gully if i % 3 else top_c, 0.55 if i % 3 else 0.35))
 
-def grass_field(svg, y0, y1, seed, base=GOLD, shade_c=GOLD_D, rows=10, ln=14, w=1.8, op=0.6):
-    svg.add(rect(-50, y0, SW + 50, y1, base))
-    rng = np.random.default_rng(seed)
-    for r in range(rows):
-        yy = y0 + (y1 - y0) * (r / rows) ** 1.6
-        sc = 0.4 + 1.6 * (r / rows) ** 1.4
-        x = rng.uniform(0, 30)
-        while x < SW:
-            svg.add(ink([(x, yy), (x + rng.uniform(-3, 3) * sc, yy - ln * sc)], w=w * (0.6 + 0.5 * sc), seed=int(rng.integers(1e9)), color=shade_c, op=op, wob=0.1, taper=0.5))
-            x += rng.uniform(10, 26) * sc
+def acacia(svg, x, y, s, seed, dark="#2b2c50", mid="#474a72", rim=GOLD_L, trunk=HAIR, light=-1):
+    """Umbrella thorn: forked trunk, canopy built from many leaf clumps, lit on the sun's side."""
+    rng = np.random.default_rng(seed); mid = mid or hexmix(dark, COBALT, 0.6)
+    for tx, ty, w in ((-62, -150, 9), (-22, -168, 8), (30, -165, 9), (74, -146, 8)):
+        svg.add(_ink([(x, y), (x + tx * 0.12 * s, y - 70 * s), (x + tx * 0.6 * s, y - 118 * s), (x + tx * s, y + ty * s)], w=w * s * 1.5, seed=seed, color=trunk, taper=0.03, wob=0.4))
+    svg.add(_ink([(x - 4 * s, y + 4 * s), (x, y - 80 * s)], w=20 * s, seed=seed + 1, color=trunk, taper=0.03))
+    for tier in range(3):
+        for i in range(26 - tier * 4):
+            t = rng.uniform(-1, 1); rx = (150 - tier * 30); cx = x + t * rx * s; cy = y - (150 + tier * 17 + (1 - t * t) * 16) * s + rng.uniform(-6, 6) * s; r = rng.uniform(17, 30) * s
+            svg.add(fillp(ellipse_pts(cx, cy, r * 1.5, r * 0.62, 12, seed=seed + i, lump=0.2), [dark, mid, mid][tier], 0.95))
+    for i in range(30):
+        t = rng.uniform(-1, 0.6) * -light * -1; cx = x + t * 120 * s; cy = y - (190 + (1 - t * t) * 18) * s + rng.uniform(-5, 12) * s; r = rng.uniform(8, 17) * s
+        svg.add(fillp(ellipse_pts(cx, cy, r * 1.7, r * 0.45, 10, seed=seed + 60 + i, lump=0.2), rim, 0.8))
 
-def grass_tuft(svg, x, y, s, seed, col=GOLD_D, ink_c=INK, n=11):
+def tufts(svg, y0, y1, n, seed, cols, s0=0.4, s1=1.8, ln=34):
+    """Clumps of standing grass that get larger toward the camera."""
+    rng = np.random.default_rng(seed); ys = np.sort(y0 + (y1 - y0) * rng.random(n) ** 1.25)
+    for i, y in enumerate(ys):
+        k = (y - y0) / (y1 - y0); sc = s0 + (s1 - s0) * k; x = rng.uniform(-20, SW + 20)
+        for j in range(int(5 + 3 * k)):
+            a = rng.normal(0, 0.32); L = ln * sc * rng.uniform(0.6, 1.25)
+            svg.add(_ink([(x + j * 3 * sc, y), (x + j * 3 * sc + a * L * 0.4, y - L * 0.6), (x + j * 3 * sc + a * L, y - L)], w=3.2 * sc, seed=int(rng.integers(1e9)), color=cols[int(rng.integers(len(cols)))], op=0.85, wob=0.1, taper=0.55))
+
+def fore_grass(svg, seed, cols, lines, base=SH - 40, n=70, h=(230, 420)):
     rng = np.random.default_rng(seed)
     for i in range(n):
-        a = math.radians(-90 + rng.uniform(-38, 38)); L = s * rng.uniform(0.6, 1.0)
-        bend = rng.uniform(-0.3, 0.3)
-        tip = (x + math.cos(a) * L, y + math.sin(a) * L)
-        mid = (x + math.cos(a) * L * 0.5 + bend * L * 0.3, y + math.sin(a) * L * 0.5)
-        C = cr([(x, y), mid, tip]); nn = np.gradient(C, axis=0); nn = np.stack([-nn[:, 1], nn[:, 0]], 1); nn /= (np.hypot(nn[:, 0], nn[:, 1])[:, None] + 1e-9)
-        wd = np.linspace(s * 0.05, 0.5, len(C))[:, None]
-        poly = np.vstack([C + nn * wd, (C - nn * wd)[::-1]])
-        svg.add(fillp(poly, col))
-        svg.add(ink(C, w=2.0, seed=seed + i, color=ink_c, op=0.85, taper=0.6))
+        x = rng.uniform(-40, SW + 40); c = cols[int(rng.integers(len(cols)))]
+        for j in range(5):
+            a = rng.normal(0, 0.24); L = rng.uniform(*h); w = rng.uniform(9, 17)
+            C = cr([(x, base), (x + a * L * 0.35, base - L * 0.55), (x + a * L, base - L)], step=14); g = np.gradient(C, axis=0); nn = np.stack([-g[:, 1], g[:, 0]], 1); nn /= np.hypot(nn[:, 0], nn[:, 1])[:, None] + 1e-6
+            wd = (np.linspace(1, 0.04, len(C)) * w / 2)[:, None]; svg.add(fillp(np.vstack([C + nn * wd, (C - nn * wd)[::-1]]), c), _ink(C - nn * wd * 0.5, w=2.2, seed=i * 9 + j, color=lines, op=0.5, taper=0.5))
 
-def moon(svg, x, y, r, glow=True):
-    if glow:
-        for k, op in enumerate((0.07, 0.1, 0.14)):
-            svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="%.2f"/>' % (x, y, r * (3.2 - k * 0.8), CREAM, op))
-    svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (x, y, r, "#fbf1da"))
-    svg.add(fillp(ellipse_pts(x + r * 0.25, y + r * 0.1, r * 0.3, r * 0.22, 10, seed=3, lump=0.2), CREAM_D, 0.5))
-    svg.add(fillp(ellipse_pts(x - r * 0.35, y - r * 0.3, r * 0.15, r * 0.12, 10, seed=4, lump=0.2), CREAM_D, 0.5))
-    svg.add(ink(ellipse_pts(x, y, r, r, 24), w=2.4, seed=5, closed=True, op=0.6))
+def hut(svg, x, y, s, seed, wall, wall_d, th, th_d, th_l, door=HAIR, light=-1, glow=False):
+    """Luo round house (ot): mud wall, low door, deep conical thatch with a topknot, lit from the sun's side."""
+    rng = np.random.default_rng(seed); w, h = 130 * s, 120 * s
+    svg.add(fillp(ellipse_pts(x - light * 60 * s, y + 6 * s, w * 1.5, 20 * s, 20), hexmix(wall_d, VIOLET, 0.5), 0.5))
+    svg.add(fillp(cr([(x - w, y - h), (x + w, y - h), (x + w * 1.02, y - 6 * s), (x + w * 0.6, y + 10 * s), (x - w * 0.6, y + 10 * s), (x - w * 1.02, y - 6 * s)], closed=True, step=8), wall))
+    svg.add(fillp(cr([(x - light * w * 0.15, y - h), (x - light * w, y - h), (x - light * w * 1.02, y - 6 * s), (x - light * w * 0.5, y + 10 * s), (x - light * w * 0.02, y + 10 * s)], closed=True, step=8), wall_d, 0.85))
+    dx = x + light * 22 * s; svg.add(fillp(cr([(dx - 30 * s, y + 8 * s), (dx - 30 * s, y - 78 * s), (dx, y - 92 * s), (dx + 30 * s, y - 78 * s), (dx + 30 * s, y + 8 * s)], closed=True, step=6), GOLD if glow else door))
+    T = cr([(x, y - 330 * s), (x + 60 * s, y - 255 * s), (x + 190 * s, y - 92 * s), (x + 90 * s, y - 78 * s), (x, y - 74 * s), (x - 90 * s, y - 78 * s), (x - 190 * s, y - 92 * s), (x - 60 * s, y - 255 * s)], closed=True, step=8)
+    svg.add(fillp(T, th)); c = svg.clip(pathd(T)); inner = [fillp(np.array([(x - light * 12 * s, y - 340 * s), (x - light * 260 * s, y - 340 * s), (x - light * 260 * s, y), (x + light * 24 * s, y)]), th_d, 0.8)]
+    for i in range(int(110)):                                         # straw courses fanning from the peak
+        a = rng.uniform(-0.52, 0.52); r0 = rng.uniform(20, 270) * s; r1 = r0 + rng.uniform(26, 60) * s
+        p = lambda r: (x + math.sin(a) * r * 1.18, y - 330 * s + math.cos(a) * r); inner.append(_ink([p(r0), p(r1)], w=5 * s, seed=i, color=[th_l, th_d, FINE][i % 3], op=0.55, taper=0.4, wob=0.2))
+    for r in (110, 170, 225): inner.append(_ink([(x + math.sin(a) * r * 1.2 * s, y - 330 * s + math.cos(a) * r * s) for a in np.linspace(-0.6, 0.6, 9)], w=6 * s, seed=r, color=th_d, op=0.6))
+    svg.clipped(c, inner); svg.add(fillp(ellipse_pts(x, y - 334 * s, 13 * s, 22 * s, 10), th_d))
+
+def granary(svg, x, y, s, light=-1):
+    for q in (-34, 0, 34): svg.add(_ink([(x + q * s, y), (x + q * 0.9 * s, y - 52 * s)], w=9 * s, seed=1, color=HAIR, taper=0.02))
+    B = cr([(x - 46 * s, y - 46 * s), (x - 62 * s, y - 105 * s), (x - 48 * s, y - 160 * s), (x + 48 * s, y - 160 * s), (x + 62 * s, y - 105 * s), (x + 46 * s, y - 46 * s)], closed=True, step=6); svg.add(fillp(B, GOLD_D)); c = svg.clip(pathd(B))
+    svg.clipped(c, [fillp(np.array([(x - light * 5 * s, y - 170 * s), (x - light * 80 * s, y - 170 * s), (x - light * 80 * s, y), (x - light * 5 * s, y)]), hexmix(GOLD_D, VIOLET, 0.5), 0.8)] + [_ink([(x - 70 * s, y - (55 + i * 13) * s), (x, y - (49 + i * 13) * s), (x + 70 * s, y - (55 + i * 13) * s)], w=3.4 * s, seed=i, color=GOLD_L if i % 2 else FINE, op=0.6) for i in range(9)])
+    svg.add(fillp(cr([(x, y - 236 * s), (x + 84 * s, y - 150 * s), (x, y - 140 * s), (x - 84 * s, y - 150 * s)], closed=True, step=6), hexmix(GOLD, GOLD_D, 0.5)), fillp(np.array([(x, y - 234 * s), (x - light * 84 * s, y - 150 * s), (x, y - 142 * s)]), hexmix(GOLD_D, VIOLET, 0.4), 0.8))
+
+def ground_img(y0, near, far, seed, patch, amt=0.5, sun=None):
+    """Rolling ground: near/far gradient broken by stretched noise patches (short grass, bare earth, cloud shadow)."""
+    yy, xx = np.mgrid[0:SH, 0:SW].astype(np.float32); k = np.clip((yy - y0) / (SH - y0), 0, 1) ** 0.7
+    a = _hex(far) * (1 - k[..., None]) + _hex(near) * k[..., None]
+    n1, n2 = fbm((SH, SW), seed, base=(2, 16), octaves=5), fbm((SH, SW), seed + 1, base=(2, 9), octaves=3)
+    m = np.clip((n1 - 0.5) * 4, 0, 1)[..., None] * amt; a = a * (1 - m) + _hex(patch) * m
+    m = np.clip((n2 - 0.56) * 5, 0, 1)[..., None] * 0.34 * np.clip((yy - y0) / 200, 0, 1)[..., None]; a = a * (1 - m) + _hex(hexmix(patch, VIOLET, 0.6)) * m
+    if sun: e = np.exp(-(((xx - sun[0]) / 420) ** 2 + ((yy - y0) / 330) ** 2))[..., None] * 0.55; a = a * (1 - e) + _hex(sun[1]) * e
+    al = (yy > y0 + 7 * np.sin(xx / 170 + seed) + 4 * np.sin(xx / 61)).astype(np.float32) * 255
+    return Image.fromarray(np.clip(np.dstack([a, al]), 0, 255).astype(np.uint8), "RGBA")
+
+def over(base, draw):
+    base = base.copy(); base.alpha_composite(vec(draw)); return base
 
 
-# =============================================================== SET A: savannah battlefield, golden hour
+# =============================================================== the Kano plain, golden hour
+SUN = (420, 1075)
+def _dusk_sky(name, seed):
+    L = _layer(name, 0.06, lambda: sky([(0, "#93a4d2"), (420, "#c3c2da"), (800, "#efd3bd"), (1080, "#f7d58f"), (1300, "#f6cf7c")], seed,
+               sun=SUN + (0, 0, "#fff0c4", 560, 0.85), cloud=(0.5, 0.85), lit="#fff0d2", dark="#b79db4", y1=1350), sizes=(96, 48, 24), flow=0.8, jitter=5)
+    return disc(name, *SUN, 98, "#fff8e4")(L)
+
 def set_battle():
-    def sky(svg):
-        bands = [(0, SKY), (500, hexmix(SKY, GOLD_L, 0.35)), (850, hexmix(GOLD_L, CREAM, 0.4)), (1150, GOLD_L)]
-        for i, (y, c) in enumerate(bands):
-            svg.add(rect(-50, y, SW + 50, SH + 50, c))
-        svg.add('<circle cx="%d" cy="%d" r="%d" fill="%s" fill-opacity="0.35"/>' % (420, 1180, 260, CREAM))
-        svg.add('<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % (420, 1180, 120, "#fff4d8"))
-        for i in range(5):   # long flat clouds with a gold underside
-            cx, cy = 200 + i * 290, 380 + (i % 3) * 140
-            P = ellipse_pts(cx, cy, 160, 26, 18, seed=i, lump=0.15)
-            svg.add(fillp(P, CREAM, 0.9), fillp(ellipse_pts(cx + 10, cy + 10, 140, 12, 14, seed=i + 9), GOLD_L, 0.9))
-            svg.add(ink(P[P[:, 1] > cy], w=2.2, seed=40 + i, op=0.5))
-    def far(svg):
-        ridge(svg, 1300, 120, 11, hexmix(COBALT_L, GOLD_L, 0.35), n=8, w=2.2)
-        ridge(svg, 1380, 60, 12, hexmix(COBALT_L, GOLD, 0.45), n=10, w=2.4)
-        for i, x in enumerate((180, 520, 1240)):
-            acacia(svg, x, 1395, 0.55, 60 + i, canopy=hexmix(COBALT, GOLD_L, 0.25), rim=None, trunk=hexmix(COBALT, GOLD_L, 0.25))
-    def mid(svg):
-        grass_field(svg, 1390, SH + 50, 21)
-        # cool shadow streaks across the plain (cloud shadows)
-        for i in range(3):
-            y = 1500 + i * 260
-            svg.add(fillp(cr([(-50, y), (500, y - 40), (1000, y + 10), (SW + 50, y - 50), (SW + 50, y + 40), (900, y + 80), (400, y + 50), (-50, y + 70)], closed=True), hexmix(GOLD_D, VIOLET, 0.3), 0.22))
-        acacia(svg, 1180, 1520, 1.35, 70, canopy=COBALT_D, rim=GOLD_L)
-        acacia(svg, 240, 1470, 1.0, 71, canopy=COBALT_D, rim=GOLD_L)
-        # distant warriors: two loose lines with shields, plumes and spears at varied heights
-        rng = np.random.default_rng(5)
-        for row, (y0, s, n, col) in enumerate([(1425, 0.8, 11, hexmix(COBALT_D, GOLD_D, 0.3)), (1470, 1.15, 8, COBALT_D)]):
-            for i in range(n):
-                x = 330 + i * (760 / n) + rng.uniform(-18, 18) + row * 30; y = y0 + rng.uniform(-8, 8); h_ = rng.uniform(0.85, 1.1) * s
-                body = [(x - 6 * h_, y), (x - 8 * h_, y - 34 * h_), (x - 5 * h_, y - 46 * h_), (x + 5 * h_, y - 46 * h_), (x + 8 * h_, y - 34 * h_), (x + 6 * h_, y)]
-                svg.add(fillp(cr(body, closed=True), col), '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (x, y - 53 * h_, 7 * h_, col))
-                svg.add(fillp(ellipse_pts(x - 9 * h_, y - 30 * h_, 7 * h_, 17 * h_, 12), CREAM if row else hexmix(CREAM, GOLD, 0.4)), ink(ellipse_pts(x - 9 * h_, y - 30 * h_, 7 * h_, 17 * h_, 12), w=1.4, seed=300 + i + row * 20, closed=True, op=0.8))
-                svg.add(ink([(x + 10 * h_, y + 4), (x + 15 * h_ + rng.uniform(-4, 4), y - 82 * h_)], w=1.8 * h_, seed=200 + i + row * 20, color=col))
-                for k in (-1, 0, 1):
-                    svg.add(ink([(x, y - 58 * h_), (x + k * 6 * h_, y - 74 * h_)], w=2.2 * h_, seed=260 + i * 3 + k, color=col, taper=0.6))
-    def fore(svg):
-        for i, x in enumerate(range(-40, SW + 80, 120)):
-            grass_tuft(svg, x, SH - 120 - (i % 3) * 30, 220 + (i % 4) * 30, 300 + i)
-    return [_layer("battle_sky", 0.08, sky), _layer("battle_far", 0.3, far, blur=1.2), _layer("battle_mid", 0.75, mid), _layer("battle_fore", 1.35, fore)]
+    def far():
+        im = vec(lambda s: (escarpment(s, 1385, 215, 11, "#8b8cb8", "#c9b0ba", "#6f74aa"), ridge(s, 1392, 60, 12, "#a98f9a", n=11, lit="#dcb48e")))
+        im = grade(im, 1140, 1420, "#f3d2a8", "#e9bd86", 0.42, 0.25, glow=(SUN[0], 1250, 430, "#ffe6ae", 0.6))
+        return over(im, lambda s: (s.add(fillp(cr([(690, 1390), (1000, 1378), (1540, 1376), (1540, 1398), (980, 1399)], closed=True), "#fbe9c0")),   # the lake, a strip of light
+                                   [acacia(s, x, 1402, q, 60 + i, dark="#6a6c97", mid="#8583a2", rim="#e8c592", trunk="#6d5a6c") for i, (x, q) in enumerate(((150, 0.42), (610, 0.34), (905, 0.4), (1330, 0.46)))]))
+    def mid():
+        im = ground_img(1392, "#bd8428", "#ecc06a", 21, "#a06a22", sun=(SUN[0], "#ffe7a6"))
+        def d(s):
+            tufts(s, 1430, SH, 620, 22, [GOLD_D, "#7d4d16", GOLD, GOLD_L, "#c98f30"])
+            acacia(s, 1290, 1560, 1.35, 70); acacia(s, 130, 1500, 0.95, 71)
+            for x, y, q in ((980, 1500, 1.0), (560, 1475, 0.6)):        # termite mounds
+                s.add(fillp(cr([(x - 34 * q, y), (x - 20 * q, y - 60 * q), (x - 2 * q, y - 105 * q), (x + 16 * q, y - 70 * q), (x + 36 * q, y)], closed=True), "#a35a34"), fillp(cr([(x + 2 * q, y), (x, y - 100 * q), (x + 16 * q, y - 70 * q), (x + 36 * q, y)], closed=True), SKIN_D, 0.8))
+        return over(im, d)
+    fore = lambda: vec(lambda s: fore_grass(s, 300, ["#a86d1c", "#c58a2c", "#7e4d18", "#dba846"], GOLD_L))
+    return [_dusk_sky("dusk_sky", 4), _layer("plain_far", 0.28, far, sizes=(40, 20, 10, 6)), _layer("plain_mid", 0.75, mid), _layer("plain_fore", 1.35, fore, sizes=(30, 15, 8))]
 
 
-# =============================================================== SET A2: same plain at night (escape run)
+# =============================================================== Luo homestead
+def set_village():
+    def far():
+        im = vec(lambda s: (escarpment(s, 1385, 190, 15, "#9490b6", "#d3b5b4", "#7a7aac"), ridge(s, 1400, 55, 16, "#b0938f", n=10, lit="#e2ba8e")))
+        im = grade(im, 1150, 1420, "#f3d2a8", "#e9bd86", 0.42, 0.25, glow=(SUN[0], 1250, 430, "#ffe6ae", 0.6))
+        return over(im, lambda s: [acacia(s, x, 1405, q, 80 + i, dark="#6a6c97", mid="#8583a2", rim="#e8c592", trunk="#6d5a6c") for i, (x, q) in enumerate(((330, 0.5), (820, 0.4), (1230, 0.55)))])
+    def mid():
+        im = ground_img(1400, "#b06a38", "#e3ac6c", 31, "#8f5230", amt=0.4, sun=(SUN[0], "#ffe0a4"))
+        def d(s):
+            rng = np.random.default_rng(33)
+            for x in range(-30, SW + 40, 17):                         # euphorbia fence round the compound
+                h = rng.uniform(56, 104); c = ["#3d4470", "#2f3358", "#5b628f"][int(rng.integers(3))]
+                for a in (-0.25, 0, 0.22): s.add(_ink([(x, 1470), (x + a * h * .5, 1470 - h * .55), (x + a * h, 1470 - h)], w=11, seed=abs(x) + 99, color=c, taper=0.3))
+                s.add(_ink([(x - 5, 1465), (x - 6, 1475 - h * .8)], w=4, seed=abs(x) + 9, color=GOLD_L, op=0.7, taper=0.4))
+            W_, WD, T_, TD, TL = "#b5683c", SKIN_D, "#cf9a45", "#7c4a2c", GOLD_L
+            hut(s, 1180, 1610, 1.35, 41, W_, WD, T_, TD, TL); hut(s, 250, 1570, 1.05, 42, W_, WD, T_, TD, TL); hut(s, 640, 1500, 0.62, 43, W_, WD, T_, TD, TL); granary(s, 880, 1560, 0.95)
+            tufts(s, 1620, SH, 150, 34, [GOLD_D, "#7d4d16", GOLD])
+            for i in range(70): x, y = rng.uniform(0, SW), rng.uniform(1650, SH); s.add(fillp(ellipse_pts(x, y, rng.uniform(4, 12), rng.uniform(2, 6), 8, seed=i, lump=.2), ["#d8a06a", SKIN_D][i % 2], 0.7))
+        return over(im, d)
+    fore = lambda: vec(lambda s: fore_grass(s, 305, ["#a86d1c", "#c58a2c", "#7e4d18"], GOLD_L, n=26, h=(170, 330)))
+    return [_dusk_sky("village_sky", 9), _layer("village_far", 0.28, far, sizes=(40, 20, 10, 6)), _layer("village_mid", 0.75, mid), _layer("village_fore", 1.35, fore, sizes=(30, 15, 8))]
+
+
+# =============================================================== night plain
+MOON = (1050, 560)
 def set_plain_night():
-    def sky(svg):
-        svg.add(rect(-50, -50, SW + 50, SH + 50, COBALT_D))
-        svg.add(rect(-50, 900, SW + 50, SH + 50, hexmix(COBALT_D, COBALT, 0.5)))
-        svg.add(rect(-50, 1200, SW + 50, SH + 50, COBALT))
-        moon(svg, 1050, 560, 90)
-        rng = np.random.default_rng(3)
-        for i in range(90):
-            svg.add(sparkle(rng.uniform(0, SW), rng.uniform(0, 1100), rng.uniform(2, 5), color=CREAM))
-    def far(svg):
-        ridge(svg, 1330, 110, 31, hexmix(COBALT_D, VIOLET, 0.3), n=8, w=2.2)
-        for i, x in enumerate((260, 900)):
-            acacia(svg, x, 1360, 0.6, 80 + i, canopy=COBALT_D, rim=hexmix(CREAM, COBALT_L, 0.4), trunk=COBALT_D)
-    def mid(svg):
-        grass_field(svg, 1360, SH + 50, 41, base=hexmix(COBALT, GOLD_D, 0.25), shade_c=COBALT_D, op=0.7)
-        # moonlit path
-        svg.add(fillp(cr([(700, 1360), (760, 1360), (900, 1700), (1150, SH + 50), (500, SH + 50), (640, 1700)], closed=True), hexmix(COBALT_L, CREAM, 0.3), 0.22))
-        acacia(svg, 200, 1600, 1.3, 90, canopy=hexmix(COBALT_D, INK, 0.3), rim=hexmix(CREAM, COBALT_L, 0.3), trunk=hexmix(COBALT_D, INK, 0.4))
-        # distant Nandi homestead fire
-        svg.add('<circle cx="1180" cy="1350" r="40" fill="%s" fill-opacity="0.3"/>' % GOLD, '<circle cx="1180" cy="1350" r="9" fill="%s"/>' % GOLD_L)
-    def fore(svg):
-        for i, x in enumerate(range(-40, SW + 80, 130)):
-            grass_tuft(svg, x, SH - 120 - (i % 3) * 30, 230 + (i % 4) * 30, 400 + i, col=hexmix(COBALT_D, INK, 0.3), ink_c=INK)
-    return [_layer("night_sky", 0.05, sky), _layer("night_far", 0.3, far, blur=1.0), _layer("night_mid", 0.75, mid), _layer("night_fore", 1.35, fore)]
+    def sky_():
+        return sky([(0, "#0e1a48"), (700, "#1c2f74"), (1150, "#37509c"), (1330, "#5a6fb4")], 14, sun=MOON + (0, 0, "#a9b8e6", 420, 0.6), cloud=(0.55, 0.6), lit="#8a9bd6", dark="#1b2a66", stars=230)
+    def far():
+        im = vec(lambda s: (escarpment(s, 1385, 205, 11, "#26387c", "#5b70b4", "#1b2a66"), ridge(s, 1396, 55, 12, "#223272", n=11, lit="#3b52a0")))
+        return over(grade(im, 1150, 1420, "#5a6fb4", "#33468e", 0.35, 0.2), lambda s: [acacia(s, x, 1402, q, 60 + i, dark="#17245a", mid="#22347a", rim="#7f93d4", trunk="#141c44", light=1) for i, (x, q) in enumerate(((190, 0.5), (640, 0.36), (1360, 0.5)))])
+    def mid():
+        im = ground_img(1392, "#1a2658", "#4a5ea4", 24, "#131c46", sun=(MOON[0], "#93a5de"))
+        return over(im, lambda s: (tufts(s, 1430, SH, 560, 25, ["#131b44", "#2b3c80", "#6f84c8", "#1c2860"]), acacia(s, 175, 1590, 1.3, 90, dark="#0f1840", mid="#1b2a66", rim="#8fa2dd", trunk="#0d1334", light=1)))
+    fore = lambda: vec(lambda s: fore_grass(s, 400, ["#0f173c", "#17224f", "#0b112e"], "#6f84c8"))
+    return [disc("n", *MOON, 86, "#fbf3df")(_layer("night_sky", 0.05, sky_, sizes=(96, 48, 24), flow=0.7, jitter=4)), _layer("night_far", 0.28, far, sizes=(40, 20, 10, 6)), _layer("night_mid", 0.75, mid, jitter=5), _layer("night_fore", 1.35, fore, sizes=(30, 15, 8), jitter=5)]
 
 
-# =============================================================== SET B: Luo hut interior, night, firelight
+# =============================================================== inside the hut, firelight
 def set_hut():
-    MUD, MUD_D = hexmix(GOLD_D, SKIN, 0.35), hexmix(GOLD_D, COBALT_D, 0.55)
-    def back(svg):
-        svg.add(rect(-50, -50, SW + 50, SH + 50, MUD_D))
-        # curved mud wall with plaster smears
-        svg.add(fillp(cr([(-50, 500), (SW / 2, 420), (SW + 50, 500), (SW + 50, 1700), (-50, 1700)], closed=True), MUD))
-        svg.add(*crack(300, 900, 1, length=120, ang=70), *crack(1200, 1000, 2, length=90, ang=100))
-        svg.add(*ticks((0, 520, SW, 1650), 260, 9, ln=10, ang=0, spread=10, w=1.6, color=FINE, op=0.35, curve=0.2))
-        # firelight pool on the wall (hard-edged warm ellipse) and cool shadow edges
-        svg.add(fillp(ellipse_pts(SW / 2, 1200, 620, 520, 30), hexmix(MUD, GOLD_L, 0.45), 0.9))
-        svg.add(fillp(ellipse_pts(SW / 2, 1250, 380, 330, 30), hexmix(MUD, GOLD_L, 0.65), 0.8))
-        svg.add(fillp(np.array([(-50, 400), (260, 400), (120, 1700), (-50, 1700)]), COBALT_D, 0.55))
-        svg.add(fillp(np.array([(SW + 50, 400), (SW - 240, 400), (SW - 110, 1700), (SW + 50, 1700)]), COBALT_D, 0.55))
-        # doorway with night sky + moon, and the moonlight shaft falling across the floor
-        door = cr([(980, 1700), (970, 1080), (1060, 980), (1160, 1080), (1150, 1700)], closed=True)
-        svg.add(fillp(door, COBALT_D)); moon(svg, 1080, 1120, 28, glow=False)
-        for i in range(10): svg.add(sparkle(990 + (i * 37) % 160, 1180 + (i * 53) % 300, 2.5, color=CREAM))
-        svg.add(ink(door, w=5, seed=7, op=0.95))
-        # shelf with pots and gourds
-        svg.add(rect(150, 980, 620, 1000, HAIR), ink([(150, 980), (620, 980)], w=3, seed=8))
-        for i, (x, r, c) in enumerate([(220, 46, SKIN_D), (330, 36, GOLD_D), (430, 52, RED_D), (540, 34, CREAM_D)]):
-            P = cr([(x - r, 980), (x - r * 1.1, 980 - r), (x - r * 0.35, 980 - r * 1.9), (x + r * 0.35, 980 - r * 1.9), (x + r * 1.1, 980 - r), (x + r, 980)], closed=True)
-            svg.add(fillp(P, c), fillp(np.vstack([P[P[:, 0] > x]]), VIOLET, 0.3), ink(P, w=2.8, seed=20 + i, closed=True))
-            svg.add(sparkle(x - r * 0.5, 980 - r * 1.3, 5, color=GOLD_L))
-        # hanging shield + spears on the wall (Luanda's)
-        sh = ellipse_pts(330, 1260, 90, 190, 28)
-        svg.add(fillp(sh, CREAM), fillp(ellipse_pts(330, 1260, 50, 150, 20), RED), ink(sh, w=4, seed=30, closed=True))
-        svg.add(*dash_rows((260, 1080, 400, 1440), 31, gap=14, dash=5, slant=90, color=FINE, op=0.4))
-        for i in range(2):
-            svg.add(ink([(470 + i * 30, 1500), (520 + i * 30, 920)], w=5, seed=40 + i, color=HAIR))
-            svg.add(fillp(np.array([(520 + i * 30, 920), (510 + i * 30, 870), (528 + i * 30, 800), (540 + i * 30, 870)]), CREAM_D), ink([(520 + i * 30, 920), (528 + i * 30, 800)], w=2, seed=50 + i))
-        # thatch underside: rafters + straw ticks
-        svg.add(fillp(cr([(-50, -50), (SW + 50, -50), (SW + 50, 520), (SW / 2, 430), (-50, 520)], closed=True), hexmix(GOLD_D, INK, 0.45)))
-        for i in range(-6, 7):
-            svg.add(ink([(SW / 2, -200), (SW / 2 + i * 160, 520)], w=7, seed=60 + i, color=HAIR, op=0.95))
-        svg.add(*ticks((0, 0, SW, 500), 500, 61, ln=18, ang=70, spread=30, w=1.6, color=GOLD_D, op=0.6))
-        # floor
-        svg.add(fillp(cr([(-50, 1700), (SW + 50, 1700), (SW + 50, SH + 50), (-50, SH + 50)], closed=True), hexmix(MUD_D, MUD, 0.4)))
-        svg.add(fillp(np.array([(1000, 1700), (1130, 1700), (1500, SH + 50), (700, SH + 50)]), hexmix(COBALT_L, CREAM, 0.3), 0.35))
-        svg.add(fillp(ellipse_pts(SW / 2, 1950, 700, 220, 30), hexmix(MUD, GOLD_L, 0.4), 0.7))
-        svg.add(*ticks((0, 1720, SW, SH), 200, 70, ln=9, ang=0, spread=8, w=1.5, color=FINE, op=0.35))
-    def mid(svg):
-        # sleeping hide on the floor
-        P = cr([(200, 1900), (640, 1860), (720, 2040), (260, 2100)], closed=True)
-        svg.add(fillp(P, CREAM_D), *dash_rows((200, 1860, 720, 2100), 80, gap=13, dash=5, slant=60, color=FINE, op=0.4), ink(P, w=3.4, seed=81, closed=True))
-        # hearth stones
-        for i in range(5):
-            a = i / 5 * 2 * math.pi
-            P = ellipse_pts(SW / 2 + 110 * math.cos(a), 2050 + 30 * math.sin(a), 42, 26, 12, seed=90 + i, lump=0.15)
-            svg.add(fillp(P, hexmix(COBALT, CREAM_D, 0.4)), fillp(P[P[:, 1] < P[:, 1].mean()], GOLD_L, 0.5), ink(P, w=3, seed=95 + i, closed=True))
+    FX, FY = 750, 1980
+    def back():
+        yy, xx = np.mgrid[0:SH, 0:SW].astype(np.float32)
+        d = np.hypot((xx - FX) / 1.0, (yy - FY + 420) / 1.25); k = np.clip(1 - d / 1050, 0, 1)[..., None] ** 1.1      # firelight falling off up the wall
+        a = _hex("#3a2440") * (1 - k) + _hex("#d08a45") * k; k2 = np.clip(1 - d / 480, 0, 1)[..., None] * 0.55; a = a * (1 - k2) + _hex("#f3bf6c") * k2
+        n = fbm((SH, SW), 61, base=(6, 9), octaves=5)[..., None]; a = a * (0.8 + 0.4 * n)
+        im = Image.fromarray(np.clip(np.dstack([a, np.full((SH, SW), 255.0)]), 0, 255).astype(np.uint8), "RGBA")
+        def d_(s):
+            door = cr([(1010, 1760), (1000, 1120), (1085, 1010), (1175, 1110), (1175, 1760)], closed=True)
+            s.add(fillp(door + (door - door.mean(0)) * 0.09, "#5a3026"), fillp(door, "#1c2f74")); c = s.clip(pathd(door))
+            s.clipped(c, [fillp(np.array([(990, 1560), (1190, 1540), (1190, 1770), (990, 1770)]), "#33468e"), '<circle cx="1112" cy="1160" r="46" fill="#8fa2dd" fill-opacity="0.4"/><circle cx="1112" cy="1160" r="27" fill="#fbf3df"/>'])
+            s.add(fillp(cr([(1172, 1110), (1200, 1120), (1204, 1760), (1174, 1760)], closed=True), "#8fa2dd", 0.55))
+            s.add(rect(120, 1008, 640, 1032, "#4a2418"), rect(120, 1004, 640, 1012, "#d29a55"))
+            for x, r, col in ((205, 56, "#8a3f2c"), (330, 44, "#b9772f"), (450, 64, "#732a26"), (580, 42, "#c2a276")):   # pots and gourds on the shelf
+                P = cr([(x - r * .7, 1006), (x - r, 1006 - r * .8), (x - r * .4, 1006 - r * 1.6), (x - r * .45, 1006 - r * 1.95), (x + r * .45, 1006 - r * 1.95), (x + r * .4, 1006 - r * 1.6), (x + r, 1006 - r * .8), (x + r * .7, 1006)], closed=True)
+                s.add(fillp(P, col)); cc = s.clip(pathd(P)); s.clipped(cc, [fillp(ellipse_pts(x - r * .75, 1006 - r * .8, r * .9, r * 1.8, 16), "#2c1626", 0.55), fillp(ellipse_pts(x + r * .55, 1006 - r * .75, r * .2, r * .45, 10), GOLD_L, 0.7), _ink([(x - r, 1006 - r * 1.25), (x + r, 1006 - r * 1.25)], w=5, seed=3, color=CREAM, op=0.5)])
+            shield(s, 330, 1330, 1.25, 0.06, seed=30)
+            for i in range(2):
+                x = 520 + i * 46; s.add(_ink([(x, 1740), (x + 40, 1130)], w=11, seed=40 + i, color="#4a2418", taper=0.02), fillp(np.array([(x + 40, 1135), (x + 27, 1090), (x + 48, 985), (x + 60, 1090)]), "#cbb99d"))
+            T = cr([(-60, -60), (SW + 60, -60), (SW + 60, 640), (1150, 505), (750, 455), (350, 505), (-60, 640)], closed=True); s.add(fillp(T, "#2f1b26")); c = s.clip(pathd(T)); rng = np.random.default_rng(62)
+            s.clipped(c, [_ink([(750 + math.sin(a) * r, -260 + math.cos(a) * r), (750 + math.sin(a) * (r + l), -260 + math.cos(a) * (r + l))], w=6, seed=i, color=["#7c4a2c", "#a86d34", "#1d1020"][i % 3], op=0.8, taper=0.4) for i, (a, r, l) in enumerate(zip(rng.uniform(-1.2, 1.2, 620), rng.uniform(250, 1100, 620), rng.uniform(50, 130, 620)))] +
+                      [_ink([(750, -260), (750 + math.sin(a) * 1500, -260 + math.cos(a) * 1500)], w=22, seed=int(a * 90 + 200), color="#1d1020", taper=0.02) for a in np.linspace(-1.15, 1.15, 13)] + [_ink([(750 + math.sin(a) * r, -260 + math.cos(a) * r) for a in np.linspace(-1.2, 1.2, 15)], w=13, seed=r, color="#1d1020") for r in (420, 600, 770)])
+            s.add(fillp(cr([(-60, 640), (350, 505), (750, 455), (1150, 505), (SW + 60, 640), (SW + 60, 668), (1150, 530), (750, 480), (350, 530), (-60, 668)], closed=True), "#e0a258", 0.8))
+        return over(im, d_)
+    def mid():
+        yy, xx = np.mgrid[0:SH, 0:SW].astype(np.float32); d = np.hypot((xx - FX) / 1.5, (yy - FY - 60)); k = np.clip(1 - d / 520, 0, 1)[..., None]
+        a = _hex("#40243a") * (1 - k) + _hex("#dc9a50") * k; al = (yy > 1745 + 14 * np.sin(xx / 260)).astype(np.float32) * 255
+        im = Image.fromarray(np.clip(np.dstack([a * (0.85 + 0.3 * fbm((SH, SW), 63, base=(5, 14)))[..., None], al]), 0, 255).astype(np.uint8), "RGBA")
+        return over(im, lambda s: s.add(fillp(np.array([(1015, 1755), (1165, 1755), (1420, SH), (930, SH)]), "#8fa2dd", 0.32)))
     return [_layer("hut_back", 0.55, back), _layer("hut_mid", 0.85, mid)]
 
+
+def shield(svg, x, y, s, rot=0.0, seed=0, who="luo", outline_=False):
+    """Hide shields. Luo (okumba): tall curved cow or buffalo hide with white geometric lines, after period photographs.
+    Nandi: narrower pointed oval with a painted crimson half and a cream spine (design choice)."""
+    w, h = (74, 178) if who == "luo" else (54, 172); c, sn = math.cos(rot), math.sin(rot)
+    T = lambda q: np.array([(x + (px * c - py * sn) * s, y + (px * sn + py * c) * s) for px, py in q])
+    if who == "luo": P = [(0, -h), (w * 0.72, -h * 0.82), (w, -h * 0.3), (w * 0.9, h * 0.35), (w * 0.55, h * 0.86), (0, h), (-w * 0.55, h * 0.86), (-w * 0.9, h * 0.35), (-w, -h * 0.3), (-w * 0.72, -h * 0.82)]
+    else: P = [(0, -h * 1.06), (w * 0.62, -h * 0.66), (w, 0), (w * 0.62, h * 0.66), (0, h * 1.06), (-w * 0.62, h * 0.66), (-w, 0), (-w * 0.62, -h * 0.66)]
+    Q = cr(T(P), closed=True); svg.add(fillp(Q, "#7a4524" if who == "luo" else RED)); cc = svg.clip(pathd(Q)); I = []
+    if who == "luo":
+        for k in (-0.58, -0.2, 0.2, 0.58): I.append(_ink(T([(-w * 1.1, k * h - 24), (0, k * h + 22), (w * 1.1, k * h - 24)]), w=7.5 * s, seed=seed + 3, color=CREAM, taper=0.01, wob=0.4))
+        I += [_ink(T([(0, -h), (0, h)]), w=6 * s, seed=seed + 1, color=CREAM, taper=0.01, wob=0.3)] + [fillp(ellipse_pts(*T([(sx * w * 0.46, k * h)])[0], 7 * s, 7 * s, 10), CREAM) for sx in (-1, 1) for k in (-0.4, 0.0, 0.4)]
+    else: I += [fillp(T([(0, -h * 1.1), (w * 1.1, -h * 1.1), (w * 1.1, h * 1.1), (0, h * 1.1)]), CREAM), fillp(T([(-9, -h * 1.1), (9, -h * 1.1), (9, h * 1.1), (-9, h * 1.1)]), HAIR)] + [_ink(T([(12, k * h), (w, k * h - 20)]), w=6 * s, seed=seed + 5, color=HAIR, op=0.8) for k in (-0.5, -0.2, 0.1, 0.4)]
+    I.append(fillp(T([(w * 0.35, -h * 1.2), (w * 1.3, -h * 1.2), (w * 1.3, h * 1.2), (w * 0.15, h * 1.2)]), VIOLET, 0.34)); svg.clipped(cc, I)
+    svg.add(_ink(np.vstack([Q, Q[:1]]), w=(4.6 if outline_ else 3) * max(0.6, s), seed=seed, taper=0.02, color=INK, op=1.0 if outline_ else 0.5))
+
+
 def fire(svg, x, y, s, t, seed=0):
-    """Animated cel fire: three flame tongues that flicker with t."""
-    rng = np.random.default_rng(seed)
-    for k, (col, sc) in enumerate([(RED, 1.0), (GOLD, 0.72), (CREAM, 0.42)]):
-        pts = [(x - 60 * s * sc, y)]
+    """Animated cel fire: nested flame tongues that flicker with t, throwing embers."""
+    for k, (col, sc) in enumerate([(RED, 1.0), ("#e8722a", 0.82), (GOLD, 0.62), (CREAM, 0.34)]):
+        pts = [(x - 64 * s * sc, y)]
         for j in range(5):
-            ph = t * (7 + j) + j * 1.7 + k
-            hx = x + (-45 + j * 22) * s * sc + math.sin(ph) * 6 * s
-            hy = y - (110 + 60 * math.sin(j * 1.3 + 0.5) ** 2) * s * sc - math.sin(ph * 1.3) * 18 * s * sc
-            pts += [(hx, hy), (x + (-35 + j * 22) * s * sc, y - 40 * s * sc)]
-        pts += [(x + 60 * s * sc, y)]
-        P = cr(pts, closed=True)
-        svg.add(fillp(P, col))
-        if k == 0: svg.add(ink(P, w=3.0, seed=seed + 1, closed=True, op=0.9))
-    for j in range(6):   # embers
-        ph = (t * 0.6 + j * 0.17) % 1
-        ex = x + math.sin(j * 2.1 + t * 2) * 50 * s; ey = y - 120 * s - ph * 400 * s
-        svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="%.2f"/>' % (ex, ey, 3.5 * s * (1 - ph), GOLD_L, 1 - ph))
+            ph = t * (7 + j) + j * 1.7 + k; hx = x + (-46 + j * 23) * s * sc + math.sin(ph) * 7 * s; hy = y - (105 + 75 * math.sin(j * 0.78) ** 2) * s * sc - math.sin(ph * 1.3) * 18 * s * sc
+            pts.append((hx, hy));
+            if j < 4: pts.append((x + (-34 + j * 23) * s * sc, y - 52 * s * sc))
+        P = cr(pts + [(x + 64 * s * sc, y), (x, y + 10 * s * sc)], closed=True); svg.add(fillp(P, col))
+        if k == 0: svg.add(_ink(np.vstack([P, P[:1]]), w=3.4, seed=seed + 1, op=0.9, taper=0.02))
+    for q, a in ((-50, 0.25), (44, -0.3), (0, 0.04)): svg.add(_ink([(x + (q - 70) * s, y + (14 - a * 70) * s), (x + (q + 70) * s, y + (14 + a * 70) * s)], w=17 * s, seed=seed + 7, color=HAIR, taper=0.03))
+    for j in range(8):
+        ph = (t * 0.6 + j * 0.13) % 1; svg.add('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="%.2f"/>' % (x + math.sin(j * 2.1 + t * 2) * 56 * s, y - 120 * s - ph * 420 * s, 4 * s * (1 - ph), GOLD_L, 1 - ph))
 
 
-# =============================================================== SET C: Sondu river rock, dawn
+# =============================================================== the Nyando at dawn, with the stone
+STONE = [(395, 1712), (402, 1640), (440, 1560), (505, 1492), (590, 1452), (690, 1440), (790, 1458), (872, 1505), (930, 1572), (966, 1645), (975, 1712)]
 def set_river():
-    ROCK, ROCK_D, ROCK_L = hexmix(COBALT_L, CREAM_D, 0.45), hexmix(COBALT, VIOLET, 0.35), hexmix(CREAM, COBALT_L, 0.25)
-    def sky(svg):
-        for y, c in [(0, hexmix(COBALT_L, SKY, 0.4)), (500, SKY), (850, hexmix(SKY, CREAM, 0.6)), (1100, hexmix(CREAM, GOLD_L, 0.45))]:
-            svg.add(rect(-50, y, SW + 50, SH + 50, c))
-        svg.add('<circle cx="380" cy="1180" r="200" fill="%s" fill-opacity="0.35"/>' % CREAM, '<circle cx="380" cy="1180" r="80" fill="#fff6e0"/>')
-        for i in range(4):
-            P = ellipse_pts(300 + i * 330, 520 + (i % 2) * 160, 180, 22, 16, seed=i + 30, lump=0.15)
-            svg.add(fillp(P, CREAM, 0.85), fillp(ellipse_pts(300 + i * 330 + 10, 532 + (i % 2) * 160, 160, 9, 14, seed=i), GOLD_L, 0.7))
-    def far(svg):
-        ridge(svg, 1240, 100, 51, hexmix(COBALT_L, SKY, 0.3), n=8, w=2)
-        ridge(svg, 1300, 50, 52, hexmix(COBALT_L, COBALT, 0.3), n=12, w=2.2)
-        # treeline
-        rng = np.random.default_rng(53)
-        for i in range(30):
-            x = i * 52 + rng.uniform(-10, 10); r = rng.uniform(28, 50)
-            P = ellipse_pts(x, 1310 - r * 0.5, r, r * 0.8, 14, seed=i, lump=0.15)
-            svg.add(fillp(P, hexmix(COBALT, COBALT_D, 0.4)))
-        svg.add(rect(-50, 1310, SW + 50, 1350, hexmix(COBALT, COBALT_D, 0.4)))
-    def mid(svg):
-        # river: bands of water with ripple dashes and dawn reflections
-        svg.add(rect(-50, 1340, SW + 50, SH + 50, hexmix(COBALT, COBALT_L, 0.4)))
-        svg.add(fillp(np.array([(300, 1340), (460, 1340), (620, SH + 50), (140, SH + 50)]), CREAM, 0.35))
-        rng = np.random.default_rng(54)
-        for r in range(24):
-            y = 1360 + (r / 24) ** 1.5 * 1150
-            for j in range(int(6 + r * 0.6)):
-                x = rng.uniform(0, SW); L = 20 + r * 4
-                svg.add(ink([(x, y), (x + L, y + rng.uniform(-1, 1))], w=1.4 + r * 0.1, seed=int(rng.integers(1e9)), color=CREAM if rng.random() < 0.5 else COBALT_D, op=0.6, wob=0.2, taper=0.45))
-        # far bank + near bank with reeds
-        svg.add(fillp(cr([(-50, 1700), (400, 1640), (900, 1660), (SW + 50, 1620), (SW + 50, SH + 50), (-50, SH + 50)], closed=True), hexmix(GOLD_D, COBALT_D, 0.35)))
-        svg.add(ink(cr([(-50, 1700), (400, 1640), (900, 1660), (SW + 50, 1620)]), w=3.4, seed=55))
-        svg.add(*ticks((0, 1660, SW, SH), 300, 56, ln=12, ang=-80, spread=15, w=1.6, color=GOLD_D, op=0.6))
-        # THE ROCK: a long boulder shaped like a fallen man (head, shoulder, body)
-        R = cr([(250, 1705), (262, 1630), (300, 1585), (350, 1572), (395, 1590), (420, 1620), (470, 1600), (540, 1560), (640, 1545), (800, 1550), (950, 1530), (1090, 1555), (1190, 1620), (1235, 1705)], closed=True)
-        svg.add(fillp(R, ROCK))
-        cid = svg.clip(pathd(R))
-        svg.clipped(cid, [fillp(cr([(200, 1650), (500, 1640), (900, 1625), (1300, 1640), (1300, 1800), (200, 1800)], closed=True), ROCK_D, 0.8),
-                          fillp(cr([(290, 1600), (350, 1578), (390, 1600), (470, 1610), (560, 1570), (800, 1560), (960, 1540), (1080, 1565), (960, 1572), (700, 1580), (480, 1630), (360, 1620)], closed=True), ROCK_L, 0.9)] +
-                      crack(330, 1640, 66, length=50, ang=60) + crack(560, 1575, 61, length=90, ang=95) + crack(820, 1555, 62, length=110, ang=80) + crack(1050, 1565, 63, length=80, ang=110) +
-                      dots((250, 1530, 1240, 1705), 300, 64, r=1.6, color=FINE, op=0.45))
-        svg.add(ink(R, w=5, seed=65, closed=True))
-        # water lapping at the rock
-        for i in range(6):
-            svg.add(ink([(300 + i * 160, 1705 + (i % 2) * 6), (380 + i * 160, 1700)], w=3, seed=70 + i, color=CREAM, op=0.9))
-    def fore(svg):
-        rng = np.random.default_rng(80)
-        for i in range(16):
-            x = i * 100 + rng.uniform(-20, 20); y = SH - 60
-            for j in range(4):
-                a = math.radians(-90 + rng.uniform(-14, 14)); L = rng.uniform(380, 620)
-                tip = (x + math.cos(a) * L, y + math.sin(a) * L)
-                svg.add(ink([(x, y), ((x + tip[0]) / 2 + rng.uniform(-15, 15), (y + tip[1]) / 2), tip], w=9, seed=int(rng.integers(1e9)), color=hexmix(COBALT_D, INK, 0.3), taper=0.5, wob=0.6))
-            # reed head
-            svg.add(fillp(ellipse_pts(tip[0], tip[1] + 30, 9, 40, 10, rot=0.05), hexmix(GOLD_D, INK, 0.4)))
-    return [_layer("river_sky", 0.05, sky), _layer("river_far", 0.3, far, blur=1.4), _layer("river_mid", 0.8, mid), _layer("river_fore", 1.4, fore, blur=2.0)]
+    SX = (380, 1085)
+    def far():
+        im = vec(lambda s: (escarpment(s, 1330, 190, 51, "#8f9ac8", "#d9c3c6", "#7583ba"), ridge(s, 1336, 40, 52, "#8790bd", n=12, lit="#d4b9b4")))
+        def d(s):
+            rng = np.random.default_rng(53)
+            for i in range(120):
+                x = rng.uniform(-20, SW + 20); r = rng.uniform(16, 44); y = 1352 - r * rng.uniform(0.1, 0.9); s.add(fillp(ellipse_pts(x, y, r * 1.2, r * 0.8, 12, seed=i, lump=0.2), ["#3d5199", "#4f63a8", "#2f4288"][i % 3])); 
+                if i % 2: s.add(fillp(ellipse_pts(x - r * 0.5, y - r * 0.4, r * 0.5, r * 0.28, 10, seed=i, lump=.2), "#d9bd9c", 0.7))
+        return over(grade(im, 1100, 1360, "#f0d9cf", "#d9c8d6", 0.4, 0.25, glow=(SX[0], 1220, 380, "#ffeec6", 0.6)), d)
+    def mid():
+        yy, xx = np.mgrid[0:SH, 0:SW].astype(np.float32); k = np.clip((yy - 1345) / 420, 0, 1)[..., None]
+        a = _hex("#c9cbe2") * (1 - k) + _hex("#3f5aa8") * k; r = fbm((SH, SW), 54, base=(2, 60), octaves=4)[..., None]; m = np.clip((r - 0.5) * 5, 0, 1)
+        a = a * (1 - m * 0.45) + _hex("#93a6dc") * m * 0.45; e = np.exp(-(((xx - SX[0]) / (90 + (yy - 1345).clip(0) * 0.25)) ** 2))[..., None] * (0.45 + 0.5 * m); a = a * (1 - e) + _hex("#ffe9bd") * e
+        im = Image.fromarray(np.clip(np.dstack([a, (yy > 1345).astype(np.float32) * 255]), 0, 255).astype(np.uint8), "RGBA")
+        def d(s):
+            bank = cr([(-60, 1742), (260, 1716), (700, 1724), (1100, 1708), (SW + 60, 1690), (SW + 60, SH + 60), (-60, SH + 60)], closed=True); s.add(fillp(bank, "#94603a")); rng = np.random.default_rng(57)
+            c = s.clip(pathd(bank)); s.clipped(c, [fillp(ellipse_pts(rng.uniform(0, SW), rng.uniform(1730, SH), rng.uniform(70, 260), rng.uniform(16, 50), 16, seed=i, lump=.25), ["#b8824e", "#6e4430", "#a86f3e", "#5a3a3e"][i % 4], 0.6) for i in range(60)])
+            tufts(s, 1760, SH, 300, 58, ["#6e4a1c", GOLD_D, "#c99a45", "#4d3420"], s0=0.8)
+            stone(s)
+        return over(im, d)
+    def fore():
+        def d(s):
+            rng = np.random.default_rng(80)
+            for i in range(44):
+                x = rng.uniform(-30, SW + 30)
+                if 330 < x < 1130 and rng.random() < 0.75: continue
+                a = rng.normal(0, 0.1); L = rng.uniform(420, 760); tip = (x + a * L, SH - 40 - L); s.add(_ink([(x, SH - 30), (x + a * L * .4, SH - 40 - L * .55), tip], w=13, seed=i, color=["#2a2c4c", "#3c4163", "#54506a"][i % 3], taper=0.4))
+                if i % 2: s.add(fillp(ellipse_pts(tip[0], tip[1] + 34, 12, 48, 12, rot=a), "#7a4a26"), fillp(ellipse_pts(tip[0] - 4, tip[1] + 30, 4, 36, 10, rot=a), "#d9a05a", 0.7))
+        return vec(d)
+    L0 = disc("r", *SX, 74, "#fffaf0")(_layer("river_sky", 0.05, lambda: sky([(0, "#8b9fd6"), (450, "#b9c1e2"), (800, "#ead6da"), (1080, "#fbe0b8"), (1300, "#fbdba4")], 17, sun=SX + (0, 0, "#fff2d0", 480, 0.8), cloud=(0.52, 0.8), lit="#fff0dc", dark="#a9a6cc", y1=1300), sizes=(96, 48, 24), flow=0.8, jitter=5))
+    return [L0, _layer("river_far", 0.28, far, sizes=(40, 20, 10, 6)), _layer("river_mid", 0.8, mid, sizes=(56, 28, 14, 7)), _layer("river_fore", 1.4, fore, blur=2.0, sizes=(30, 15, 8))]
+
+def stone(svg):
+    """The stone: a great boulder half sunk in the bank. Tellings call it his head, so its planes only just suggest
+    a sleeping face in profile (brow, nose, lips), and blade-sharpening grooves score the near shoulder."""
+    P = cr(np.array(STONE, float), closed=True); svg.add(fillp(ellipse_pts(700, 1722, 380, 34, 24), "#3a2a3c", 0.6), fillp(P, "#a79a9c")); c = svg.clip(pathd(P)); rng = np.random.default_rng(64); I = []
+    I += [fillp(cr([(700, 1430), (900, 1470), (1000, 1720), (640, 1730), (720, 1600), (650, 1520)], closed=True), "#6a6890", 0.85), fillp(cr([(395, 1720), (420, 1660), (560, 1680), (760, 1672), (1000, 1690), (1000, 1740), (380, 1740)], closed=True), "#4a4468", 0.85),
+          fillp(cr([(430, 1600), (505, 1500), (600, 1458), (690, 1448), (640, 1490), (560, 1530), (500, 1590)], closed=True), "#efdcc4", 0.9), fillp(cr([(560, 1560), (650, 1540), (690, 1580), (640, 1620), (570, 1610)], closed=True), "#c6b3aa", 0.7)]
+    I += [fillp(ellipse_pts(rng.uniform(400, 970), rng.uniform(1450, 1710), rng.uniform(14, 44), rng.uniform(8, 20), 10, seed=i, lump=.3), ["#8b8398", "#c3b3ac", "#5d5a80"][i % 3], 0.4) for i in range(46)]
+    svg.clipped(c, I)
+    for q in ([(505, 1560), (545, 1545), (590, 1556)], [(480, 1600), (462, 1632), (490, 1644)], [(496, 1672), (540, 1664), (572, 1672)], [(720, 1452), (742, 1520), (716, 1580)], [(850, 1500), (838, 1570), (872, 1640)]): svg.add(_ink(q, w=7, seed=66, color="#3a2f4c", op=0.75, taper=0.35))
+    for i in range(7): svg.add(_ink([(742 + i * 21, 1530 + i * 7), (764 + i * 21, 1612 + i * 6)], w=7, seed=67 + i, color="#3a2f4c", op=0.8, taper=0.4), _ink([(748 + i * 21, 1532 + i * 7), (770 + i * 21, 1612 + i * 6)], w=3, seed=77 + i, color="#efdcc4", op=0.8, taper=0.4))
 
 
-# =============================================================== SET D: top-down grass (shadow + spear insert)
+# =============================================================== looking straight down at the grass
 def set_ground():
-    def g(svg):
-        svg.add(rect(-50, -50, SW + 50, SH + 50, GOLD))
-        rng = np.random.default_rng(91)
-        for i in range(1800):
-            x, y = rng.uniform(0, SW), rng.uniform(0, SH)
-            a = rng.uniform(-0.6, 0.6) + 0.9; L = rng.uniform(14, 30)
-            svg.add(ink([(x, y), (x + math.cos(a) * L, y - math.sin(a) * L)], w=2.2, seed=i, color=GOLD_D if i % 3 else INK, op=0.6 if i % 3 else 0.35, wob=0.1, taper=0.5))
-        for i in range(60):
-            x, y = rng.uniform(0, SW), rng.uniform(0, SH)
-            svg.add(fillp(ellipse_pts(x, y, rng.uniform(8, 18), rng.uniform(5, 10), 10, seed=i, lump=0.2), GOLD_L, 0.8))
+    def g():
+        im = ground_img(-400, "#c98f35", "#dba548", 91, "#a87028", amt=0.55); 
+        def d(s):
+            rng = np.random.default_rng(92)
+            for i in range(1500):
+                x, y, a, L = rng.uniform(0, SW), rng.uniform(0, SH), rng.uniform(0.3, 1.5), rng.uniform(22, 60); s.add(_ink([(x, y), (x + math.cos(a) * L * .5 + 4, y - math.sin(a) * L * .5), (x + math.cos(a) * L, y - math.sin(a) * L)], w=5, seed=i, color=[GOLD_D, GOLD_L, "#7d4d16", GOLD, "#efc566"][i % 5], op=0.8, taper=0.5, wob=0.1))
+            for i in range(40): s.add(fillp(ellipse_pts(rng.uniform(0, SW), rng.uniform(0, SH), rng.uniform(7, 20), rng.uniform(5, 12), 10, seed=i, lump=.2), ["#b98a5a", "#8a5a4a"][i % 2]))
+        return over(im, d)
     return [_layer("ground", 1.0, g)]
 
 
-SETS = {"ground": set_ground, "battle": set_battle, "night": set_plain_night, "hut": set_hut, "river": set_river}
+SETS = {"battle": set_battle, "village": set_village, "night": set_plain_night, "hut": set_hut, "river": set_river, "ground": set_ground}
 
-def flat(name, t=0.0):
-    """Flattened set at camera rest (for design sheet / tests)."""
-    layers = SETS[name]()
-    img = Image.new("RGBA", (SW, SH), (0, 0, 0, 255))
-    for L in layers:
-        img.alpha_composite(L.img)
-    if name == "hut":
-        svg = Svg(SW, SH); fire(svg, SW / 2, 2040, 1.2, t); img.alpha_composite(svg.raster(1.0))
-    return img.crop((OX, OY, OX + W, OY + H))
+def flat(name):
+    im = Image.new("RGBA", (SW, SH), (0, 0, 0, 255))
+    for L in SETS[name](): im.alpha_composite(L.img)
+    return im.crop(((SW - W) // 2, (SH - H) // 2, (SW + W) // 2, (SH + H) // 2))

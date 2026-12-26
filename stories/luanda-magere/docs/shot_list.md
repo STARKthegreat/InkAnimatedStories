@@ -1,40 +1,44 @@
-# Shot list (v4): He Couldn't Be Killed Until He Got Married
+# Shot list (v5): He Couldn't Be Killed Until He Got Married
 
-67.8 s, 1080x1920, 30 fps. Generated from `src/shots.py`: every cut is anchored to the first word of its line in `audio/words.json`.
+67.9 s, 1080x1920, 30 fps. Generated from `src/shots.py`: every cut is anchored to the first word of its line in `audio/words.json`, and nothing is time-stretched.
 
 | # | Time (s) | Framing | Words | On screen | Face | Action | Camera | Transition |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.00-2.04 | MCU | Spears bounce off his body. | Luanda, chest-up, golden hour | fierce > smug | spears glance off his shoulder and chest in sparks | push-in, impact shakes | cold open |
-| 2 | 2.04-3.97 | LOW-ANGLE MCU | This is Luanda Magere, | Luanda against the sky, plume crown | fierce > smug, chin lifts | head lifts with overshoot | tilt up, horizon pushed low | cut |
-| 3 | 3.97-6.35 | INSERT | the Luo warrior whose flesh is stone. | his forearm and fist | - | fist clenches; stone cracks spread | slow push + roll | cut |
-| 4 | 6.35-8.10 | WIDE | On the plains by Lake Victoria, | the plains: long-horned cattle grazing | - | cattle graze and amble, birds cross | slow pan + push | cut |
-| 5 | 8.10-10.50 | WIDE | the Luo and the Nandi raid each other's cattle. | a raid: cattle stampede, raiders chasing | - | herd and runners race right to left in dust | fast pan with the herd | cut |
-| 6 | 10.50-12.71 | CU (reaction) | And every raid ends the same way. | Nandi warrior with a broken spear | resolve > frustration > anger | jaw sets | lateral drift | cut |
-| 7 | 12.71-15.21 | WIDE, BACKLIT | Luanda walks into the Nandi spears alone, | Luanda walking alone into the Nandi line, full figure | - | three spears hit him and ricochet in sparks | low tracking shot | cut |
-| 8 | 15.21-16.97 | CU | and walks out without a scratch. | Luanda unscathed, broken shafts falling | fierce > smug | chin lift, dust settles | push-in | cut |
-| 9 | 16.97-18.30 | CU (reaction) | His people sing his name. | Luo elder singing his name | joy, singing | head bobs to the song | push-in | cut |
-| 10 | 18.30-19.69 | CU (reaction) | His enemies whisper it. | Nandi warrior at dusk | fear, whispering | eyes dart sideways | drift | WHIP |
-| 11 | 19.69-21.83 | TOP-DOWN INSERT | The Nandi lose battle after battle. | broken spears and dropped Nandi shields on the grass | - | dust drifts across the debris | drift + roll | WHIP |
-| 12 | 21.83-23.57 | WIDE | So their elders change tactics. | Nandi elders in council around a night fire | - | fire flickers, heads lean in | push-in | WHIP |
-| 13 | 23.57-26.98 | MS | If they cannot beat him, they will send him a gift: a beautiful bride. | the bride walks into frame | neutral > sly > warm | walks in, collars catch the light | slow push-in | WHIP |
-| 14 | 26.98-28.49 | CU (reaction) | The Luo elders warn him: | Luo elder warns | warning | wags a pointed finger | push-in | cut |
-| 15 | 28.49-30.13 | CU | never trust a gift from your enemy. | Luanda waves the warning off | smug, looks away | small head shake | hold | cut |
-| 16 | 30.13-31.36 | TWO-SHOT | He marries her anyway. | Luanda and the bride | smug/warm | heads turn toward each other | push-in | cut |
-| 17 | 31.36-33.32 | MS | She cooks for him. She sings for him. | the bride by the cooking pot, singing | warm, singing | steam rises, fire flickers | slow push | WHIP |
-| 18 | 33.32-34.31 | ECU | And she watches. | the bride's eyes | sly | eyes slide sideways | punch-in | cut |
-| 19 | 34.31-36.48 | MS (high) | Then one season, he falls sick. | Luanda lying sick under a blanket | weak | slow breathing, firelight | push down/in | cut |
-| 20 | 36.48-38.18 | ECU | Fever burns through the stone. | Luanda in fever | pain | glowing cracks pulse across his skin, sweat | creep-in, tremor | cut |
-| 21 | 38.18-40.47 | ECU | He calls her close and whispers his secret: | Luanda's face in firelight | whisper | lips move | creep-in | cut |
-| 22 | 40.47-43.67 | CU (reaction) | "My body cannot be cut. Treat my shadow, not my body." | the bride listening; his shadow on the wall | neutral > sly | eyes flick to the shadow | drift | cut |
-| 23 | 43.67-47.12 | INSERT | She takes a knife to his shadow on the wall. And the shadow bleeds. | his shadow on the wall; her knife | - | the cut seeps, then gushes on 'bleeds' | punch-in on 'bleeds' | cut |
-| 24 | 47.12-48.18 | CU | Now she knows. | the bride | sly > resolve | looks straight at us | push-in | cut |
-| 25 | 48.18-50.95 | WIDE | That night, she runs home to the Nandi, and tells. | the bride runs to the Nandi fire | - | runs from the foreground; the fire flares on 'tells' | pan + rise | WHIP |
-| 26 | 50.95-51.88 | CU | At the next battle, | Nandi warrior, spear raised | roar | lifts spear, roars | punch-in | WHIP |
-| 27 | 51.88-53.70 | MCU | the Nandi do not aim at Luanda. | Luanda; spears fly past behind him | fierce > puzzled > fear | looks around, then down | hold | cut |
-| 28 | 53.70-55.30 | TOP-DOWN INSERT | They aim at the ground beside him. | four spears close in on his shadow | - | spear points creep toward the shadow | slow push | WHIP |
-| 29 | 55.30-57.55 | TOP-DOWN INSERT | A spear finds his shadow on the grass. | a spear strikes the shadow | - | crimson splash, dust | snap zoom + shake | cut |
-| 30 | 57.55-60.30 | CU (Dutch) | The stone warrior falls, and becomes stone. | Luanda falls and turns to stone | pain > eyes close | tilts and falls; skin greys, cracks spread | follow down, Dutch angle | WHIP |
-| 31 | 60.30-62.65 | WIDE | They say he still lies by the river at Sondu: | the Sondu river rock at dawn; his shadow fades in on it | - | ripples, mist, reeds sway | slow push | 6-frame dissolve |
-| 32 | 62.65-64.30 | TRACKING | a rock in the shape of a man. | along the rock from feet to plume crown | - | water laps, shadow lies on the stone | lateral track | cut |
-| 33 | 64.30-65.80 | CU (reaction) | Beaten not by spears, | the bride at dawn | grief, a tear | eyes lower then lift | slow push | cut |
-| 34 | 65.80-67.83 | DETAIL | but by a secret. | his cowrie band and a broken spear on the rock | - | glints, fade to black | slow push, fade | cut |
+| 1 | 0.00-2.04 | MCU | Spears bounce off his body. | Luanda, chest up, at sundown | fierce > smug | three spears glance off him; sparks | push-in, impact shakes | cold open |
+| 2 | 2.04-3.97 | FULL, LOW | This is Luanda Magere, | Luanda head to foot with okumba shield and spear | fierce > smug | chin lifts, weight planted | tilt up from his feet | cut |
+| 3 | 3.97-6.35 | INSERT | the Luo warrior whose flesh is stone. | his fist | - | fist clenches; stone cracks run down the arm | slow push | cut |
+| 4 | 6.35-8.10 | WIDE | On the plains by Lake Victoria, | zebu cattle grazing, a herder, the Nandi escarpment behind | - | cattle graze and amble | slow pan | cut |
+| 5 | 8.10-10.50 | WIDE, TRACKING | the Luo and the Nandi raid each other's cattle. | a stampede with Nandi raiders running behind it | roar | cattle gallop, raiders sprint | pan with the herd, shake | cut |
+| 6 | 10.50-12.71 | FULL, TRACKING | And every raid ends the same way. | Nandi raiders fleeing; Luanda small and unmoved behind | fear, shock | sprint, looking back; a shield is dropped | track with them | cut |
+| 7 | 12.71-15.21 | FULL, TRACKING | Luanda walks into the Nandi spears alone, | Luanda walks into a line of spearmen | fierce > smug | walks on as three thrown spears burst off his chest | low track | cut |
+| 8 | 15.21-16.97 | MCU | and walks out without a scratch. | Luanda brushes the dust off his shoulder | bored > smug | two flicks of the hand, then looks at us | push-in | cut |
+| 9 | 16.97-18.30 | FULL, GROUP | His people sing his name. | Luo elder with a fly-whisk, villagers dancing | joy | jumping, clapping, singing | bounce with the beat | WHIP |
+| 10 | 18.30-19.69 | TWO-SHOT | His enemies whisper it. | one Nandi warrior whispers to another | whisper; calm > fear | hand cupped to an ear; eyes dart | slow push | WHIP |
+| 11 | 19.69-21.83 | TOP-DOWN INSERT | The Nandi lose battle after battle. | dropped Nandi shields and broken spears | - | shadows of running men cross the grass | drift and roll | cut |
+| 12 | 21.83-23.57 | FULL, GROUP | So their elders change tactics. | Nandi elders in council round a fire | grave > sly | one raises a finger: an idea | push-in | cut |
+| 13 | 23.57-25.87 | FULL, TRACKING | If they cannot beat him, they will send him a gift: | the bride walks into the Luo homestead with an escort | neutral > sly | walks; villagers stare | track with her | WHIP |
+| 14 | 25.87-26.98 | CU | a beautiful bride. | the bride | sly > warm | turns to us and smiles | push-in | cut |
+| 15 | 26.98-28.49 | TWO-SHOT | The Luo elders warn him: | the short elder scolds the giant | warning; smug | wags a finger up at him; Luanda, arms folded, looks away | slow push | cut |
+| 16 | 28.49-30.13 | CU | never trust a gift from your enemy. | the elder pleads | pleading | open hands close into fists | push-in | cut |
+| 17 | 30.13-31.36 | FULL TWO-SHOT | He marries her anyway. | Luanda and the bride, crowd behind | smug > warm | they raise their joined hands; petals fall | push-in | cut |
+| 18 | 31.36-33.32 | MS | She cooks for him. She sings for him. | the bride at the cooking pot | warm, singing | stirs the pot, then sings | slow push | WHIP |
+| 19 | 33.32-34.31 | ECU | And she watches. | her eyes | sly | eyes slide sideways | punch-in | cut |
+| 20 | 34.31-36.48 | FULL | Then one season, he falls sick. | Luanda staggers | weak > pain | hand to his chest, knees buckle, he drops | sway, shake on impact | cut |
+| 21 | 36.48-38.18 | ECU | Fever burns through the stone. | Luanda in fever | pain | glowing cracks pulse across his skin | tremor | cut |
+| 22 | 38.18-40.47 | MS TWO-SHOT | He calls her close and whispers his secret: | he lies under a blanket; she kneels and leans in | weak, whispering; attentive | she cools his brow and bends to listen | push-in | cut |
+| 23 | 40.47-41.86 | ECU | "My body cannot be cut. | his face | whisper | lips move, eyes on her | creep-in | cut |
+| 24 | 41.86-43.67 | CU (reaction) | Treat my shadow, not my body." | the bride; his shadow on the wall | neutral > sly | eyes flick to the shadow | drift | cut |
+| 25 | 43.67-47.12 | FULL > INSERT | She takes a knife to his shadow on the wall. And the shadow bleeds. | she cuts his shadow on the wall while he kneels | resolve > shock | the blade crosses the shadow; it seeps, then pours | punch-in on 'bleeds' | cut |
+| 26 | 47.12-48.18 | CU | Now she knows. | the bride | sly > resolve | looks straight at us | push-in | cut |
+| 27 | 48.18-50.18 | FULL, TRACKING | That night, she runs home to the Nandi, | the bride runs across the moonlit plain | fear > resolve | looks back once, then runs on | track with her | WHIP |
+| 28 | 50.18-50.95 | TWO-SHOT | and tells. | she whispers to a Nandi warrior | whisper; shock > sly | his eyes widen, then he smiles | push-in | cut |
+| 29 | 50.95-51.88 | FULL, TRACKING | At the next battle, | the Nandi charge | roar | three men sprint with raised spears | shake | WHIP |
+| 30 | 51.88-53.70 | FULL | the Nandi do not aim at Luanda. | they flee again; one man stops and turns | fear > resolve > sly | skids, looks at Luanda, then down at his shadow | slow push | cut |
+| 31 | 53.70-55.30 | MCU | They aim at the ground beside him. | the warrior winds up to throw | resolve > fierce | spear arm draws back, eyes on the ground | push-in | cut |
+| 32 | 55.30-57.55 | TOP-DOWN INSERT | A spear finds his shadow on the grass. | the spear strikes the shadow | - | crimson splash, dust | snap zoom, shake | cut |
+| 33 | 57.55-59.18 | FULL | The stone warrior falls, | Luanda is hit through his shadow | shock > pain | clutches his chest, drops to his knees | shake, tilt | cut |
+| 34 | 59.18-60.30 | CU | and becomes stone. | his face | eyes close | skin greys and cracks | hold | cut |
+| 35 | 60.30-62.14 | WIDE | They say he still lies by the river: | the stone by the river at dawn | - | ripples, mist, reeds | crane down | 6-frame dissolve |
+| 36 | 62.14-63.79 | DETAIL | a rock in the shape of a man. | the stone: a sleeping face half seen | - | light glints along it | push-in | cut |
+| 37 | 63.79-65.29 | MS | Beaten not by spears, | a later warrior sharpens his spear on the stone | resolve | strokes the blade; sparks | slow push | cut |
+| 38 | 65.29-67.92 | FULL | but by a secret. | the bride, her hand on the stone | grief | bows her head | pull back, fade | cut |

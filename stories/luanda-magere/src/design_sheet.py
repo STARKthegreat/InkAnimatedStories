@@ -1,4 +1,4 @@
-"""Cast & set design sheet: locked palette, four leads with signature notes, expression strip, four sets."""
+"""Cast & set design sheet: locked palette, four leads with signature notes, expression strip, full-figure rig, cattle, six sets."""
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 from kit import *
@@ -9,7 +9,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "../docs/design_sheet.png"
 FONT = os.path.join(os.path.dirname(__file__), "..", "fonts", "fredoka700.woff")
 def F(n): return ImageFont.truetype(FONT, n)
 PAPER = "#e9dcc0"
-SW_, SH_ = 2400, 3360
+SW_, SH_ = 2400, 4190
 
 sheet = Image.new("RGBA", (SW_, SH_), PAPER)
 d = ImageDraw.Draw(sheet)
@@ -61,15 +61,23 @@ sheet.alpha_composite(svg.raster(1.0), (0, ey + 50))
 for cx, e in labels:
     d.text((cx - 45, ey + 470), e, font=F(28), fill=FINE)
 
+# ---- full figures
+from body import figure, walk, run
+from cattle import cow
+fy = ey + 540
+d.text((60, fy), "Full-figure rig: stance, walk, run  ·  cattle: graze, gallop", font=F(40), fill=INK)
+svg = Svg(SW_, 1010); G = 950
+figure(svg, "luanda", 230, G, 92, "fierce", turn=0.15, stone=0.4, seed=10)
+figure(svg, "bride", 640, G, 88, "sly", turn=0.35, seed=30, **walk(0.1))
+figure(svg, "elder", 1000, G, 84, "warm", turn=0.1, hand_kind=("fist", "open"), hands=((-0.6, 2.0), (1.0, 0.3)), front="R", seed=20)
+figure(svg, "warrior", 1390, G, 88, "roar", turn=0.4, seed=80, **run(0.15))
+cow(svg, 1960, 470, 250, 1, 1, 0.3, graze=1.0); cow(svg, 1990, 930, 250, -1, 0, 0.3, run=True)
+sheet.alpha_composite(svg.raster(1.0), (0, fy + 50))
+
 # ---- sets
-sy = ey + 540
-d.text((60, sy), "Sets (multiplane: sky · far · mid · foreground)", font=F(40), fill=INK)
-setnotes = [("battle", "Savannah battlefield, golden hour"), ("night", "Same plain, night: the bride's run"), ("hut", "Luo hut, night: fire key + moon shaft"), ("river", "Sondu river rock, dawn")]
-for i, (nm, lab) in enumerate(setnotes):
-    im = SETS.flat(nm, 0.3).resize((540, 960))
-    x0 = 60 + i * 585
-    sheet.alpha_composite(im, (x0, sy + 60))
-    d.rectangle((x0, sy + 60, x0 + 540, sy + 1020), outline=INK, width=5)
-    d.text((x0, sy + 1035), lab, font=F(27), fill=INK)
-sheet.convert("RGB").save(OUT, quality=92)
-print("saved", OUT)
+sy = fy + 1090
+d.text((60, sy), "Sets (multiplane: sky · far · mid · foreground), repainted in strokes", font=F(40), fill=INK)
+for i, (nm, lab) in enumerate([("battle", "Kano plain, golden hour"), ("village", "Luo homestead"), ("night", "The plain at night"), ("hut", "Hut, night"), ("river", "The Nyando at dawn"), ("ground", "Top-down grass")]):
+    im = SETS.flat(nm).resize((365, 608)); x0 = 60 + i * 387
+    sheet.paste(im.convert("RGB"), (x0, sy + 65)); d.rectangle((x0, sy + 65, x0 + 365, sy + 673), outline=INK, width=4); d.text((x0, sy + 685), lab, font=F(26), fill=INK)
+sheet = sheet.crop((0, 0, SW_, sy + 740)); sheet.convert("RGB").save(OUT)
