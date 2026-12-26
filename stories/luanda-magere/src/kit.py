@@ -34,6 +34,7 @@ VIOLET = "#3c3478"
 def shade(c, t=0.42):
     return hexmix(c, VIOLET, t)
 
+BOIL = [0.0]          # line boil: shifts the pen wobble a little on every new drawing, as re-traced cels do
 # ------------------------------------------------------------------ geometry
 def cr(pts, closed=False, step=3.0):
     P = np.asarray(pts, float)
@@ -76,7 +77,7 @@ def ink(pts, w=4.0, seed=0, taper=0.22, wob=0.7, color=INK, op=1.0, press=0.4,
     if L < 0.5:
         return ""
     nrm = _normals(C)
-    ph = rng.uniform(0, 2 * np.pi, 4); f = rng.uniform(0.025, 0.05)
+    ph = rng.uniform(0, 2 * np.pi, 4) + BOIL[0]; f = rng.uniform(0.025, 0.05)
     wobble = wob * (0.6 * np.sin(s * f + ph[0]) + 0.4 * np.sin(s * f * 2.7 + ph[1]))
     C2 = C + nrm * wobble[:, None]
     t = s / L

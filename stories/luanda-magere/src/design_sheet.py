@@ -62,15 +62,16 @@ for cx, e in labels:
     d.text((cx - 45, ey + 470), e, font=F(28), fill=FINE)
 
 # ---- full figures
-from body import figure, walk, run
+from body import figure
+from side import side, walk, run
 from cattle import cow
 fy = ey + 540
-d.text((60, fy), "Full-figure rig: stance, walk, run  ·  cattle: graze, gallop", font=F(40), fill=INK)
+d.text((60, fy), "Full figures: front view and side view  ·  cattle: graze, gallop", font=F(40), fill=INK)
 svg = Svg(SW_, 1010); G = 950
 figure(svg, "luanda", 230, G, 92, "fierce", turn=0.15, stone=0.4, seed=10)
-figure(svg, "bride", 640, G, 88, "sly", turn=0.35, seed=30, **walk(0.1))
+side(svg, "bride", 640, G, 88, "sly", seed=30, wind=.2, **walk("bride", 0.05))
 figure(svg, "elder", 1000, G, 84, "warm", turn=0.1, hand_kind=("fist", "open"), hands=((-0.6, 2.0), (1.0, 0.3)), front="R", seed=20)
-figure(svg, "warrior", 1390, G, 88, "roar", turn=0.4, seed=80, **run(0.15))
+side(svg, "warrior", 1390, G, 88, "roar", seed=80, wind=.8, t=.3, **run("warrior", 0.42))
 cow(svg, 1960, 470, 250, 1, 1, 0.3, graze=1.0); cow(svg, 1990, 930, 250, -1, 0, 0.3, run=True)
 sheet.alpha_composite(svg.raster(1.0), (0, fy + 50))
 

@@ -32,37 +32,33 @@ def ik(a, t, l1, l2, bend):
     return a + u * l1 * c + np.array([-u[1], u[0]]) * h * bend, t
 
 
-def limb(svg, pts, widths, col, col_d, lw, seed, light=-1, hi=None, dim=0.0, cap=False):
-    """Tapered two-segment limb: smooth silhouette through the joints, cel shadow along the far side, open ends."""
-    a, j, b = [np.array(q, float) for q in pts]
-    la, lb = np.hypot(*(j - a)), np.hypot(*(b - j)); r = min(la, lb) * 0.34          # fillet the joint so sharp bends never kink
-    p0, p1 = j + (a - j) / la * r, j + (b - j) / lb * r
-    t = np.linspace(0, 1, 14)[:, None]
-    C = np.vstack([a + (p0 - a) * np.linspace(0, 1, 22)[:-1, None], (1 - t) ** 2 * p0 + 2 * t * (1 - t) * j + t ** 2 * p1, p1 + (b - p1) * np.linspace(0, 1, 22)[1:, None]])
-    n = _normals(C); n = np.stack([np.convolve(np.pad(n[:, q], 3, mode="edge"), np.ones(7) / 7, mode="valid") for q in (0, 1)], 1); n /= np.hypot(n[:, 0], n[:, 1])[:, None]
-    L = len(C); s = np.linspace(0, 1, L); k = np.linspace(0, 1, len(widths))
-    w = np.interp(s, k, widths) / 2
-    w = np.convolve(np.pad(w, 6, mode="edge"), np.ones(13) / 13, mode="valid")
-    if cap: w[:9] *= np.sqrt(np.clip(np.linspace(0.02, 1.0, 9) * (2 - np.linspace(0.02, 1.0, 9)), 0, 1))   # round deltoid
-    A, B = C + n * w[:, None], C - n * w[:, None]
-    P = np.vstack([A, B[::-1]])
-    if dim: col, col_d = hexmix(col, col_d, dim), hexmix(col_d, INK, dim * 0.35)
-    svg.add(fillp(P, col))
-    cid = svg.clip(pathd(P))
-    side = np.sign((n * np.array([light, -0.35])).sum(1)); side[side == 0] = 1
-    lit = np.where(side[:, None] > 0, 1, -1)
-    edge = C - n * (lit * w[:, None]) * 1.4                         # the silhouette edge facing away from the light
-    core = C - n * (lit * w[:, None]) * (0.12 + 0.1 * np.sin(s * 9)[:, None])
-    inner = [fillp(np.vstack([edge, core[::-1]]), col_d, 0.92)]
-    if hi:
-        h1 = C + n * (lit * w[:, None]) * 0.72; h2 = C + n * (lit * w[:, None]) * 0.5
-        a, b = int(L * 0.12), int(L * 0.42)
-        inner.append(fillp(np.vstack([h1[a:b], h2[a:b][::-1]]), hi, 0.55))
+def contour(svg, joints, front, back, col, col_d, lw, seed, light=-1, hi=None, dim=0.0, bump=0.0, cap=0.0, heavy=1.0):
+    """Two-bone limb whose front and back edges have their own profile. The top is left open so it melts into the body."""
+    a, j, b = [np.array(q, float) for q in joints]; la, lb = np.hypot(*(j - a)) + 1e-6, np.hypot(*(b - j)) + 1e-6; r = min(la, lb) * .26
+    p0, p1 = j + (a - j) / la * r, j + (b - j) / lb * r; t = np.linspace(0, 1, 14)[:, None]
+    C = np.vstack([a + (p0 - a) * np.linspace(0, 1, 26)[:-1, None], (1 - t) ** 2 * p0 + 2 * t * (1 - t) * j + t ** 2 * p1, p1 + (b - p1) * np.linspace(0, 1, 26)[1:, None]])
+    n = -_normals(C); K = np.ones(7) / 7; n = np.stack([np.convolve(np.pad(n[:, q], 3, mode="edge"), K, mode="valid") for q in (0, 1)], 1); n /= np.hypot(n[:, 0], n[:, 1])[:, None]
+    m = len(C); s = np.concatenate([np.linspace(0, .5, 32), np.linspace(.5, 1, m - 32)]); x = np.linspace(0, 1, 60)
+    def prof(v):                                                   # smooth the widths through their keys
+        k = np.linspace(0, 1, len(v)); y = np.interp(x, k, v); y = np.convolve(np.pad(y, 5, mode="edge"), np.ones(11) / 11, mode="valid"); return np.interp(s, x, y)
+    wf, wb = prof(front), prof(back); wf = wf + bump * np.exp(-((s - .5) / .055) ** 2)
+    if cap: q = np.sqrt(np.clip(np.linspace(.05, 1, 9) * (2 - np.linspace(.05, 1, 9)), 0, 1)); wf[:9] *= q; wb[:9] *= q
+    F, B = C + n * wf[:, None], C - n * wb[:, None]
+    if dim: col, col_d = hexmix(col, col_d, dim), hexmix(col_d, INK, dim * .4)
+    P = np.vstack([F, B[::-1]]); svg.add(fillp(P, col)); cid = svg.clip(pathd(P))
+    lit_front = (n * np.array([light, -.35])).sum(1).mean() > 0; W = wf + wb
+    core = (B + n * (W * (.40 + .07 * np.sin(s * 11)))[:, None]) if lit_front else (F - n * (W * (.40 + .07 * np.sin(s * 11)))[:, None])
+    inner = [fillp(np.vstack([(B - n * 6) if lit_front else (F + n * 6), core[::-1]]), col_d, .94)]
+    if hi and not dim:
+        e, sg = (F, -1) if lit_front else (B, 1); i, q = int(m * .1), int(m * .4); inner.append(fillp(np.vstack([(e + sg * n * (W * .1)[:, None])[i:q], (e + sg * n * (W * .2)[:, None])[i:q][::-1]]), hi, .6))
     svg.clipped(cid, inner)
-    if cap: svg.add(ink(np.vstack([A[::-1][::2], B[::2]]), w=lw, seed=seed, taper=0.04))
-    else: svg.add(ink(A[::2], w=lw, seed=seed, taper=0.06), ink(B[::2], w=lw, seed=seed + 1, taper=0.06))
-    m = L // 2                                                      # crease at the joint
-    svg.add(fine([C[m] - n[m] * w[m] * 0.6, C[m] + n[m] * w[m] * 0.1], w=lw * 0.55, seed=seed + 2))
+    wl, wd = lw * (.8 if lit_front else 1.15) * heavy, lw * (1.15 if lit_front else .8) * heavy     # heavier line on the shadow side
+    if cap: svg.add(ink(np.vstack([F[:9][::-1], B[:9]]), w=lw * .9, seed=seed + 5, taper=.25))
+    svg.add(ink(F[2 if not cap else 6:][::2], w=wl, seed=seed, taper=.1), ink(B[2 if not cap else 6:][::2], w=wd, seed=seed + 1, taper=.1))
+    bend = abs(math.atan2(*(j - a)[::-1]) - math.atan2(*(b - j)[::-1])); bend = min(bend, 2 * math.pi - bend)
+    if bend > .5:                                                  # skin folds on the inside of the bend
+        i = 32; sg = -1 if np.cross(np.append(j - a, 0), np.append(b - j, 0))[2] * 1 > 0 else 1; e, w = (F, wf) if sg < 0 else (B, wb); d = (C[i] - e[i]) / (np.hypot(*(C[i] - e[i])) + 1e-6)
+        for q in (-3, 1): svg.add(fine([e[i + q], e[i + q] + d * w[i] * .75], w=lw * .6, seed=seed + 7 + q))
     return C
 
 
@@ -147,7 +143,7 @@ def figure(svg, who, x, y, u, e="neutral", eo=None, turn=0.25, light=-1, facing=
         k, t = ik(h, t, b["th"] * u, b["sh"] * u, -kn[i])
         dim = 0.35 if i == order[0] else 0.0
         LW = b["lw"] * u
-        C = limb(svg, [h, k, t], [LW * 1.12, LW * 1.08, LW * 0.72, LW * 0.8, LW * 0.42], SKIN, SKIN_D, lw, seed + 10 + i * 5, light, SKIN_L if not dim else None, dim)
+        C = contour(svg, (h, k, t), np.array([.6, .64, .56, .46, .4, .46, .4, .27, .24]) * LW, np.array([.6, .58, .46, .4, .38, .5, .42, .27, .24]) * LW, SKIN, SKIN_D, lw, seed + 10 + i * 5, light, SKIN_L if not dim else None, dim, bump=0.05 * LW)
         foot(svg, t, foot_pitch[i], u * (0.72 if who != "luanda" else 0.86), f, lw * 0.9, seed + 20 + i * 5, dim)
         if who in ("luanda", "warrior"): bangles(svg, C, 0.9, LW * 0.5, [CREAM, CREAM] if who == "luanda" else [RED, CREAM], lw, seed + 25 + i)
         legs[i] = (k, t)
@@ -158,7 +154,7 @@ def figure(svg, who, x, y, u, e="neutral", eo=None, turn=0.25, light=-1, facing=
         el, t = ik(s0, t, b["ua"] * u, b["fa"] * u, elbow[i] * (1 if i == 0 else -1))
         AW = b["aw"] * u
         s1 = s0 + (s0 - el) / (np.hypot(*(s0 - el)) + 1e-6) * AW * 0.42
-        C = limb(svg, [s1, el, t], [AW * 1.2, AW * 1.16, AW * 0.84, AW * 0.88, AW * 0.52], SKIN, SKIN_D, lw, seed + 40 + i * 5, light, SKIN_L if not dim else None, dim, cap=True)
+        C = contour(svg, (s1, el, t), np.array([.54, .66, .6, .48, .42, .5, .42, .3, .26]) * AW, np.array([.54, .66, .56, .46, .42, .5, .4, .29, .26]) * AW, SKIN, SKIN_D, lw, seed + 40 + i * 5, light, SKIN_L if not dim else None, dim, cap=1.0)
         if who == "luanda": bangles(svg, C, 0.26, AW * 0.98, [CREAM, CREAM, CREAM], lw, seed + 50 + i)
         if who == "bride": bangles(svg, C, 0.82, AW * 0.62, [RED, CREAM, COBALT, GOLD], lw, seed + 50 + i)
         a = math.atan2(*(t - el)[::-1]) if hand_ang[i] is None else hand_ang[i]
