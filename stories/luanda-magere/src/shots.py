@@ -1,4 +1,4 @@
-"""Shot list v5 for 'He Couldn't Be Killed Until He Got Married'.
+"""Shot list v6 for 'He Couldn't Be Killed Until He Got Married'.
 Every cut is anchored to the first word of its line, and key actions inside a shot are anchored to words too, so
 nothing is time-stretched. Figures are posed on twos (15 poses a second) under a 30 fps camera, like a drawn cel film.
 Set coordinates: frame centre at rest = (750, 1250); the horizon is near y = 1392."""
@@ -8,7 +8,9 @@ from kit import *
 from cast import *
 from props import *
 from cattle import cow
-from body import figure, walk, run, HIDE, HIDE_D
+from body import figure, HIDE, HIDE_D
+from side import side, run, walk, speed, poses, act_ease, mix
+import kit
 import sets as SETS
 
 _A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio")
@@ -193,7 +195,11 @@ def n_knows(lt):
 def act(name, lt, fn, grade=None, rim=True, **k):
     """A full-figure performance, redrawn on twos."""
     q = round(int(lt * 15 + 1e-6) / 15, 4)
-    return dict(key=(name, q), draw=lambda svg: fn(svg, q), dx=0, dy=0, rot=0.0, sc=1.0, pivot=(750, 1250), grade=grade, stone=0.0, rim=rim, still=True, **k)
+    def draw(svg):
+        kit.BOIL[0] = (int(round(q * 15)) // 2 % 4) * 1.7            # re-traced line: the ink breathes a little on fours
+        try: fn(svg, q)
+        finally: kit.BOIL[0] = 0.0
+    return dict(key=(name, q), draw=draw, dx=0, dy=0, rot=0.0, sc=1.0, pivot=(750, 1250), grade=grade, stone=0.0, rim=rim, still=True, **k)
 
 def cast_shadow(*spec, col=None, op=0.42):
     """Long evening shadows on the ground: spec = (x, y, u, length in u, half width in u), falling away from the low sun at left."""
@@ -234,13 +240,12 @@ def motes(svg, lt, seed, n=16, col=GOLD_L):
     for i in range(n): svg.add(sparkle(rng.uniform(230, 1270) + 14 * math.sin(lt * 2 + i), rng.uniform(500, 2150) - lt * rng.uniform(30, 90), rng.uniform(4, 9) * (0.6 + 0.4 * math.sin(lt * 5 + i)), color=col))
 
 def villagers(svg, t, u, y, xs, seed=0):
-    """A clapping, dancing crowd: a young man and a woman, alternating."""
+    """A clapping, jumping crowd turned towards the middle: crouch, spring, hang, land."""
     for i, x in enumerate(xs):
-        ph = t * 2.1 + i * 0.37; j = abs(math.sin(math.pi * ph)); cl = 0.24 * abs(math.cos(math.pi * ph)); who = ("warrior", "bride")[i % 2]; op = rq(0.2 + 0.4 * abs(math.sin(ph * 5)), 0.1)
-        sw = 0.95 if who == "warrior" else 0.79
-        figure(svg, who, x, y - 0.55 * u * j, u, "warm", dict(open=op), turn=0.25 * (1 if x < 750 else -1), crown=False, collars=False, light=-1, seed=seed + i * 50,
-               cloth_c=[(COBALT, COBALT_D), (CREAM, hexmix(CREAM, VIOLET, .42)), (HIDE, HIDE_D), (GOLD, GOLD_D)][i % 4], hands=((sw - cl, 0.55), (-sw + cl, 0.55)), elbow=(1, 1), hand_kind=("flat", "flat"), hand_ang=(-1.2, -1.94), front="both",
-               feet=((-0.5, 0.25 * j), (0.5, 0.25 * j)), foot_pitch=(0.5 * j, 0.5 * j), lean=0.05 * math.sin(ph * 2))
+        ph = (t * 1.05 + i * 0.19) % 1.0; who = ("warrior", "bride")[i % 2]; op = rq(0.2 + 0.4 * abs(math.sin(ph * 12)), 0.1)
+        up = math.sin(math.pi * (ph - .3) / .45) if .3 < ph < .75 else 0.0; cr_ = .42 * math.exp(-((ph - .18) / .09) ** 2) + .3 * math.exp(-((ph - .84) / .07) ** 2); cl = .5 * abs(math.cos(2 * math.pi * ph))
+        side(svg, who, x, y, u, "warm", dict(open=op), feet=((-.18, -.62 * up), (.2, -.56 * up)), pitch=(.75 * up, .65 * up), hip=(-.15 * cr_, cr_ - .62 * up), lean=.04 + .3 * cr_, neck=-.12 + .1 * cr_, hands=((1.35, .35 - cl), (1.2, .25 + cl)), hand_ang=(-.5, -.3), kinds=("flat", "flat"),
+             facing=1 if x < 750 else -1, crown=False, collars=False, seed=seed + i * 50, wind=.25 * up, t=t, cloth_c=[(COBALT, COBALT_D), (CREAM, hexmix(CREAM, VIOLET, .42)), (HIDE, HIDE_D), (GOLD, GOLD_D)][i % 4])
 
 def v5_hero(lt, S):
     t = ease((lt - 0.55) * 3)
@@ -256,18 +261,19 @@ def v5_plains(lt, S):
     def d(svg, q):
         for i, (x, y, h, f, c, g) in enumerate(H): cow(svg, x + (0 if g else f * q * h * 0.42), y, h, f, seed=20 + i, phase=0.0 if g else q * 1.05 + i * .3, graze=g * (0.92 + 0.08 * math.sin(q * 5 + i)), coat=c)
     def herd(svg, q):
-        figure(svg, "elder", 1010, 1625, 34, "neutral", turn=-0.3, facing=-1, hands=((-0.9, 1.4), (0.3, 2.3)), items=bind({"L": lambda s, p, a, u: shaft(s, (p[0] + 4, p[1] + 2.6 * u), (p[0] - 4, p[1] - 2.2 * u), 5, 3)}, 34), front="both", seed=60)
+        side(svg, "elder", 1010, 1625, 34, "neutral", facing=-1, hands=((1.1, .7), (1.0, 1.0)), neck=.04 * math.sin(q * 2), items=bind({1: lambda s, p, a, u: shaft(s, (p[0] + 4, p[1] + 2.6 * u), (p[0] - 4, p[1] - 2.2 * u), 5, 3)}, 34), t=q, seed=60)
     sh = cast_shadow(*[(x + (0 if g else f * lt * h * 0.42), y, h * 0.42, 3.0, 1.1) for x, y, h, f, c, g in H], (1010, 1625, 34, 5, 1))
     cam = dict(x=lerp(-90, 60, ease(lt / S.d)), y=130, z=1.02 + 0.05 * ease(lt / S.d), r=0.0)
     return dict(cam=cam, blur=0, chars=[act("plsh", lt, sh, rim=False), act("plh", lt, herd), act("pl", lt, d)])
 
 def v5_raid(lt, S):
-    v = 560
+    v = speed("warrior", "run") * 82 * 1.75
     def d(svg, q):
         for i, (x, y, h, c) in enumerate([(1010, 1700, 190, 3), (640, 1735, 200, 0), (1190, 1840, 235, 1), (800, 1880, 250, 4), (1010, 1990, 280, 2)]): cow(svg, x + 60 * math.sin(q * 1.6 + i * 2) + 70 * q, y, h, 1, seed=30 + i, phase=q * 1.75 + i * 0.23, run=True, coat=c)
     def r(svg, q):
         for i, (x, y, u) in enumerate(((200, 1830, 66), (430, 2020, 82))):
-            p = run(q * 1.75 + i * 0.4); figure(svg, "warrior", x + 90 * q, y, u, "roar", turn=0.45, **{**p, "hands": ((p["hands"][0]), (0.75, -0.75 + 0.15 * math.sin(q * 9)))}, elbow=(1, -1), items=bind({"R": item_spear(4.2, 3.2, rel=-0.12)}, u), front="R", seed=70 + i * 9)
+            p = run("warrior", q * 1.75 + i * 0.4, arms=False); b = .16 * math.sin(4 * math.pi * (q * 1.75 + i * .4))
+            side(svg, "warrior", x + 90 * q, y, u, "roar", dict(open=rq(.7 + .3 * math.sin(q * 11 + i), .1)), **p, hands=((-.35, -2.55 + b), (1.5, .5 - b)), elbow=(-1, 1), items=bind({0: item_spear(4.4, 3.2, rel=-0.1 + .05 * b)}, u), wind=.85, t=q + i, seed=70 + i * 9)
     def fx(svg):
         tuft_stream(svg, lt, v, 2040, 2330, 24, 5, s=1.3)
         for k in range(9): dust(svg, 1260 - ((lt * v + k * 170) % 1500), 1880 + (k % 3) * 70, ((lt * 1.3 + k * 0.21) % 1.0), seed=330 + k, n=7, R=150, col=hexmix(CREAM_D, GOLD, 0.4))
@@ -276,11 +282,12 @@ def v5_raid(lt, S):
     return dict(cam=cam, bgx=lerp(-60, 60, lt / S.d), blur=1.5, chars=[act("rdsh", lt, cast_shadow(*[(x + 70 * lt, y, h * .42, 3, 1.1) for x, y, h in ((1010, 1700, 190), (640, 1735, 200), (1190, 1840, 235), (800, 1880, 250), (1010, 1990, 280))]), rim=False), act("rd", lt, d), act("rdw", lt, r)], fx=fx)
 
 def runaway(svg, q, x, y, u, i, back=True):
-    p = run(q * 1.8 + i * 0.37)
-    figure(svg, "warrior", x, y, u, "shock" if i % 2 else "fear", dict(look=(-0.9, 0)) if back else {}, turn=-0.42 if back else 0.5, head_tilt=-0.06, seed=80 + i * 9, **{**p, "lean": 0.3})
+    """Flat-out sprint away from him; every few steps one of them throws a look over the shoulder."""
+    look = back and (i == 1 or (q + i * .35) % 1.5 < .75)
+    side(svg, "warrior", x, y, u, "shock" if i % 2 else "fear", dict(look=(0.5, 0)) if look else {}, **run("warrior", q * 1.8 + i * 0.37), look_back=look, wind=1.0, t=q + i, seed=80 + i * 9)
 
 def v5_flee(lt, S):
-    def far(svg, q): figure(svg, "luanda", 395, 1650, 46, "smug", turn=0.3, feet=((-0.8, 0), (0.8, 0)), hands=((-0.9, 1.5), (0.9, 1.5)), elbow=(1, 1), front="none", seed=11)
+    def far(svg, q): figure(svg, "luanda", 395, 1650, 46, "smug", turn=0.3, feet=((-0.8, 0), (0.8, 0)), hands=((-0.45, 3.02), (0.45, 3.02)), elbow=(1, 1), front="none", seed=11)
     def d(svg, q):
         for i, (x, y, u, v) in enumerate(((640, 1800, 72, 90), (560, 1960, 96, 160), (930, 2110, 116, 120))): runaway(svg, q, x + v * q, y, u, i)
     def fx(svg):
@@ -291,22 +298,28 @@ def v5_flee(lt, S):
     return dict(cam=cam, bgx=lerp(0, 90, lt / S.d), blur=1, chars=[act("flsh", lt, cast_shadow((395, 1650, 46, 9, 1.2)), rim=False), act("flfar", lt, far), act("fl", lt, d)], fx=fx)
 
 def v5_walk(lt, S):
-    u, f = 122, 1.0; v = 2.155 * u * f; X = lambda t: 330 + v * t; Y = 2190; hits = [0.5, S.at("the nandi spears") + 0.45, S.at("alone") + 0.25]
+    u, f, am = 122, 0.74, .6; v = speed("luanda", "walk", am) * u * f; X = lambda t: 690 + v * (t - S.d / 2); Y = 2190; hits = [0.5, S.at("the nandi spears") + 0.45, S.at("alone") + 0.25]
     def d(svg, q):
-        flinch = sum(spring(q, h, 0.05, 16, 9) for h in hits)
-        figure(svg, "luanda", X(q), Y, u, "fierce" if q < hits[-1] else "smug", turn=0.42, stone=0.4, head_tilt=flinch, seed=10, **walk(q * f + 0.1))
+        fl = sum(spring(q, h, 0.07, 16, 9) for h in hits); p = walk("luanda", q * f + 0.1, am); p["lean"] += .02 - fl; p["bob"] += fl * 1.4
+        side(svg, "luanda", X(q), Y, u, "fierce" if q < hits[-1] else "smug", **p, stone=0.4, wind=.22, t=q, seed=10)
     def line(svg, q):
+        ready = dict(hands=((.3, 1.4), (1.2, .9)), lean=.0, hip=(0, .12), feet=((-.55, 0), (.6, 0)), neck=.0)
+        cock = dict(hands=((-1.5, -.7), (2.0, .1)), lean=-.22, hip=(-.3, .2), feet=((-.85, 0), (.75, 0)), neck=.1)
+        loose = dict(hands=((2.2, .5), (-.4, 1.6)), lean=.42, hip=(.45, .35), feet=((-.95, 0), (.95, 0)), neck=-.2)
         for i, (x, y, k) in enumerate(((1395, 1720, 62), (1290, 1665, 52), (1190, 1630, 45))):
-            w = ease((q - hits[i] + 0.5) * 3) * (1 - ease((q - hits[i] + 0.12) * 6)); figure(svg, "warrior", x, y, k, "roar" if w > 0.2 else "fierce", turn=-0.45, facing=-1, feet=((-0.8, 0), (0.7, 0)), lean=0.12 * w - 0.06, hands=((-1.0 + 2.0 * w, 0.6 - 1.7 * w), (0.3, 1.9)), elbow=(-1, 1), front="both", items=bind({"R": item_shield("nandi", 0.85)}, k), seed=90 + i)
+            h = hits[i]; p = poses(q, [(0, 1, ready), (h - .95, .4, cock), (h - .42, .16, loose), (h + .35, .5, ready)]); armed = q < h - .36
+            its = {1: item_shield("nandi", 0.85)}
+            if armed: its[0] = item_spear(3.4, 2.6, rel=-.05 if q > h - .75 else -1.3)
+            side(svg, "warrior", x, y, k, "roar" if h - .6 < q < h + .2 else ("fierce" if q < h else "shock"), facing=-1, **p, elbow=(-1, 1), items=bind(its, k), wind=.15, t=q, seed=90 + i)
     def fx(svg):
         for k, th in enumerate(hits):
-            hit = np.array([X(th) + 0.5 * u, Y - 5.6 * u + k * 60]); st = np.array([1340 - k * 90, 1500 - k * 40]); dd = (hit - st) / np.hypot(*(hit - st))
+            hit = np.array([X(th) + 0.6 * u, Y - 5.6 * u + k * 60]); st = np.array([1340 - k * 90, 1500 - k * 40]); dd = (hit - st) / np.hypot(*(hit - st))
             if th - 0.32 < lt < th: tip = hit - dd * (th - lt) * 2200; spear(svg, tip - dd * 520, tip, w=11, seed=360 + k)
             elif th <= lt < th + 0.75:
                 w = lt - th; c = hit + np.array([260 + 90 * k, -420]) * w + np.array([0, 1300]) * w * w; a = math.atan2(dd[1], dd[0]) + w * 10 * (1 if k % 2 else -1); e = np.array([math.cos(a), math.sin(a)]); spear(svg, c - e * 260, c + e * 260, w=11, seed=360 + k)
             sparks(svg, hit[0], hit[1], (lt - th) / 0.45, seed=370 + k, n=16, R=190)
     sx, sy = shake(lt, hits, 9)
-    cam = dict(x=lerp(-190, 80, lt / S.d) + sx, y=90 + sy, z=1.03, r=0.0)
+    cam = dict(x=lerp(-140, 70, lt / S.d) + sx, y=90 + sy, z=1.03, r=0.0)
     return dict(cam=cam, bgx=-60, blur=1, chars=[act("wksh", lt, lambda s, q: cast_shadow((X(q), Y, u, 6, 1.1), (1395, 1720, 62, 4, .8), (1290, 1665, 52, 4, .8), (1190, 1630, 45, 4, .8))(s), rim=False), act("wkl", lt, line), act("wk", lt, d)], fx=fx)
 
 def v5_unscathed(lt, S):
@@ -329,9 +342,9 @@ def v5_sing(lt, S):
 
 def v5_whisper(lt, S):
     def d(svg, q):
-        op = rq(0.08 + 0.2 * abs(math.sin(q * 12)), 0.04)
-        figure(svg, "warrior", 985, 2850, 212, "neutral" if q < 0.4 else "fear", dict(look=(-0.3, 0.1) if q < 0.75 else (0.75, 0.0)), turn=0.05 if q < 0.75 else 0.28, head_tilt=0.04 + spring(q, 0.4, 0.03), light=1, seed=95)
-        figure(svg, "warrior", 490, 2900, 212, "whisper", dict(open=op, look=(0.8, 0)), turn=0.5, lean=0.16, head_tilt=0.05, hands=((-0.3, 2.9), (0.2, -0.75)), elbow=(1, -1), hand_kind=("fist", "flat"), hand_ang=(None, -1.35), front="R", light=1, seed=99, cloth_c=(HIDE, HIDE_D))
+        op = rq(0.08 + 0.2 * abs(math.sin(q * 12)), 0.04); k = act_ease((q - .55) / .3)
+        side(svg, "warrior", 900, 2850, 212, "neutral" if q < 0.4 else ("fear" if q < .75 else "shock"), dict(open=.0 if q < .75 else .2, look=(-.6, .1) if q < .75 else (.5, 0)), lean=.02 - .06 * k, neck=.1 - .16 * k, light=1, t=q, seed=95)
+        side(svg, "warrior", 420, 2900, 212, "whisper", dict(open=op, look=(.7, 0)), lean=.2, neck=.02 + .03 * math.sin(q * 9), hands=((2.0, -.95), (.2, 2.8)), kinds=("flat", "fist"), hand_ang=(-1.15, None), light=1, t=q, seed=99, cloth_c=(HIDE, HIDE_D))
     return dict(cam=dict(x=lerp(25, -10, ease(lt / S.d)), y=10, z=1.03 + 0.05 * ease(lt / S.d), r=0.0), blur=6, chars=[act("wh", lt, d, grade=NIGHT)])
 
 def v5_debris(lt, S):
@@ -350,24 +363,24 @@ def v5_council(lt, S):
     ti = S.at("tactics") - 0.25
     def back(svg, q):
         up = ease((q - ti) * 5)
-        figure(svg, "elder", 760, 1860, 106, "neutral" if q < ti else "sly", dict(look=(0.1, 0.4) if q < ti else (0.0, 0.0), open=0.15 if q > ti else 0.0), turn=0.0, cloth_c=(RED, RED_D), hands=((-0.5, 1.9), (0.85, lerp(1.5, -1.0, up))), elbow=(1, -1 if up > .3 else 1), hand_kind=("fist", "point"), front="both", head_tilt=spring(q, ti, 0.05), light=-1, seed=21)
+        figure(svg, "elder", 760, 1860, 106, "neutral" if q < ti else "sly", dict(look=(0.1, 0.4) if q < ti else (0.0, 0.0), open=0.15 if q > ti else 0.0), turn=0.0, cloth_c=(RED, RED_D), hands=((-0.22, 2.52), (lerp(.25, 0.85, up), lerp(2.45, -1.0, up))), elbow=(1, -1 if up > .3 else 1), hand_kind=("fist", "point"), front="both", head_tilt=spring(q, ti, 0.05), light=-1, seed=21)
     def front_(svg, q):
         n = 0.05 * math.sin(q * 6)
-        figure(svg, "warrior", 345, 2040, 118, "resolve", dict(look=(0.8, 0.1)), turn=0.5, lean=0.08 + n, light=1, hands=((-0.35, 2.7), (0.85, 1.9)), front="R", items=bind({"R": item_spear(4.4, 3.8)}, 118), seed=96)
-        figure(svg, "elder", 1185, 2090, 122, "whisper" if q < ti else "warm", dict(open=0.0 if q > ti else 0.15, look=(-0.7, -0.1)), turn=-0.5, facing=-1, lean=-0.08 + n, cloth_c=(hexmix(HIDE, RED_D, .3), HIDE_D), hands=((-0.9, 1.35 + n * 4), (0.3, 2.3)), hand_kind=("open", "fist"), elbow=(-1, 1), front="L", light=-1, seed=22)
+        side(svg, "warrior", 330, 2040, 118, "resolve", dict(look=(0.4, 0.1)), lean=0.1 + n, neck=n, light=1, hands=((1.95, .85), (.4, 2.6)), items=bind({0: item_spear(4.4, 3.8)}, 118), t=q, seed=96)
+        side(svg, "elder", 1200, 2090, 122, "whisper" if q < ti else "warm", dict(open=0.0 if q > ti else 0.15), facing=-1, lean=n, neck=-.06 - n, cloth_c=(hexmix(HIDE, RED_D, .3), HIDE_D), hands=((1.6, .55 + n * 5), (.7, 1.7)), kinds=("open", "fist"), t=q, seed=22)
     def fx(svg):
         svg.add('<circle cx="760" cy="1990" r="430" fill="%s" fill-opacity="%.3f"/>' % (GOLD, 0.10 + 0.02 * math.sin(lt * 17))); SETS.fire(svg, 760, 2090, 1.55, lt + 2, seed=430)
     return dict(cam=dict(x=10, y=lerp(120, 60, ease(lt / S.d)), z=1.06 + 0.1 * ease(lt / S.d), r=0.0), blur=2.5, chars=[act("cnb", lt, back, grade=FIRELIT), act("cnf", lt, front_, grade=FIRELIT)], fx=fx, rim_dir=((0.0, -1.0), (255, 190, 120), 0.0))
 
 def v5_gift(lt, S):
-    u, f = 124, 0.95; v = 2.155 * u * f; X = lambda t: 170 + v * t; Y = 2200
+    u, f, am = 124, 0.76, .52; v = speed("bride", "walk", am) * u * f; X = lambda t: 720 + v * (t - S.d * .6); Y = 2200
     def crowd(svg, q):
-        for i, (x, who) in enumerate(((1010, "warrior"), (1215, "bride"))): figure(svg, who, x, 1810, 78, "neutral" if q < 0.8 else "shock", dict(look=(-0.8, 0), open=0.0 if q < 0.8 else 0.3), turn=-0.4, crown=False, collars=False, cloth_c=[(COBALT, COBALT_D), (CREAM, hexmix(CREAM, VIOLET, .42))][i], seed=120 + i * 9, head_tilt=0.03 * math.sin(q * 3 + i))
+        for i, (x, who) in enumerate(((1150, "warrior"), (1310, "bride"))): side(svg, who, x, 1770, 70, "neutral" if q < 0.8 else "shock", dict(open=0.0 if q < 0.8 else 0.3), facing=-1, crown=False, collars=False, lean=.02 + .08 * act_ease((q - .7) / .4), neck=0.04 * math.sin(q * 3 + i) - .08 * act_ease((q - .7) / .4), cloth_c=[(COBALT, COBALT_D), (CREAM, hexmix(CREAM, VIOLET, .42))][i], t=q, seed=120 + i * 9)
     def d(svg, q):
-        w = walk(q * f)
-        figure(svg, "warrior", X(q) - 400, Y - 40, 118, "neutral", dict(look=(0.6, 0)), turn=0.4, **{**walk(q * f + 0.3), "hands": ((-0.9, 1.6), walk(q * f)["hands"][1])}, front="L", items=bind({"L": item_spear(4.4, 3.6, tilt=-0.05)}, 118), seed=97)
-        figure(svg, "bride", X(q), Y, u, "neutral" if q < 1.1 else "sly", dict(look=(0.6, 0)), turn=0.35, **{**w, "hands": ((-0.1 + 0.5 * w["hands"][0][0], 2.55), (-0.1 + 0.5 * w["hands"][1][0], 2.55))}, hand_kind=("open", "open"), seed=30)
-    return dict(cam=dict(x=lerp(-200, 40, lt / S.d), y=110, z=1.03, r=0.0), blur=1.5, chars=[act("gfsh", lt, lambda s, q: cast_shadow((X(q), Y, u, 5, .9), (X(q) - 400, Y - 40, 118, 5, .8), (1010, 1810, 78, 4, .8), (1215, 1810, 78, 4, .8))(s), rim=False), act("gfc", lt, crowd), act("gf", lt, d)], fx=lambda s: motes(s, lt, 110))
+        w2 = walk("warrior", q * f + .3, am, arms=False); s = math.cos(2 * math.pi * (q * f + .3))
+        side(svg, "warrior", X(q) - 430, Y - 40, 118, "neutral", **w2, hands=((1.75, .95), (.9 * s, 2.7)), items=bind({0: item_spear(4.4, 3.6, tilt=.05 + .03 * s)}, 118), wind=.15, t=q, seed=97)
+        side(svg, "bride", X(q), Y, u, "neutral" if q < 1.1 else "sly", **{**walk("bride", q * f, am), "neck": -.06}, kinds=("open", "open"), wind=.22, t=q, seed=30)
+    return dict(cam=dict(x=lerp(-200, 40, lt / S.d), y=110, z=1.03, r=0.0), blur=1.5, chars=[act("gfsh", lt, lambda s, q: cast_shadow((X(q), Y, u, 5, .9), (X(q) - 400, Y - 40, 118, 5, .8), (1150, 1770, 70, 4, .8), (1310, 1770, 70, 4, .8))(s), rim=False), act("gfc", lt, crowd), act("gf", lt, d)], fx=lambda s: motes(s, lt, 110))
 
 def v5_bride_cu(lt, S):
     e, en, tc = pick(lt, [(0, "sly", {"look": (0.5, 0)}), (0.28, "warm", {"look": (0.0, 0)})], blink=(9, 0))
@@ -375,9 +388,9 @@ def v5_bride_cu(lt, S):
 
 def v5_warn(lt, S):
     def d(svg, q):
-        op = rq(0.15 + 0.4 * abs(math.sin(q * 13)), 0.1)
-        figure(svg, "luanda", 1010, 2560, 172, "smug" if q < 1.0 else "neutral", dict(look=(0.8, -0.2), lid=0.55), turn=0.3 if q < 0.9 else -0.1, hands=((1.6, 1.55), (-1.6, 1.35)), elbow=(1, 1), front="both", stone=0.2, head_tilt=0.05 - 0.05 * ease((q - .9) * 5), seed=12)
-        figure(svg, "elder", 430, 2470, 176, "warn", dict(open=op, look=(0.7, -0.5)), turn=0.4, lean=0.1, head_tilt=-0.1 + 0.03 * math.sin(q * 11), hands=((-0.35, 2.2), (0.95, -0.75 + 0.18 * math.sin(q * 15))), elbow=(1, -1), hand_kind=("fist", "point"), front="both", hand_ang=(None, -1.35 + 0.3 * math.sin(q * 15)), items=bind({"L": item_whisk(0.35)}, 176), seed=23)
+        op = rq(0.15 + 0.4 * abs(math.sin(q * 13)), 0.1); k = act_ease((q - .85) / .35); j = .16 * math.sin(q * 15)
+        side(svg, "luanda", 1080, 2560, 172, "smug" if q < 1.0 else "neutral", dict(lid=0.55, look=(.4, 0)), look_back=q < 1.0, lean=-.04 - .04 * k, neck=-.1 * k, hands=((1.1, 1.5), (1.25, 1.2)), elbow=(1, 1), hand_ang=(-.35, -.2), stone=0.2, t=q, wind=.06, seed=12)
+        side(svg, "elder", 390, 2470, 176, "warn", dict(open=op), lean=.08 + .3 * j * .4, neck=-.28 + .2 * j, hands=((1.95, -.75 + j), (.5, 1.9)), kinds=("point", "fist"), hand_ang=(-1.1 + 1.6 * j, None), items=bind({1: item_whisk(0.35)}, 176), wind=.08, t=q, seed=23)
     return dict(cam=dict(x=-10, y=40, z=1.0 + 0.06 * ease(lt / S.d), r=0.0), blur=4, chars=[act("wn", lt, d)])
 
 def v5_plead(lt, S):
@@ -388,11 +401,11 @@ def v5_plead(lt, S):
     return dict(cam=dict(x=0, y=0, z=1.0 + 0.09 * ease(lt / S.d), r=0.0), bgx=130, blur=8, chars=[act("pd", lt, d)])
 
 def v5_wed(lt, S):
-    def back(svg, q): villagers(svg, q + 0.2, 78, 1790, (300, 1220, 470, 1050), seed=140)
+    def back(svg, q): villagers(svg, q + 0.2, 78, 1790, (225, 1310, 345, 1185), seed=140)
     def d(svg, q):
-        up = ease((q - 0.25) * 3); hx, hy = 770, lerp(1960, 1330, up); tn = 0.3 + 0.12 * up
-        figure(svg, "luanda", 1010, 2230, 124, "smug" if q < 0.4 else "warm", dict(look=(-0.6, 0)), turn=-tn, facing=-1, hands=(("abs", hx, hy), (0.7, 2.5)), elbow=(-1, 1), front="L", stone=0.2, seed=13, head_tilt=-0.04 * up)
-        figure(svg, "bride", 500, 2210, 118, "warm", dict(look=(0.5, -0.1)), turn=tn, hands=((-0.3, 2.6), ("abs", hx - 14, hy + 10)), elbow=(1, -1), hand_kind=("open", "fist"), front="R", seed=31, head_tilt=0.04 * up)
+        up = act_ease((q - 0.2) / .42); hx, hy = 762, lerp(1960, 1350, up); b = .03 * math.sin(q * 6)
+        side(svg, "luanda", 1045, 2230, 124, "smug" if q < 0.4 else "warm", facing=-1, hands=(("abs", hx + 10, hy), (.3, 2.6)), lean=.05 - .05 * up + b, neck=-.12 * up, stone=0.2, wind=.12, t=q, seed=13)
+        side(svg, "bride", 480, 2210, 118, "warm", hands=(("abs", hx - 20, hy + 10), (.2, 2.5)), kinds=("fist", "open"), lean=.05 - .04 * up - b, neck=-.12 * up, wind=.15, t=q, seed=31)
     def fx(svg):
         rng = np.random.default_rng(9)
         for i in range(34): x, y = rng.uniform(230, 1280), rng.uniform(300, 1900) + lt * 260; a = lt * 6 + i; svg.add(fillp(ellipse_pts(x + 24 * math.sin(lt * 5 + i), y, 13, 6 + 4 * math.sin(a), 8, rot=a), [CREAM, RED, GOLD_L][i % 3]))
@@ -401,9 +414,9 @@ def v5_wed(lt, S):
 def v5_cook(lt, S):
     ts = S.at("she sings"); PX, PY = 965, 2110
     def d(svg, q):
-        a = q * 6.5; hx, hy = PX - 20 + 62 * math.cos(a), PY - 340 + 16 * math.sin(a); op = 0.0 if q < ts else rq(0.15 + 0.45 * abs(math.sin(q * 8)), 0.1)
+        a = q * 6.5; hx, hy = PX - 60 + 62 * math.cos(a), PY - 340 + 16 * math.sin(a); op = 0.0 if q < ts else rq(0.15 + 0.45 * abs(math.sin(q * 8)), 0.1); k = act_ease((q - ts) / .4)
         ladle = lambda s, p, an, u: s.add(ink([(p[0] + 8, p[1] - 0.5 * u), (PX + (p[0] - PX) * 0.45, PY - 160)], w=0.12 * u, seed=4, color=WOOD, taper=0.02))
-        figure(svg, "bride", 560, 2560, 168, "warm", dict(open=op, look=(0.6, 0.6) if q < ts else (0.2, -0.2), low=0.4), turn=0.4 if q < ts else 0.2, lean=0.07 + 0.02 * math.sin(a), light=1, head_tilt=0.0 if q < ts else 0.06 * math.sin(q * 7), hands=((-0.35, 2.3), ("abs", hx, hy)), elbow=(1, 1), front="R", items=bind({"R": ladle}, 168), seed=32)
+        side(svg, "bride", 500, 2560, 168, "warm", dict(open=op, low=.4, lid=.5 if q < ts else .4), lean=.1 + .035 * math.cos(a) - .06 * k, neck=.14 - .26 * k + .05 * math.sin(q * 7) * k, light=1, hands=(("abs", hx, hy), (.9, 1.6)), kinds=("fist", "open"), items=bind({0: ladle}, 168), wind=.05, t=q, seed=32)
     def fx(svg):
         SETS.fire(svg, PX, PY + 95, 1.5, lt + 1, seed=440); cook_pot(svg, PX, PY, 1.55, lt, seed=441)
     fl = 0.03 * math.sin(lt * 17)
@@ -412,9 +425,9 @@ def v5_cook(lt, S):
 def v5_sick(lt, S):
     tf = S.at("he falls") + 0.1
     def d(svg, q):
-        w = 0.05 * math.sin(q * 3.2) * (1 - ease((q - tf) * 4)); k = ease((q - tf) / 0.42); k2 = ease((q - tf - 0.36) / 0.4)
-        figure(svg, "luanda", 600, 2190, 128, "weak" if q < tf - 0.2 else "pain", dict(look=(0.0, 0.5), lid=0.6), turn=0.18, crown=False, lean=w + 0.1 * k + 0.34 * k2, head_tilt=w * 2 + 0.16 * k2, hip=(0.1 * k, 2.02 * k), feet=((-0.7 - 0.75 * k, 0.05), (0.7 - 0.95 * k, 0.05)), foot_pitch=(1.0 * k, 1.0 * k), knee=(1, 1),
-               hands=((lerp(-0.45, 1.25, ease(q * 1.6)), lerp(2.7, 0.95, ease(q * 1.6))), (0.6 + 0.5 * k2, lerp(2.6, 2.55, k))), front="L", hand_kind=("open", "open"), hand_ang=(0.25, None), light=1, seed=14, sway=0.4 * w)
+        w = math.sin(q * 3.2) * (1 - ease((q - tf) * 4)); k = min(1.0, max(0.0, (q - tf) / 0.42)); k = k * k; k2 = act_ease((q - tf - 0.36) / 0.45); c = ease(q * 1.6)
+        side(svg, "luanda", 590, 2190, 128, "weak" if q < tf - 0.2 else "pain", dict(lid=0.6), crown=False, lean=.1 + .1 * w - .12 * k + .42 * k2, bend=.12 + .16 * k2, neck=.12 + .1 * w + .22 * k2, hip=(.18 * w + .15 * k, .1 + 1.95 * k),
+             feet=((-.55 + .2 * w - 1.1 * k, 0), (.55 - 1.9 * k, 0)), pitch=(1.45 * k, 1.45 * k), hands=((lerp(.2, .95, c), lerp(2.7, .75, c)), (.5 + .5 * k2, lerp(2.5, 2.2, k))), kinds=("open", "open"), hand_ang=(2.6, None), light=1, wind=.1, t=q, seed=14)
     def fx(svg):
         SETS.fire(svg, 1185, 2215, 1.15, lt + 3, seed=142)
         for i, t0 in enumerate((tf + 0.42, tf + 0.47)): dust(svg, 590 + i * 120, 2190, (lt - t0) / 0.7, seed=50 + i, n=8, R=190, col="#c99a6a")
@@ -425,11 +438,11 @@ def v5_sick(lt, S):
 
 def v5_bedside(lt, S):
     def her(svg, q):
-        dab = 0.12 * math.sin(q * 5); cl = ease((q - 0.2) / 0.7)
-        figure(svg, "bride", 640, 2170, 134, "neutral" if q < 1.1 else "resolve", dict(look=(-0.55, 0.7) if q < 1.6 else (-0.5, 0.4)), turn=-0.42, facing=-1, lean=-0.1 - 0.34 * cl, head_tilt=-0.12 * cl, hip=(0.1, 2.0), feet=((-0.1, 0.0), (1.5, 0.0)), foot_pitch=(0.6, 1.1), light=1, hands=(("abs", 420 + 20 * dab, 1890), ("abs", 640, 2040)), elbow=(-1, 1), hand_kind=("flat", "flat"), hand_ang=(2.7, 2.6), front="both", seed=33)
+        dab = math.sin(q * 5); cl = act_ease((q - 0.2) / 0.6)
+        side(svg, "bride", 720, 2172, 134, "neutral" if q < 1.1 else "resolve", dict(lid=.5), facing=-1, lean=.16 + .22 * cl, bend=.22 * cl, neck=.12 + .1 * cl, hip=(0, 2.55), feet=((-1.3, 0), (-1.1, 0)), pitch=(1.4, 1.4), light=1, hands=(("abs", 625 + 10 * dab, 1945), ("abs", 560, 1990)), kinds=("flat", "flat"), hand_ang=(.75, .6), t=q, seed=33)
     def him(svg, q):
         op = rq(0.08 + 0.2 * abs(math.sin(q * 13)), 0.04) if q > 0.9 else 0.0
-        figure(svg, "luanda", 1130, 2050, 104, "weak" if q < 0.9 else "whisper", dict(open=op, look=(0.1, -0.5)), turn=0.0, crown=False, light=1, head_tilt=0.12 + 0.02 * math.sin(q * 3), hands=((-0.3, 2.9), (0.4, 2.9)), seed=15)
+        side(svg, "luanda", 1130, 2050, 104, "weak" if q < 0.9 else "whisper", dict(open=op), crown=False, light=1, neck=.12 * act_ease((q - .8) / .5) + .02 * math.sin(q * 3), t=q, seed=15)
     q = round(int(lt * 15) / 15, 4)
     h = act("bdhim", lt, him, grade=WARM); h.update(rot=-math.pi / 2 + 0.06, pivot=(1130, 2050), dx=85, dy=80)
     def mat(svg, q):
@@ -445,11 +458,12 @@ def v5_knife(lt, S):
     tk, tb = S.at("a knife"), S.at("bleeds"); t0 = S.at("to his shadow") - 0.1; cut = ease((lt - t0) / 0.75); path = [(400, 1290), (500, 1350), (610, 1390), (720, 1400)]; C_ = cr(path)
     tip = C_[min(len(C_) - 1, int(len(C_) * cut))] + (np.array([70, 170]) * ease((lt - t0 - 0.8) * 2) if cut >= 1 else 0)
     def wall(svg): luanda_shadow(svg, 610, 1300 + 3 * math.sin(lt * 9), 152, rot=0.02 + 0.006 * math.sin(lt * 13), col="#2a1838", op=0.78)
-    def his(svg, q): figure(svg, "luanda", 330, 2330, 112, "pain" if q < tb else "shock", dict(look=(0.4, -0.6)), turn=0.3, crown=False, light=1, hip=(0, 1.95), feet=((-1.2, 0), (-0.4, 0)), foot_pitch=(1, 1), hands=((0.9, 1.0), (0.5, 2.2)), front="L", hand_kind=("open", "fist"), hand_ang=(0.2, None), lean=0.05 + spring(q, tb, 0.05), seed=16)
+    def his(svg, q):
+        r = act_ease((q - tb) / .3); side(svg, "luanda", 330, 2330, 112, "pain" if q < tb else "shock", crown=False, light=1, hip=(0, 2.1), feet=((-1.6, 0), (-1.4, 0)), pitch=(1.4, 1.4), hands=((lerp(1.0, .7, r), lerp(1.6, .9, r)), (1.0, 1.8)), kinds=("open", "fist"), lean=.24 - .34 * r, bend=.15, neck=.1 - .4 * r, t=q, seed=16)
     def her(svg, q):
-        r = ease((q - tk + 0.35) * 3); tp = np.array(tip) if q >= t0 - 0.05 else np.array([lerp(1010, 470, ease((q - tk) / max(0.2, t0 - tk))), lerp(1700, 1180, r)])
-        hd = tp + np.array([95, 118]); kn = lambda s, p, a, u: knife(s, p + np.array([26, 32]), tp, seed=152)
-        figure(svg, "bride", 1015, 2470, 158, "resolve" if q < tb else "shock", dict(look=(-0.8, -0.3)), turn=-0.45, facing=-1, light=-1, lean=-0.1, head_tilt=-0.05 + spring(q, tb, 0.05), hands=(("abs", hd[0], hd[1]), (0.4, 2.4)), elbow=(1, 1), front="L", items=bind({"L": kn}, 158), seed=34)
+        r = ease((q - tk + 0.35) * 3); tp = np.array(tip) if q >= t0 - 0.05 else np.array([lerp(780, 470, ease((q - tk) / max(0.2, t0 - tk))), lerp(1700, 1180, r)])
+        hd = tp + np.array([95, 118]); X0 = 1015; kn = lambda s, p, a, u: knife(s, p + np.array([-26, 32]), np.array([2 * X0 - tp[0], tp[1]]), seed=152); m = act_ease((q - tk + .1) / .4); b_ = act_ease((q - tb) / .3)
+        side(svg, "bride", X0, 2470, 158, "resolve" if q < tb else "shock", facing=-1, lean=.06 + .14 * m - .16 * b_, neck=-.16 - .12 * b_, feet=((-.5, 0), (.55, 0)), hands=(("abs", hd[0], hd[1]), (.6, 1.7)), items=bind({0: kn}, 158), wind=.1, t=q, seed=34)
     def back(svg):
         wall(svg)
         if cut > 0: svg.add(ink(C_[:max(2, int(len(C_) * cut))], w=9, seed=150, color=RED_D, taper=0.3))
@@ -462,8 +476,8 @@ def v5_knife(lt, S):
     return dict(cam=dict(x=lerp(0, -95, k) + sx, y=lerp(60, 150, k) + sy, z=z, r=0.0), blur=0.6, back=back, back_depth=0.55, chars=[act("knh", lt, his, grade=WARM), act("knb", lt, her, grade=WARM)])
 
 def v5_nightrun(lt, S):
-    v = 5.0 * 118 * 1.45
-    def d(svg, q): figure(svg, "bride", 640 + 60 * math.sin(q * 1.2), 2180, 118, "fear" if q < 1.0 else "resolve", dict(look=(-0.8, 0) if q < 0.6 else (0.5, 0)), turn=-0.2 if q < 0.6 else 0.5, light=1, seed=35, **run(q * 1.45))
+    v = speed("bride", "run") * 118 * 1.5
+    def d(svg, q): side(svg, "bride", 690 + 60 * math.sin(q * 1.2), 2180, 118, "fear" if q < 0.85 else "resolve", dict(look=(.4, 0)), look_back=.15 < q < .7, light=1, wind=1.0, t=q, hike=.55, seed=35, **run("bride", q * 1.5))
     def fx(svg):
         tuft_stream(svg, lt, v, 2130, 2380, 40, 7, cols=("#17224f", "#2b3c80", "#6f84c8"), s=1.7)
         for k in range(4): dust(svg, 590 - ((lt * v + k * 210) % 640), 2185, ((lt * 2 + k * .27) % 1.0), seed=350 + k, n=5, R=90, col="#7f93d4")
@@ -471,16 +485,17 @@ def v5_nightrun(lt, S):
 
 def v5_tells(lt, S):
     def d(svg, q):
-        op = rq(0.1 + 0.25 * abs(math.sin(q * 14)), 0.05)
-        figure(svg, "warrior", 960, 2860, 214, "resolve" if q < 0.3 else ("shock" if q < 0.62 else "sly"), dict(look=(-0.4, 0.1)) if q < 0.62 else dict(look=(0, 0), smile=0.7), turn=-0.1 if q < .62 else 0.08, light=1, head_tilt=spring(q, 0.3, 0.05), seed=98)
-        figure(svg, "bride", 500, 2850, 206, "whisper", dict(open=op, look=(0.8, 0.0)), turn=0.5, lean=0.13, light=1, hands=((-0.3, 2.6), (0.25, -0.65)), elbow=(1, -1), hand_kind=("open", "flat"), hand_ang=(None, -1.35), front="R", seed=36)
+        op = rq(0.1 + 0.25 * abs(math.sin(q * 14)), 0.05); k = act_ease((q - .28) / .3); k2 = act_ease((q - .62) / .4)
+        side(svg, "warrior", 1060, 2860, 214, "resolve" if q < 0.3 else ("shock" if q < 0.62 else "sly"), {} if q < 0.62 else dict(smile=0.7), facing=-1, lean=-.03 - .1 * k + .16 * k2, neck=-.1 * k + .14 * k2, t=q, seed=98)
+        side(svg, "bride", 420, 2850, 206, "whisper", dict(open=op), lean=0.14, neck=.03 * math.sin(q * 8), light=1, hands=((1.75, -.75), (.2, 2.5)), kinds=("flat", "open"), hand_ang=(-1.15, None), t=q, seed=36)
     fl = 0.04 * math.sin(lt * 17)
     return dict(cam=dict(x=0, y=0, z=1.04 + 0.1 * ease(lt / S.d), r=0.0), blur=6, chars=[act("tl", lt, d, grade=dict(mul=(0.98 + fl, 0.82 + fl, 0.86), add=(4, 2, 12)))])
 
 def v5_charge(lt, S):
     def d(svg, q):
         for i, (x, y, u, v) in enumerate(((820, 1770, 74, 60), (430, 1900, 96, 90), (800, 2130, 128, 70))):
-            p = run(q * 1.8 + i * 0.31); figure(svg, "warrior", x + v * q, y, u, "roar", turn=0.4, seed=80 + i * 9, **{**p, "hands": ((0.7, 1.3), (0.6, -1.15))}, elbow=(-1, -1), front="both", items=bind({"R": item_spear(3.6, 3.0, rel=-0.1 + 0.05 * math.sin(q * 12 + i)), "L": item_shield("nandi", 0.95)}, u))
+            ph = q * 1.8 + i * 0.31; b = .16 * math.sin(4 * math.pi * ph)
+            side(svg, "warrior", x + v * q, y, u, "roar", dict(open=rq(.7 + .3 * math.sin(q * 13 + i), .1)), **run("warrior", ph, arms=False), hands=((-.35, -2.55 + b), (1.45, .7 - b)), elbow=(-1, 1), items=bind({0: item_spear(3.6, 3.0, rel=-0.1 + 0.05 * math.sin(q * 12 + i)), 1: item_shield("nandi", 0.95)}, u), wind=1.0, t=q + i, seed=80 + i * 9)
     def fx(svg):
         tuft_stream(svg, lt, 620, 2130, 2360, 22, 6, s=1.5)
         for k in range(6): dust(svg, 900 - ((lt * 600 + k * 190) % 1000), 1930 + (k % 3) * 90, ((lt * 1.7 + k * 0.19) % 1.0), seed=346 + k, n=7, R=130, col=hexmix(CREAM_D, GOLD, 0.4))
@@ -494,22 +509,26 @@ def shadow_on_plain(svg, x, y, u, sway=0.0, op=0.62):
 def v5_turns(lt, S):
     """The Nandi flee again; one man stops, looks back, and his eyes drop to the shadow."""
     ts = S.at("not aim") - 0.1
-    def lua(svg, q): figure(svg, "luanda", 400, 1700, 62, "smug", turn=0.25, feet=((-0.8, 0), (0.8, 0)), hands=((-0.8, 1.6), (0.9, -1.4)), elbow=(1, -1), front="R", items=bind({"R": item_spear(3.6, 3.2)}, 62), seed=11)
+    def lua(svg, q): side(svg, "luanda", 400, 1700, 62, "roar" if q < .8 else "smug", feet=((-.7, 0), (.75, 0)), hands=((1.7, -1.7 - .2 * math.sin(q * 9)), (.4, 2.4)), neck=-.12, items=bind({0: item_spear(3.6, 3.2)}, 62), wind=.15, t=q, seed=11)
     def sh(svg, q): shadow_on_plain(svg, 430, 1705, 62, 0.1 * math.sin(q * 4))
     def run_(svg, q):
         for i, (x, y, u, v) in enumerate(((930, 1760, 70, 430), (1040, 1880, 88, 520))): runaway(svg, q, x + v * q, y, u, i)
     def d(svg, q):
-        if q < ts: runaway(svg, q, 640 + 330 * q, 2160, 134, 1)
+        X1 = 640 + 330 * ts
+        if q < ts: side(svg, "warrior", 640 + 330 * q, 2160, 134, "fear", **run("warrior", q * 1.8 + .37), items=bind({1: item_spear(3.8, 3.4, rel=-.12)}, 134), wind=1.0, t=q, seed=89)
+        elif q < ts + .2:                                            # skids to a stop, weight thrown back
+            k = (q - ts) / .2; side(svg, "warrior", X1 + 90 * ease(k), 2160, 134, "shock", feet=((1.2, 0), (-.2, 0)), pitch=(-.35, .3), hip=(0, .45), lean=-.34, neck=.2, hands=((1.5, .2), (-1.1, 1.1)), elbow=(1, -1), kinds=("open", "fist"), items=bind({1: item_spear(3.8, 3.4, rel=-.5)}, 134), wind=.7 - k, t=q, seed=89)
         else:
-            k = ease((q - ts) * 5); figure(svg, "warrior", 640 + 330 * ts + 40 * k, 2160, 134, "resolve" if q < ts + 0.7 else "sly", dict(look=(-0.9, 0.0) if q < ts + 0.45 else (-0.6, 0.85), lid=0.3), turn=-0.42, facing=-1, feet=((-0.95, 0), (0.95, 0)), lean=0.12 * (1 - k) + spring(q, ts, 0.09), hands=((-0.6, 2.1), (0.8, 1.7)), front="both", items=bind({"R": item_spear(3.8, 3.4)}, 134), seed=89)
+            low = dict(feet=((-.75, 0), (.95, 0)), hip=(.1, .5), lean=.3, neck=.05, hands=((2.0, .8), (.9, 1.6))); see = dict(feet=((-.6, 0), (.8, 0)), hip=(0, .12), lean=.06, neck=.16, hands=((1.9, .7), (.6, 2.0)))
+            side(svg, "warrior", X1 + 90, 2160, 134, "resolve" if q < ts + 0.75 else "sly", dict(look=(.2, .7), lid=.32), facing=-1, **poses(q, [(0, 1, low), (ts + .3, .5, see)]), items=bind({0: item_spear(3.8, 3.4)}, 134), wind=.35 * math.exp(-(q - ts - .2) * 4), t=q, seed=89)
     def fx(svg):
-        dust(svg, 640 + 330 * ts + 110, 2170, (lt - ts) / 0.7, seed=61, n=9, R=210, col=hexmix(CREAM_D, GOLD, 0.4))
+        dust(svg, 640 + 330 * ts + 170, 2170, (lt - ts) / 0.7, seed=61, n=9, R=210, col=hexmix(CREAM_D, GOLD, 0.4))
     return dict(cam=dict(x=lerp(-40, 60, ease(lt / S.d)), y=130, z=1.03 + 0.04 * ease(lt / S.d), r=0.0), blur=0.8, chars=[act("tnsh", lt, sh, rim=False), act("tnl", lt, lua), act("tnr", lt, run_), act("tn", lt, d)], fx=fx)
 
 def v5_aim(lt, S):
     def d(svg, q):
-        k = ease(q / 0.9); j = 0.02 * math.sin(q * 30) * k
-        figure(svg, "warrior", 800, 2800, 214, "resolve" if q < 0.8 else "fierce", dict(look=(-0.55, 0.8), lid=0.32), turn=-0.38, facing=-1, lean=0.02 + 0.15 * k, head_tilt=-0.08, hands=((-1.7 + 0.2 * k, 0.35 + j), (0.95 + 0.6 * k, -0.85 + j)), elbow=(-1, -1), hand_kind=("open", "fist"), hand_ang=(2.75, None), front="both", items=bind({"R": item_spear(4.2, 2.2, rel=math.pi - 0.42 + j)}, 214), seed=89)
+        k = act_ease(q / 0.75); j = 0.02 * math.sin(q * 30) * min(1, max(0, k))
+        side(svg, "warrior", 780, 2800, 214, "resolve" if q < 0.8 else "fierce", dict(look=(.3, .5), lid=0.32), facing=-1, lean=.02 - .2 * k, neck=.16 + .12 * k, hands=((lerp(.2, -1.45, k), lerp(-.2, -.75, k) + j), (lerp(1.6, 2.6, k), .35 + j)), elbow=(-1, 1), kinds=("fist", "open"), hand_ang=(None, .3), items=bind({0: item_spear(4.2, 2.2, rel=.2 + .16 * k + j)}, 214), t=q, wind=.06, seed=89)
     return dict(cam=dict(x=-20, y=0, z=0.98 + 0.12 * ease(lt / S.d), r=0.02), bgx=-90, blur=7, chars=[act("am", lt, d)])
 
 def v5_strike(lt, S):
@@ -518,9 +537,9 @@ def v5_strike(lt, S):
 def v5_falls(lt, S):
     tf = S.at("falls") - 0.12
     def d(svg, q):
-        k = ease((q - tf) / 0.4); k2 = ease((q - tf - 0.42) / 0.5); hitj = spring(q, 0.12, 0.06)
-        figure(svg, "luanda", 700, 2170, 132, "shock" if q < 0.5 else "pain", dict(look=(0.3, 0.7), lid=0.1 if q < .5 else .55), turn=0.15, stone=0.4 + 0.6 * k2, lean=hitj - 0.12 * ease(q * 5) * (1 - k) + 0.12 * k + 0.32 * k2, head_tilt=0.15 * k + 0.1 * k2, hip=(0.1 * k, 2.02 * k), feet=((-0.75 - 0.75 * k, 0.05), (0.75 - 0.95 * k, 0.05)), foot_pitch=(k, k), knee=(1, 1),
-               hands=((lerp(-0.6, 1.3, ease(q * 4)), lerp(2.4, 1.05, ease(q * 4))), (lerp(1.3, 0.9, k), lerp(0.6, 2.4, k))), front="L", hand_kind=("open", "open"), hand_ang=(0.25, None), seed=10)
+        k = min(1.0, max(0.0, (q - tf) / 0.38)) ** 2; k2 = act_ease((q - tf - 0.4) / 0.5); hj = act_ease(q / .22) * (1 - k)
+        side(svg, "luanda", 690, 2170, 132, "shock" if q < 0.5 else "pain", dict(lid=0.1 if q < .5 else .55), stone=0.4 + 0.6 * max(0, min(1, k2)), lean=(-.3 + .09 * math.sin(q * 8)) * hj - .1 * k + .5 * k2, bend=-.18 * hj + .3 * k2, neck=-.3 * hj + .34 * k2, hip=(.15 * k + .2 * hj, .12 * hj + 2.0 * k),
+             feet=((-.6 - .5 * ease((q - .35) * 4) - .5 * k, 0), (.65 - .45 * ease((q - .6) * 4) - 1.5 * k, 0)), pitch=(1.45 * k, 1.45 * k), hands=((lerp(.2, .9, min(1, q * 5)), lerp(2.4, .85, min(1, q * 5))), (lerp(1.9, .9, k), lerp(-.3, 2.2, k))), kinds=("open", "open"), hand_ang=(2.6, None), wind=.35 * (hj + k * (1 - k) * 4), t=q, seed=10)
     def sh(svg, q): shadow_on_plain(svg, 760, 2170, 100, 0.0, 0.5 * (1 - 0.6 * ease((q - tf) / .4)))
     def fx(svg):
         a = -1.4 + 1.35 * ease((lt - 0.3) / 0.75); p = np.array([1010, 2150]); e = np.array([math.cos(a), math.sin(a)]); spear(svg, p, p + e * 830, w=15, seed=5)
@@ -553,18 +572,18 @@ def v5_stone(lt, S):
 def v5_sharpen(lt, S):
     """Tellings say warriors came to sharpen their blades on the stone: spears against stone, long after."""
     def d(svg, q):
-        k = math.sin(q * 11); dv = np.array([-0.925, -0.38]); T = np.array([775, 1452]) + dv * 38 * k; sp = lambda s, h, a, u: spear(s, T - dv * 640, T, w=12, seed=5, blade=0.8); h1, h2 = T - dv * 255, T - dv * 390
-        figure(svg, "warrior", 1150, 1900, 98, "resolve", dict(look=(-0.7, 0.5)), turn=-0.45, facing=-1, crown=False, cloth_c=(COBALT, COBALT_D), hip=(0.2, 1.45), feet=((-1.0, 0), (0.7, 0)), lean=-0.28 + 0.03 * k, hands=(("abs", *h1), ("abs", *h2)), elbow=(-1, 1), front="both", items=bind({"L": sp}, 92), seed=130)
+        k = math.sin(q * 11); X0 = 1150; dv = np.array([-0.925, -0.38]); T = np.array([745, 1515]) + dv * 38 * k; mm = lambda p: np.array([2 * X0 - p[0], p[1]]); sp = lambda s, h, a, u: spear(s, mm(T - dv * 640), mm(T), w=12, seed=5, blade=0.8); h1, h2 = T - dv * 255, T - dv * 390
+        side(svg, "warrior", X0, 1900, 98, "resolve", dict(lid=.5), facing=-1, crown=False, cloth_c=(COBALT, COBALT_D), hip=(-.1 + .12 * k, 1.75), feet=((-1.3, 0), (1.2, 0)), pitch=(1.0, 0), lean=.26 + .07 * k, bend=.12, neck=.12, hands=(("abs", *h2), ("abs", *h1)), items=bind({1: sp}, 92), t=q, seed=130)
     def fx(svg):
         ripples(svg, lt, 20)
         for j in range(8):
-            t0 = j * 0.285 + 0.14; sparks(svg, 862 + 12 * (j % 3), 1490, (lt - t0) / 0.3, seed=500 + j, n=10, R=110)
+            t0 = j * 0.285 + 0.14; sparks(svg, 800 + 12 * (j % 3), 1535, (lt - t0) / 0.3, seed=500 + j, n=10, R=110)
     return dict(cam=dict(x=170, y=lerp(300, 330, lt / S.d), z=1.42 + 0.08 * ease(lt / S.d), r=0.0), blur=0, chars=[act("ssh", 0, cast_shadow((1150, 1905, 98, 3, 1)), rim=False), act("ss", lt, d, grade=DAWN)], fx=fx)
 
 def v5_end(lt, S):
     def d(svg, q):
-        e = ("sad", dict(look=(0.4, 0.6))) if q < 1.3 else ("sad", dict(lid=0.92))
-        figure(svg, "bride", 345, 1960, 106, e[0], e[1], turn=0.32, lean=0.05, head_tilt=0.05 + 0.06 * ease((q - 1.1) / 0.6), hands=((-0.25, 2.6), ("abs", 502, 1548)), elbow=(1, 1), hand_kind=("open", "flat"), hand_ang=(None, 0.15), front="R", seed=37, sway=0.05 * math.sin(q * 2))
+        k = act_ease((q - 1.05) / .7)
+        side(svg, "bride", 330, 1960, 106, "sad", dict(lid=.55) if q < 1.3 else dict(lid=0.95), lean=.05 + .1 * k, bend=.12 * k, neck=.08 + .3 * k, hands=(("abs", 520, 1560), (.15, 2.5)), kinds=("flat", "open"), hand_ang=(.15, None), wind=.12 + .05 * math.sin(q * 2), t=q, seed=37)
     def fx(svg):
         ripples(svg, lt); mist(svg, lt + 3); y = 1165 + 150 * max(0, lt - 0.5); svg.add('<ellipse cx="368" cy="%.1f" rx="4.5" ry="7.5" fill="#f4f8ff" fill-opacity="%.2f"/>' % (y, 0.95 if 0.5 < lt < 1.2 else 0)) if False else None
     return dict(cam=dict(x=lerp(-190, -160, ease(lt / S.d)), y=lerp(150, 120, ease(lt / S.d)), z=1.26 - 0.16 * ease(lt / S.d), r=0.0), blur=0, chars=[act("ensh", 0, cast_shadow((345, 1965, 106, 3, .9)), rim=False), act("en", lt, d, grade=DAWN)], fx=fx, fade_out=(S.d - 0.85, S.d - 0.1))
@@ -597,14 +616,14 @@ _L = [
     ("so their elders", "night", v5_council, "FULL, GROUP", "Nandi elders in council round a fire", "grave > sly", "one raises a finger: an idea", "push-in", "So their elders change tactics.", LO),
     ("if they cannot", "village", v5_gift, "FULL, TRACKING", "the bride walks into the Luo homestead with an escort", "neutral > sly", "walks; villagers stare", "track with her", "If they cannot beat him, they will send him a gift:", LO),
     ("a beautiful bride", "village", v5_bride_cu, "CU", "the bride", "sly > warm", "turns to us and smiles", "push-in", "a beautiful bride.", MID),
-    ("the luo elders warn", "village", v5_warn, "TWO-SHOT", "the short elder scolds the giant", "warning; smug", "wags a finger up at him; Luanda, arms folded, looks away", "slow push", "The Luo elders warn him:", MID),
+    ("the luo elders warn", "village", v5_warn, "TWO-SHOT", "the short elder scolds the giant", "warning; smug", "wags a finger up at him; Luanda looks back at him, then turns away", "slow push", "The Luo elders warn him:", MID),
     ("never trust", "village", v5_plead, "CU", "the elder pleads", "pleading", "open hands close into fists", "push-in", "never trust a gift from your enemy.", MID),
     ("he marries", "village", v5_wed, "FULL TWO-SHOT", "Luanda and the bride, crowd behind", "smug > warm", "they raise their joined hands; petals fall", "push-in", "He marries her anyway.", LO),
     ("she cooks", "hut", v5_cook, "MS", "the bride at the cooking pot", "warm, singing", "stirs the pot, then sings", "slow push", "She cooks for him. She sings for him.", MID),
     ("and she watches", "hut", close(n_watch), "ECU", "her eyes", "sly", "eyes slide sideways", "punch-in", "And she watches.", MID),
     ("then one season", "hut", v5_sick, "FULL", "Luanda staggers", "weak > pain", "hand to his chest, knees buckle, he drops", "sway, shake on impact", "Then one season, he falls sick.", LO),
     ("fever burns", "hut", close(n_fever), "ECU", "Luanda in fever", "pain", "glowing cracks pulse across his skin", "tremor", "Fever burns through the stone.", MID),
-    ("he calls her", "hut", v5_bedside, "MS TWO-SHOT", "he lies under a blanket; she kneels and leans in", "weak, whispering; attentive", "she cools his brow and bends to listen", "push-in", "He calls her close and whispers his secret:", 1700),
+    ("he calls her", "hut", v5_bedside, "MS TWO-SHOT", "he lies under a blanket; she kneels and leans in", "weak, whispering; attentive", "her hand on his chest, she bends to listen", "push-in", "He calls her close and whispers his secret:", 1700),
     ("my body cannot", "hut", close(s10), "ECU", "his face", "whisper", "lips move, eyes on her", "creep-in", "\"My body cannot be cut.", MID),
     ("treat my shadow", "hut", close(s11), "CU (reaction)", "the bride; his shadow on the wall", "neutral > sly", "eyes flick to the shadow", "drift", "Treat my shadow, not my body.\"", MID),
     ("she takes a knife", "hut", v5_knife, "FULL > INSERT", "she cuts his shadow on the wall while he kneels", "resolve > shock", "the blade crosses the shadow; it seeps, then pours", "punch-in on 'bleeds'", "She takes a knife to his shadow on the wall. And the shadow bleeds.", 1700),

@@ -1,6 +1,6 @@
-# Shot list (v5): He Couldn't Be Killed Until He Got Married
+# Shot list (v6): He Couldn't Be Killed Until He Got Married
 
-67.9 s, 1080x1920, 30 fps. Generated from `src/shots.py`: every cut is anchored to the first word of its line in `audio/words.json`, and nothing is time-stretched.
+67.9 s, 1080x1920, 30 fps. Generated from `src/shots.py`: every cut is anchored to the first word of its line in `audio/words.json`, and nothing is time-stretched. Cuts are unchanged from v5; the acting is new.
 
 | # | Time (s) | Framing | Words | On screen | Face | Action | Camera | Transition |
 |---|---|---|---|---|---|---|---|---|
@@ -18,14 +18,14 @@
 | 12 | 21.83-23.57 | FULL, GROUP | So their elders change tactics. | Nandi elders in council round a fire | grave > sly | one raises a finger: an idea | push-in | cut |
 | 13 | 23.57-25.87 | FULL, TRACKING | If they cannot beat him, they will send him a gift: | the bride walks into the Luo homestead with an escort | neutral > sly | walks; villagers stare | track with her | WHIP |
 | 14 | 25.87-26.98 | CU | a beautiful bride. | the bride | sly > warm | turns to us and smiles | push-in | cut |
-| 15 | 26.98-28.49 | TWO-SHOT | The Luo elders warn him: | the short elder scolds the giant | warning; smug | wags a finger up at him; Luanda, arms folded, looks away | slow push | cut |
+| 15 | 26.98-28.49 | TWO-SHOT | The Luo elders warn him: | the short elder scolds the giant | warning; smug | wags a finger up at him; Luanda looks back at him, then turns away | slow push | cut |
 | 16 | 28.49-30.13 | CU | never trust a gift from your enemy. | the elder pleads | pleading | open hands close into fists | push-in | cut |
 | 17 | 30.13-31.36 | FULL TWO-SHOT | He marries her anyway. | Luanda and the bride, crowd behind | smug > warm | they raise their joined hands; petals fall | push-in | cut |
 | 18 | 31.36-33.32 | MS | She cooks for him. She sings for him. | the bride at the cooking pot | warm, singing | stirs the pot, then sings | slow push | WHIP |
 | 19 | 33.32-34.31 | ECU | And she watches. | her eyes | sly | eyes slide sideways | punch-in | cut |
 | 20 | 34.31-36.48 | FULL | Then one season, he falls sick. | Luanda staggers | weak > pain | hand to his chest, knees buckle, he drops | sway, shake on impact | cut |
 | 21 | 36.48-38.18 | ECU | Fever burns through the stone. | Luanda in fever | pain | glowing cracks pulse across his skin | tremor | cut |
-| 22 | 38.18-40.47 | MS TWO-SHOT | He calls her close and whispers his secret: | he lies under a blanket; she kneels and leans in | weak, whispering; attentive | she cools his brow and bends to listen | push-in | cut |
+| 22 | 38.18-40.47 | MS TWO-SHOT | He calls her close and whispers his secret: | he lies under a blanket; she kneels and leans in | weak, whispering; attentive | her hand on his chest, she bends to listen | push-in | cut |
 | 23 | 40.47-41.86 | ECU | "My body cannot be cut. | his face | whisper | lips move, eyes on her | creep-in | cut |
 | 24 | 41.86-43.67 | CU (reaction) | Treat my shadow, not my body." | the bride; his shadow on the wall | neutral > sly | eyes flick to the shadow | drift | cut |
 | 25 | 43.67-47.12 | FULL > INSERT | She takes a knife to his shadow on the wall. And the shadow bleeds. | she cuts his shadow on the wall while he kneels | resolve > shock | the blade crosses the shadow; it seeps, then pours | punch-in on 'bleeds' | cut |
