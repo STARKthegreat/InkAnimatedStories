@@ -379,8 +379,8 @@ def bride_bust(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=300, breath=0.0)
     # tanned-hide cape over both shoulders, V neckline, beaded edge
     cape = pad([(-1.5, 7.0), (-1.42, 1.98), (-1.12, 1.66), (-0.55, 1.6), (-0.3, 1.95), (0, 2.25), (0.3, 1.95), (0.55, 1.6), (1.12, 1.66), (1.42, 1.98), (1.5, 7.0)])
     P = cr(h.P(cape), closed=True); d = pathd(P)
-    h.add('<path d="%s" fill="%s"/>' % (d, GOLD_D)); c_ = h.svg.clip(d)
-    h.svg.clipped(c_, [torso_shadow(h, hexmix(GOLD_D, VIOLET, 0.45), 0.95, 0.45),
+    HD_ = hexmix(GOLD_D, SKIN, 0.45); h.add('<path d="%s" fill="%s"/>' % (d, HD_)); c_ = h.svg.clip(d)
+    h.svg.clipped(c_, [torso_shadow(h, hexmix(HD_, VIOLET, 0.52), 0.95, 0.45),
                        h.fine([(-0.9, 1.75), (-0.8, 7.0)], w=2.4, seed=seed + 25), h.fine([(0.9, 1.75), (0.8, 7.0)], w=2.4, seed=seed + 26),
                        h.fine([(-1.2, 2.0), (-1.25, 7.0)], w=2.0, seed=seed + 27, op=0.5)] +
                   ticks((P[:, 0].min(), P[:, 1].min(), P[:, 0].max(), P[:, 1].max()), int(70 * k), seed + 20, ln=8 * k, ang=80, spread=10, w=1.4 * k, color=INK, op=0.4))
@@ -514,7 +514,7 @@ def warrior_head(svg, cx, cy, S, e=None, turn=0.0, light=-1, seed=700, mane=True
     h.add(outline(FP, w=h.lw(4.2), seed=seed + 12, pieces=3))
     # ochre-red face paint stripes on cheekbones (warrior marking)
     for s_ in (-1, 1):
-        h.add(h.fill([(s_ * 0.16, 0.06), (s_ * 0.46, 0.04), (s_ * 0.44, 0.1), (s_ * 0.18, 0.12)], RED, 0.5), h.ink([(s_ * 0.16, 0.06), (s_ * 0.46, 0.04)], w=1.8, z=0.5, seed=seed + 14 + s_, color=RED_D))
+        if mane: h.add(h.fill([(s_ * 0.16, 0.06), (s_ * 0.46, 0.04), (s_ * 0.44, 0.1), (s_ * 0.18, 0.12)], RED, 0.5), h.ink([(s_ * 0.16, 0.06), (s_ * 0.46, 0.04)], w=1.8, z=0.5, seed=seed + 14 + s_, color=RED_D))
         h.add(h.fine([(s_ * 0.5, -0.04), (s_ * 0.38, 0.18), (s_ * 0.3, 0.3)], w=2.4, z=0.5, seed=seed + 18 + s_))
     look = e["look"]
     for s_ in (-1, 1):

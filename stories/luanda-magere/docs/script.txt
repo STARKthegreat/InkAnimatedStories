@@ -1,7 +1,8 @@
 TITLE: He Couldn't Be Killed Until He Got Married
 VOICE: ElevenLabs "Keith Muoki" (East African, Kenyan lilt), eleven_v4; pauses tightened (src/tighten.py)
 
-v4 narration (~200 words, ~60 s). Lines marked + are new in v4; the rest are the approved v1-v3 lines.
+v5 narration (226 words, 66.3 s). Same take as v4 with one correction: the words "at Sondu" are cut, because no source found places the stone there.
+Lines marked + were new in v4; the rest are the approved v1-v3 lines.
 
   Spears bounce off his body.
 + This is Luanda Magere, the Luo warrior whose flesh is stone.
@@ -25,12 +26,11 @@ v4 narration (~200 words, ~60 s). Lines marked + are new in v4; the rest are the
 + They aim at the ground beside him.
   A spear finds his shadow on the grass.
   The stone warrior falls, and becomes stone.
-+ They say he still lies by the river at Sondu: a rock in the shape of a man.
++ They say he still lies by the river: a rock in the shape of a man.
   Beaten not by spears, but by a secret.
 
-FLAGS (legend, not history):
-- Undated; often placed in the 1600s-1700s. His clan varies (Kano / Sakwa); kept as "Luo warrior".
-- Luo-Nandi raiding over cattle and grazing is the usual backdrop of the tale; "the plains by Lake Victoria" is a general setting.
-- How the secret is learned varies: he tells her / she discovers it; some say the shadow bled. We use: he whispers it while sick, she tests it, it bleeds.
-- "Never trust a gift from your enemy" and "they aim at the ground beside him" are dramatisations, not quotations from a recorded telling.
-- The Sondu rock exists; its link to Luanda is tradition, not record.
+FLAGS (legend, not history; checked against search summaries of the sources listed in README.md, not the full pages):
+- CORRECTION: v1-v4 said the stone is "at Sondu". Every source found that names a place puts it by the Nyando River in Kisumu County.
+- Undated. Sources place him in the Sidho clan of Kano; the film says only "the Luo warrior".
+- Supported by tellings: body like stone, weapons bounce off; the Nandi give him a wife; Luo elders warn him; he falls ill; he tells her to treat his shadow; the shadow bleeds; she slips away at night; a spear in his shadow kills him; he becomes stone; warriors later sharpened blades on the stone.
+- Dramatised, not from a recorded telling: "never trust a gift from your enemy"; she cooks and sings; "the Nandi do not aim at Luanda, they aim at the ground beside him" (tellings have one warrior remember the secret while the Nandi flee; shots 30-31 show that version); the bride at the stone in the last shot.

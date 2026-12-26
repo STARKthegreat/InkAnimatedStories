@@ -174,6 +174,7 @@ def burn_caption(frame, t, chunks, y=1475):
 # ------------------------------------------------------------------ v3: rim light + ambient life
 RIM = {   # per set: light direction (frame px, toward the light), colour, strength
     "battle": ((-1.0, -0.35), (255, 222, 150), 0.85),
+    "village": ((-1.0, -0.35), (255, 222, 150), 0.85),
     "hut": ((0.9, 0.4), (255, 190, 120), 0.8),
     "night": ((0.6, -0.8), (190, 205, 255), 0.6),
     "river": ((-1.0, -0.25), (255, 238, 205), 0.7),
@@ -186,7 +187,7 @@ def rim_light(img, setname, width=7):
     a = np.asarray(img).astype(np.float32)
     al = a[..., 3] / 255.0
     sx, sy = int(round(dx * width)), int(round(dy * width))
-    sh = np.roll(np.roll(al, sy, axis=0), sx, axis=1)
+    p = width + 1; sh = np.pad(al, p, mode="edge")[p - sy:p - sy + al.shape[0], p - sx:p - sx + al.shape[1]]      # shift without wrapping, or a figure cut by the frame gets a false rim
     rim = np.clip(al - sh, 0, 1)
     rim = np.asarray(Image.fromarray((rim * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.4))).astype(np.float32) / 255.0
     rim = (rim * k * al)[..., None]
@@ -201,7 +202,7 @@ def life(setname, t):
         svg.add(ink([(x - 14 * s, y - 8 * s * f), (x - 5 * s, y - 2 * s), (x, y + 1 * s), (x + 5 * s, y - 2 * s), (x + 14 * s, y - 8 * s * f)], w=2.6 * s, seed=3, color=COBALT_D, taper=0.3, wob=0.1))
     def draw(svg):
         rng = np.random.default_rng(11)
-        if setname in ("battle", "river"):
+        if setname in ("battle", "village", "river"):
             for i in range(5):
                 sp = rng.uniform(40, 70); y0 = rng.uniform(500, 1000); x0 = rng.uniform(-200, 1500)
                 x = (x0 + t * sp) % 1900 - 200; y = y0 + 12 * math.sin(t * 0.8 + i)

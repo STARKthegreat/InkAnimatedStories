@@ -288,7 +288,7 @@ def fist_arm(svg, x, y, s, ang, clench=1.0, stone=0.0, seed=0, t=0.0):
     for j in range(3):
         c0 = el + u * (120 + j * 34) * s
         B = np.array([c0 + n * 125 * s, c0 + n * 125 * s + u * 24 * s, c0 - n * 125 * s + u * 24 * s, c0 - n * 125 * s])
-        svg.add(fillp(B, CREAM), fillp(np.array([c0, c0 + u * 24 * s, c0 - n * 125 * s + u * 24 * s, c0 - n * 125 * s]), CREAM_D, 0.9), ink(np.vstack([B, B[:1]]), w=3, seed=seed + 50 + j, taper=0.05))
+        svg.add(fillp(B, CREAM), fillp(np.array([c0, c0 + u * 24 * s, c0 - n * 125 * s + u * 24 * s, c0 - n * 125 * s]), CREAM_D, 0.9), *[ink([B[q], B[(q + 1) % 4]], w=3.4, seed=seed + 50 + j + q, taper=0.05) for q in range(4)])
         svg.add(sparkle(*(c0 + n * 70 * s + u * 10 * s), r=8 * s))
     big_fist(svg, wr[0], wr[1] + 20 * s, s * 1.15, rot=ang + math.pi / 2, seed=seed + 60, stone=stone, clench=clench)
 
