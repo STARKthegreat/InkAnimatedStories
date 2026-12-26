@@ -2,7 +2,8 @@
 
 A 68-second vertical short of the Luo legend of **Luanda Magere**: the warrior whose flesh was stone. Spears bounce off him and the Nandi lose battle after battle, until their elders send him a bride. He marries her against his own elders' warning, falls sick, and whispers his secret: treat my shadow, not my body. She cuts his shadow, it bleeds, and she runs home and tells. At the next battle a Nandi spear finds his shadow on the grass, and the stone warrior falls and becomes stone: a rock that, they say, still lies by the river.
 
-- **v5 (current):** [`video/luanda-magere_v5_share.mp4`](video/luanda-magere_v5_share.mp4), 67.9 s, 38 shots, full-figure acting, repainted sets, corrected facts
+- **v6 (current):** [`video/luanda-magere_v6_share.mp4`](video/luanda-magere_v6_share.mp4), 67.9 s, 38 shots, true side-view figures and redrawn movement; same narration, sound and cuts as v5
+- **v5:** [`video/luanda-magere_v5_share.mp4`](video/luanda-magere_v5_share.mp4), 67.9 s, 38 shots, full-figure acting, repainted sets, corrected facts
 - **v4:** [`video/luanda-magere_v4_share.mp4`](video/luanda-magere_v4_share.mp4), 67.8 s, 34 shots. Says the stone is "at Sondu", which is wrong (see [Fact check](#fact-check)); so do v1-v3
 - **v3:** [`video/luanda-magere_v3_share.mp4`](video/luanda-magere_v3_share.mp4), 31.2 s
 - **v2:** [`video/luanda-magere_v2_share.mp4`](video/luanda-magere_v2_share.mp4), 31.2 s
@@ -15,7 +16,22 @@ Everything on screen is drawn in code: Python writes SVG ink polygons, `rsvg-con
 
 ![Contact sheet: one finished, captioned still per shot](docs/contact_sheet.jpg)
 
-## What changed in v5
+## What changed in v6
+
+The feedback on v5 was that the movement "doesn't look good": faces looked at the camera while bodies ran sideways, and the figures moved like jointed puppets. Sound, narration, costume and sources were approved and are untouched.
+
+| v5 problem | v6 fix |
+|---|---|
+| Heads turned about 30 degrees, so a running body had a front-facing face | True profile heads for all four characters (`src/side.py`), with the same expressions, a jaw that opens, and a look back over the shoulder |
+| The chest faced the camera above side-on legs, arms akimbo | A side-view body: a spine that bends, a chest and back with their own outline, one arm in front of the body and one behind. 22 of the 38 shots use it, wherever someone moves or faces somebody |
+| Limbs were even capsules with a seam at each joint | Limbs have a different front and back edge (thigh, kneecap, calf, biceps, forearm), no ink across the joints, and heavier line on the shadow side. The front-facing shots use them too |
+| Walk and run were two sine waves | Cycles built from key poses: contact, down, passing, push-off, and a moment in the air for the run. Arms counter-swing. Ground speed comes from the planted foot in the walks, so feet grip |
+| Poses blended at an even speed | Actions wind up, overshoot and settle. The warrior skids to a stop with his weight thrown back, then turns; spearmen cock back and throw; Luanda arches, staggers and drops |
+| Cloth, plumes and mane were stiff | Hems, the shuka knot, plumes, mane, goatee and earrings trail behind the motion, and the ink line breathes slightly between drawings |
+
+## Earlier versions
+
+<details><summary>v5 (67.9 s)</summary>
 
 v4 shipped with a list of known gaps. v5 was asked for as "fix the gaps":
 
@@ -29,8 +45,7 @@ v4 shipped with a list of known gaps. v5 was asked for as "fix the gaps":
 | Facts came from general knowledge | Checked against published tellings. This found an error narrated in v1-v4: the stone is by the **Nyando**, not at Sondu. The words are cut from the narration |
 
 Also fixed: the battlefield, with enemy warriors in it, stood behind the bride's arrival and the wedding. Those scenes now have their own Luo homestead.
-
-## Earlier versions
+</details>
 
 <details><summary>v4 (67.8 s)</summary>
 
@@ -154,7 +169,9 @@ There is no green in the film: the acacias are cobalt silhouettes with a gold ri
 | **Luo elder** | Short, heavy, stooped | Cowhide cap, white goatee, deep folds, cobalt blanket, fly-whisk, a pointing finger |
 | **Nandi warrior** | Lean, wiry | Gold lion-mane ring, red cheek bars, crimson shuka knotted at the shoulder, long-bladed spear |
 
-Full figures come from one rig (`src/body.py`): hands and feet are placed, and two-bone inverse kinematics finds the elbows and knees. It supplies the walk and run cycles, five-toed feet, four hand shapes, and costume that moves with the body.
+Full figures come from two rigs that share limbs, hands and feet. `src/side.py` draws them in profile and supplies the walk, run and pose-to-pose acting; `src/body.py` draws them facing us. In both, hands and feet can be placed as targets and two-bone inverse kinematics finds the elbows and knees.
+
+![Movement sheet: run cycle, walks, and profile heads](docs/movement_sheet.png)
 
 Each head is built from a face kit (`src/face.py`): almond eyes with lids, irises, catchlights and bags; brows with hair ticks; a broad nose with a shadow plane; cel-shaded full lips that open onto teeth; eye-socket and form shadows; a three-quarter turn that reshapes the jaw. Fifteen expressions are defined (fierce, roar, smug, warm, shock, pain, weak, whisper, sly, fear, resolve, sad, warn, neutral, blink).
 
@@ -179,7 +196,7 @@ Leaf-bladed spears with crimson bindings, Luo and Nandi hide shields, a fly-whis
 
 ## Shots
 
-38 shots, 67.9 s, a cut about every 1.8 s. The table is generated from `src/shots.py`, so the timings match the code. 29 shots are newly staged in v5; 9 keep a close-up or insert animated for an earlier version, on the new sets.
+38 shots, 67.9 s, a cut about every 1.8 s. The table is generated from `src/shots.py`, so the timings match the code. The cuts are the same as v5; 22 shots are re-acted with the side-view figures.
 
 | # | Time (s) | Framing | Words | On screen | Camera |
 |---|---|---|---|---|---|
@@ -197,14 +214,14 @@ Leaf-bladed spears with crimson bindings, Luo and Nandi hide shields, a fly-whis
 | 12 | 21.83-23.57 | FULL, GROUP | So their elders change tactics. | Nandi elders in council round a fire: one raises a finger: an idea | push-in |
 | 13 | 23.57-25.87 | FULL, TRACKING | If they cannot beat him, they will send him a gift: | the bride walks into the Luo homestead with an escort: walks; villagers stare | track with her |
 | 14 | 25.87-26.98 | CU | a beautiful bride. | the bride: turns to us and smiles | push-in |
-| 15 | 26.98-28.49 | TWO-SHOT | The Luo elders warn him: | the short elder scolds the giant: wags a finger up at him; Luanda, arms folded, looks away | slow push |
+| 15 | 26.98-28.49 | TWO-SHOT | The Luo elders warn him: | the short elder scolds the giant: wags a finger up at him; Luanda looks back at him, then turns away | slow push |
 | 16 | 28.49-30.13 | CU | never trust a gift from your enemy. | the elder pleads: open hands close into fists | push-in |
 | 17 | 30.13-31.36 | FULL TWO-SHOT | He marries her anyway. | Luanda and the bride, crowd behind: they raise their joined hands; petals fall | push-in |
 | 18 | 31.36-33.32 | MS | She cooks for him. She sings for him. | the bride at the cooking pot: stirs the pot, then sings | slow push |
 | 19 | 33.32-34.31 | ECU | And she watches. | her eyes: eyes slide sideways | punch-in |
 | 20 | 34.31-36.48 | FULL | Then one season, he falls sick. | Luanda staggers: hand to his chest, knees buckle, he drops | sway, shake on impact |
 | 21 | 36.48-38.18 | ECU | Fever burns through the stone. | Luanda in fever: glowing cracks pulse across his skin | tremor |
-| 22 | 38.18-40.47 | MS TWO-SHOT | He calls her close and whispers his secret: | he lies under a blanket; she kneels and leans in: she cools his brow and bends to listen | push-in |
+| 22 | 38.18-40.47 | MS TWO-SHOT | He calls her close and whispers his secret: | he lies under a blanket; she kneels and leans in: her hand on his chest, she bends to listen | push-in |
 | 23 | 40.47-41.86 | ECU | "My body cannot be cut. | his face: lips move, eyes on her | creep-in |
 | 24 | 41.86-43.67 | CU (reaction) | Treat my shadow, not my body." | the bride; his shadow on the wall: eyes flick to the shadow | drift |
 | 25 | 43.67-47.12 | FULL > INSERT | She takes a knife to his shadow on the wall. And the shadow bleeds. | she cuts his shadow on the wall while he kneels: the blade crosses the shadow; it seeps, then pours | punch-in on 'bleeds' |
@@ -244,7 +261,7 @@ The full table, with expression, action and transition for every shot, is in [`d
 | Effects | 17 ElevenLabs sound effects: spear clangs, a stone crunch, whooshes, a knife slice, drips, a ground thud, a stone rumble, a heartbeat; beds of war drums, cattle lowing, a stampede, a village chant, a hut fire, a bubbling pot, running feet with crickets, and the river. One-shots are aligned so their attack lands on the action frame. |
 | Mix | Each clip is normalised to the same loudness, so a cue's gain is its level against the voice. Beds duck about 5 dB and one-shots about 2 dB under speech. The mix measures **-15.8 LUFS** with a true peak of **-4.7 dBTP**; the voice sits a median 16.1 dB above everything else. Per-cue levels: [`docs/mix_report.md`](docs/mix_report.md). |
 
-**Measured, not listened to.** Audio cannot be heard in this environment, so the mix is checked by numbers. An offline speech recogniser (pocketsphinx) followed the narration through the finished mix, and found nothing that looked like real words in the chant, hooves or cattle clips. That is weak evidence, not a listen. Whether it sounds right is a human judgement.
+**Measured, not listened to.** Audio cannot be heard in this environment, so the mix is checked by numbers. An offline speech recogniser (pocketsphinx) followed the narration through the finished mix, and found nothing that looked like real words in the chant, hooves or cattle clips. That is weak evidence, not a listen. The project owner has since listened to v5 and approved the sound; v6 uses the same track, bit for bit.
 
 **ElevenLabs credits used across all versions:** about 3,800 for voice (two takes for v1, two for v4) and about 290 for sound effects.
 
@@ -253,7 +270,8 @@ The full table, with expression, action and transition for every shot, is in [`d
 ```
 src/        kit.py      ink polygons, fills, textures, hands, locked palette
             face.py     face kit: eyes, brows, nose, lips, ears, form shadows, arms, collarbones, hair ticks
-            body.py     full-figure rig: inverse kinematics, limbs, hands, feet, costume, walk and run
+            side.py     side-view figures: profile heads, walk and run cycles, pose-to-pose acting
+            body.py     front-view figures, plus the limbs, hands and feet both rigs use
             cattle.py   cattle: walk, graze, gallop
             paint.py    brush-stroke repaint and cloud noise
             cast.py     Luanda, the bride, the Luo elder, the Nandi warrior (heads, busts, 15 expressions)
@@ -264,12 +282,13 @@ src/        kit.py      ink polygons, fills, textures, hands, locked palette
             render.py   frame renderer, whips, dissolves, contact sheet
             tighten.py  trim pauses + speed the voice; align.py: remap word times through the edit
             mix.py      final audio mix and its per-cue report
+            movement_sheet.py  the movement sheet in docs/
             design_sheet.py, closeup_test.py   review sheets
 audio/      voiceover.wav, words.json, takeV4.mp3 (raw v4 take), sfx/, final_mix.wav;
             *_v3 and *_v4 files keep the earlier cuts' audio
 docs/       script.txt (v5 script + flags), script_v3.txt, script_v4.txt, mix_report.md, shot_list.md, design_sheet.png, contact_sheet.jpg, stills/
 fonts/      Fredoka Bold (SIL OFL), caption font
-video/      v1-v5 share encodes
+video/      v1-v6 share encodes
 build.sh    rebuild from source
 ```
 
@@ -281,16 +300,16 @@ Requires `python3` with numpy and Pillow, `rsvg-convert` (librsvg) and `ffmpeg`.
 ./build.sh
 ```
 
-It renders all frames on 4 processes, builds the mix and encodes `video/luanda-magere_master.mp4` (CRF 17) and the share copy. The v5 render took about 22 minutes on 4 cores. Set `CEL_CACHE=1` to reuse rasterised set layers from `src/cache/`.
+It renders all frames on 4 processes, builds the mix and encodes `video/luanda-magere_master.mp4` (CRF 17) and the share copy. The v6 render took about 22 minutes on 4 cores. Set `CEL_CACHE=1` to reuse rasterised set layers from `src/cache/`.
 
 To use another voice take: `python3 src/tighten.py <take.mp3> audio/voiceover.wav`, transcribe the raw take into `audio/words_raw.json`, run `python3 src/align.py`, then `./build.sh`. The shot list re-times itself from the new word times.
 
 ## Known limitations
 
-- **The mix has not been heard.** It is measured cue by cue, but whether it sounds right needs a person.
 - **Sources were read as search summaries**, not full pages.
 - **The narration still follows the v4 wording.** A re-recorded second half could follow the recorded tellings more closely, but the ElevenLabs account is out of credits. v5 brings the pictures closer instead.
-- **The figures are rigged, not redrawn by hand.** Heads turn about 30 degrees at most, so running and walking bodies are in profile more than the faces are; there are no back views and no true side profile.
+- **It is still a rig.** Every pose is computed, not drawn by an animator. Figures are either in profile or facing us: there is no three-quarter body and no back view, so a turn is a cut between two drawings.
+- **The ground does not scroll in the running shots.** Grass tufts and dust rush past at running speed, but the painted plain behind them moves far less.
 - **The sets are painted by an algorithm.** Close up, the strokes are more even than a painter's.
 - The Nandi headdress, bead colours and some costume details are design choices, not a documented record.
 
