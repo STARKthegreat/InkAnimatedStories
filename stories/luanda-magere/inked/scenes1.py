@@ -7,7 +7,7 @@ def once(k, f):
     return BGS[k]
 SUNK = lambda: once("dusk", lambda: Plain(DUSK, seed=4, sun_az=(.17, .115), shade=lambda x, z: 5 * np.sin(x * .05 + 1) + (z - 14) * .55))
 RAIDP = lambda: once("raid", lambda: Plain(RAID, seed=8, sun_az=(-.20, .10), trees=11, bushes=560))
-PLAINS = lambda: once("plains", lambda: Plain(GOLDEN, seed=12, sun_az=(.24, .10), trees=10, water=lambda x, z: (-z - 175) * .5 * (z > -560)))
+PLAINS = lambda: once("plains", lambda: Plain(GOLDEN, seed=12, sun_az=(.24, .10), trees=10, water=lambda x, z: (-z - 135 + 10 * np.sin(x * .02)) * .5 * (z > -620)))
 NIGHTP = lambda: once("night", lambda: Plain(NIGHT, seed=5, moon=(.17, .40), stars=True, trees=9, bushes=460))
 VILL = lambda: once("vill", lambda: Plain(VILLAGE, seed=3, sun_az=None, bushes=70, trees=7, keep=lambda x, z: z > -46, huts=sum([hut(x, z, seed=i, door=d) for i, (x, z, d) in enumerate([(-46, -78, .5), (40, -92, -.4), (-4, -150, 0), (96, -140, -.6), (-112, -150, .6)])], [])))
 NG = (.62, .70, 1.02)                                           # moonlight on a figure
@@ -29,7 +29,7 @@ def s1(t, c):
 def s2(t, c):
     k = ease(t, 0, 1.75); s = ease(t, .1, 1.5); a = Act(actor("luanda"), 0, 0, 14); a.torso(.45, .25 - .15 * s, 0, (0, -6, 3), (-4 * s, 8, -3), (10 - 20 * s, -10 + 4 * s, 0)); a.stand(.55, .5, 18)
     c1, d1 = a.grip("L", (.62, -.18 + .05 * s, .42), (.05, 1, .04), (1, .1, .2), pole=(1, -.6, -.6), flip=1); a.grip("R", (.50, -.52, .45), (0, 1, .1), (-.2, .1, 1), pole=(1, -.5, -.7), flip=-1); a.done(); hs = a.p.P["wrist.R"]; sh = shield(hs + a.F @ np.array([-.55, .1, 1.35]), a.F @ np.array([-.35, .06, 1]), a.F @ np.array([.10, 1, .03]), "luo", 9.4, 2.35, 1.0)
-    cam = Cam((-3.2 + 1.3 * k, -7.0 + .3 * k, 17.5 + 3.2 * k), (.2, -4.2 + 6.6 * k, 0), 54, roll=3 - 3 * k); base = GROUND; tail = c1 * [1, 0, 1] + [0, base, 0] - d1 * [1, 0, 1] * 8
+    cam = Cam((-3.2 + 1.3 * k, -7.0 + .3 * k, 17.5 + 3.2 * k), (.05, -4.2 + 6.6 * k, 0), 61, roll=3 - 3 * k); base = GROUND; tail = c1 * [1, 0, 1] + [0, base, 0] - d1 * [1, 0, 1] * 8
     e = dict(lid=.34, knit=.9 - .5 * s, brow=-.02, smile=-.5 + 1.0 * s, smirk=.9 * s, arch=(0, .9 * s), wide=1.1, look=(0, -.3), stretch=.03)
     return dict(cam=cam, bg=lambda cam: SUNK().render(cam, focus=20, blur=.8, t=t), light=LOW, shadow=dict(blur=4), items=[Fig("luanda", a, e, extra=[spear_mesh(c1 - d1 * (c1[1] - base) / d1[1], c1 + d1 * 6.4, r=.11, blade=3.6, bw=.6), sh], sway=(.10 * math.sin(t * 3), -.15), sdir=(-.5, 1, .9))])
 
@@ -46,10 +46,10 @@ def s3(t, c):
 @shot(4)
 def s4(t, c):
     k = t / 1.75; it = []
-    for i, (x, z, yaw, co, g, d) in enumerate([(-3.0, 9, 42, 0, .95, .0), (9, -9, -70, 1, .1, 2.2), (-13, -24, 80, 3, 1., 1.2), (7, -40, 100, 2, .0, 2.8), (24, -34, -95, 4, .9, 0), (-26, -52, 60, 5, .3, 1.), (2, -66, 85, 1, 1., 0)]):
-        gr = g * (.9 + .1 * math.sin(t * 2 + i)); it.append(Cow(cow.cow_walk(d * t + i * 1.7, x, z, yaw, gr, t, i), co, i, blur=max(0, (-z - 30) * .035)))
-    h = Act(actor("man_b"), 17.0, -20, -28); h.torso(.5, .1, 0, (0, 0, -3), (4, -4, 3), (2, 24 - 10 * k, 4)); h.foot("L", .1, 0, 14); h.foot("R", .1, .2, 24); c1, d1 = h.grip("R", (.35, -.12, .55), (0.05, 1, .02), (-.3, .2, 1), flip=-1); h.hand("L", (.30, -.80, .25), curl=30); h.done(); it.append(Fig("man_b", h, dict(lid=.4, smile=.4, look=(.3, 0)), extra=[tube([c1 - d1 * (c1[1] - GROUND), c1 + d1 * 5], .11, "wood", "spear")], sway=(0, 0)))
-    cam = Cam((-6 + 5 * k, -.6 + .5 * k, 44), (3 + 1.5 * k, 1.8, -10), 44); return dict(cam=cam, bg=lambda cam: PLAINS().render(cam, focus=34, blur=.55, t=t), light=(-.55, .5, -1.), shadow=dict(blur=3, dark=.55), items=it)
+    for i, (x, z, yaw, co, g, d) in enumerate([(-9.5, -4, 78, 0, .95, .0), (13.5, -26, -80, 1, .1, 2.2), (-13, -40, 84, 3, 1., 1.2), (6, -62, 100, 2, .0, 2.8), (33, -56, -95, 4, .9, 0), (-32, -74, 70, 5, .3, 1.), (-6, -96, 85, 1, 1., 0)]):
+        gr = g * (.9 + .1 * math.sin(t * 2 + i)); it.append(Cow(cow.cow_walk(d * t + i * 1.7, x, z, yaw, gr, t, i + 2), co, i + 2, blur=max(0, (-z - 40) * .03)))
+    h = Act(actor("man_b"), 8.2, 2, -16); h.torso(.5, .1, 0, (0, 0, -3), (4, -4, 3), (2, 26 - 14 * k, 4)); h.foot("L", .1, 0, 14); h.foot("R", .1, .2, 24); c1, d1 = h.grip("R", (.35, -.12, .55), (0.05, 1, .02), (-.3, .2, 1), flip=-1); h.hand("L", (.30, -.80, .25), curl=30); h.done(); it.append(Fig("man_b", h, dict(lid=.4, smile=.6, look=(.4, 0)), extra=[tube([c1 - d1 * (c1[1] - GROUND), c1 + d1 * 5], .11, "wood", "spear")], sway=(0, 0)))
+    cam = Cam((-.5 + 3.5 * k, 9.5 + 1.5 * k, 44), (2.2 + 1 * k, -.6, -10), 44); return dict(cam=cam, bg=lambda cam: PLAINS().render(cam, focus=42, blur=.5, t=t), light=(-.55, .5, -1.), shadow=dict(blur=3, dark=.55), items=it)
 
 # ---------------------------------------------------------------- 5 "the Luo and the Nandi raid each other's cattle."
 @shot(5)

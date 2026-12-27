@@ -87,7 +87,9 @@ def dance(actor, x, z, yaw, t, seed=0, up=1., jump=.0):
 
 _W = None
 def say(T, amt=1.):
-    """Mouth opening 0..1 for the narrator's words at film time T: opens on each syllable."""
+    """Mouth opening for the narrator's words at film time T, softened over a few frames so the jaw never flickers."""
+    return sum(w * _say(T + d, amt) for d, w in ((-.10, .12), (-.067, .2), (-.033, .24), (0, .2), (.033, .14), (.067, .1)))
+def _say(T, amt):
     global _W
     if _W is None: _W = [(w["s"], w["e"], w["w"]) for w in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio", "words.json")))]
     for a, b, w in _W:
