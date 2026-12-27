@@ -139,7 +139,7 @@ PRED = {
 def beard(R, hc):
     """Luanda's boxed beard: jaw, chin and moustache, up to a line in front of the ears."""
     x, y, z = np.abs(R[:, 0]), R[:, 1] - hc[1], R[:, 2] - hc[2]; j = .012 * np.sin(R[:, 0] * 31 + R[:, 2] * 17) + .01 * np.sin(R[:, 1] * 47)
-    side = (z < .62) & (z > .02) & (y < .45) & (y > -1.4) & (x > .42)
-    top = np.where(z > .5, -.33 - .55 * np.clip((.5 - x) / .5, 0, 1) ** .8 + .0 * z, -.05); low = (y < -.33 + .5 * np.clip((x - .42) / .3, 0, 1) + j) & (z > -.05)
+    u = np.clip((z - .12) / .62, 0, 1); cheek = np.maximum(.33 - .68 * u * u * (3 - 2 * u), -.33) + j      # sideburn, then one soft curve down to the moustache
+    back = -.05 + .03 * np.sin(y * 9); jaw = -1.12 - .25 * (z - .6) + .62 * np.clip((.42 - z) / .5, 0, 1) ** 1.8 + 1.5 * j   # rounds up at the jaw's corner
     lipgap = ((x / .33) ** 4 + ((y + .52) / .17) ** 4 < 1); mous = (x < .40) & (y < -.265 - .10 * x + .3 * j) & (y > -.335 - .30 * x)
-    return ((low & ~lipgap) | mous | (side & (y < .3 + j) & (z < .45))) & (z > -.1) & (y > -1.12 - .25 * (z - .6))
+    return (((y < cheek) & ~lipgap) | mous) & (z > back) & (y > jaw)
