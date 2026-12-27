@@ -28,11 +28,13 @@ s1.off = np.array([2.0, 7.1, 6.2])                                # where the ne
 def s2(t, c):
     p = .5 - .5 * math.cos(2 * math.pi * (t / .74 + .12)); slip = spring(t - 1.5, 2.4, 5.)                      # three long pulls
     a = Act(actor("baraka"), -2.0, 0, -72); a.torso(.2 * slip, 2.3 + .7 * p, -2.6 - 1.3 * p, (-10, 0, 0), (-24 - 14 * p, 10 * p - 12, 2), (12 + 4 * p, 40 - 8 * p, 3 * slip)); a.foot("L", .5, 3.0, 12).foot("R", .6, -1.0, 30)
-    d = nrm(np.array([-1., -.42, .22])); h = a.shoulder("L") * .5 + a.shoulder("R") * .5 + np.array([-5.4 + 1.9 * p, -2.2 + .5 * p, 1.6]); a.grip("L", h + d * 1.5, d, (.2, .9, .4), pole=(1.3, -.5, .1), flip=1, world=True); a.grip("R", h - d * 1.3, d, (.2, .9, .4), pole=(1, -.5, -.6), flip=-1, world=True); a.done()
+    d = nrm(np.array([-1., -.42, .22])); h = a.shoulder("L") * .5 + a.shoulder("R") * .5 + np.array([-5.4 + 1.9 * p, -2.2 + .5 * p, 1.6]); k_ = 1.5 * a.F @ np.array([0, .1, -1.])
+    for S, u in (("L", 1.5), ("R", -1.3)): a.fist(S, (0, 0, 0), (1.2, -.6, -.1), (-.15, -.35, 1), (.55, .85, .2), w=h + d * u + k_)          # the cord runs through both fists
+    a.done()
     k = t / dur(2); loc, _ = shake("INVESTIGATION", t); cam = Cam(np.array([-1.6 + 1.0 * k, .2, 29.5 - 3.5 * k]) + loc * .5, (-1.0, 1.7, 0), 45, roll=4 - 5 * k)
     e = dict(knit=1.1, brow=-.02, teeth=1., open=.06 + .10 * p, wide=1.2, squint=(.25 * p, .1 * p), lid=.2, look=(-.5, -.5), sweat=.8, st=t * 2, puff=.4 * p, stretch=-.04 + .08 * p)
     return dict(cam=cam, bg=lambda cam: beach().render(cam, focus=24, blur=.9, t=t), light=(.35, .7, .9), shadow=dict(blur=5, dark=.5, col="#0b1830"),
-                items=[Fig("baraka", a, e, grade=NIGHT_ON, sdir=(-.5, .8, .8), extra=[cord(h - d * 4.6 - [0, .8, 0], h + d * 24, -.3)]), Obj([boat((12, 0, -19), -30)], grade=NIGHT_ON, blur=2.)])
+                items=[Fig("baraka", a, e, grade=NIGHT_ON, sdir=(-.5, .8, .8), extra=[cord(h + d * .9, h + d * 24, -.3)]), Obj([boat((12, 0, -19), -30)], grade=NIGHT_ON, blur=2.)])
 
 # ---------------------------------------------------------------- 3 "He has caught the moon."
 @shot(3)
