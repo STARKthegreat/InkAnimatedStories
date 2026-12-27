@@ -46,7 +46,7 @@ def weep(look, x, z, yaw, t, how="face", down=0., **k):
         for S, sx in (("L", 1), ("R", -1)): p = a.p.solve().at("head", (sx * .42, -.62, 1.42)); a.hand(S, (0, 0, 0), (.9, -.8, .1), (-.16, 1, -.12), (.25, .1, 1), (10, 12, 14, 18), 3, (8, 4), w=p - a.F @ np.array([0, .25, 0]))
     elif how == "chest": a.hand("L", (-.18, -.30, .42), (1, -.7, 0), (-.9, .5, .1), (.1, .3, 1), 22, 3, (12, 4)).hand("R", (-.10, -.42, .46), (1, -.7, 0), (-.9, .4, .1), (.1, .3, 1), 22, 3, (12, 4))
     else: a.hand("L", (.12, -.86, .30), curl=24).hand("R", (.12, -.86, .30), curl=24)
-    a.done(); return Fig(look, a, dict(lid=1.1 if i % 2 else .75, knit=-1., brow=.03, smile=-.75, open=.10 + .16 * sb * (i % 3 == 0), teeth=.15 * (i % 3 == 0), tear=.8, st=t, sweat=.5, look=(0, -.5)), sk=f"w{look}{x}", extra=[cape(a, dict(elder="ash", elder2="tan")[look], t, 10.)] if look in ("elder", "elder2") else [], **k)
+    a.done(); return Fig(look, a, dict(lid=1.1 if i % 2 or i == 0 else .75, knit=-1., brow=.075, smile=-.75, open=.10 + .20 * sb * (i % 3 == 0), teeth=.15 * (i % 3 == 0), tear=.8, st=t, sweat=.5, look=(0, -.5)), sk=f"w{look}{x}", extra=[cape(a, dict(elder="ash", elder2="tan")[look], t, 10.)] if look in ("elder", "elder2") else [], **k)
 def drop(a, d):
     """Lower a finished pose by d, feet, hands and all."""
     p = a.p; p.root = p.root - [0, d, 0]; v = np.array([0, d, 0]); p.legs = {S: (f - v, q, R) for S, (f, q, R) in p.legs.items()}; p.arms = {S: (f - v, q, R) for S, (f, q, R) in p.arms.items()}; return a
@@ -158,7 +158,7 @@ def s9(t, c):
 
 # ---------------------------------------------------------------- 10 "And the rain comes. Drops hit"
 _r = np.random.default_rng(8)
-DROPS = [(.31, -.75, 2.6), (.74, 1.25, 1.2), (1.02, -1.15, .5), (1.18, .35, 3.1)] + [(1.30 + 1.0 * (i / 70) ** .62 * 1.0, _r.uniform(-4.5, 4.5), _r.uniform(-7, 4.4)) for i in range(70)]
+DROPS = [(.31, -.75, 2.6), (.74, 1.25, 1.2), (1.02, -1.15, .5), (1.18, .35, 3.1)] + [(1.30 + 1.0 * (i / 46) ** .62 * 1.0, _r.uniform(-4.5, 4.5), _r.uniform(-7, 4.4)) for i in range(46)]
 def wet_spots(im, cam, t, col="#4a2a2c"):
     lay = np.zeros((H, W), np.float32); th = np.linspace(0, 2 * np.pi, 22, endpoint=False)
     for i, (t0, x, z) in enumerate(DROPS):
@@ -174,12 +174,12 @@ def fallers(im, cam, t):
         if -.16 < u < 0: q = cam.proj(np.array([[x, GROUND + 46 * -u, z]]))[0]; s = .20 * cam.f / q[2]; P = catmull(np.array([(0, -2.9), (.55, -.7), (.80, .45), (0, 1.2), (-.80, .45), (-.55, -.7)]) * s, 5, closed=True) + q[:2]; out(P, (.95, .86, .74), max(2, int(s * .22))); cv2.ellipse(im, (int(q[0] - s * .25), int(q[1] + s * .2)), (max(1, int(s * .16)), max(1, int(s * .34))), 10, 0, 360, (1, 1, 1), -1, cv2.LINE_AA)
         if 0 <= u < .34:
             im = ring3(im, cam, x, z, .2 + 2.4 * u, .05, .8 * (1 - u / .34), (.80, .90, .97)); g = np.random.default_rng(i + 50); a = u / .34
-            for j in range(9): an = j * .70 + g.random(); rr = (.25 + 1.0 * a) * g.uniform(.7, 1.2); h = 1.5 * math.sin(math.pi * min(1, a * 1.05)) * g.uniform(.6, 1.1); q = cam.proj(np.array([[x + rr * math.cos(an), GROUND + h, z + rr * math.sin(an)]]))[0]; s = .085 * cam.f / q[2] * (1 - .5 * a); P = np.c_[np.cos(np.linspace(0, 5.6, 9)), 1.25 * np.sin(np.linspace(0, 5.6, 9))] * s + q[:2]; out(P, tuple(np.array(bgr("#dba869" if j % 3 else "#dfeaf6")) / 255.), max(1, int(s * .28)))
+            for j in range(6): an = j * 1.05 + g.random(); rr = (.25 + 1.0 * a) * g.uniform(.7, 1.2); h = 1.5 * math.sin(math.pi * min(1, a * 1.05)) * g.uniform(.6, 1.1); q = cam.proj(np.array([[x + rr * math.cos(an), GROUND + h, z + rr * math.sin(an)]]))[0]; s = .062 * cam.f / q[2] * (1 - .5 * a); P = np.c_[np.cos(np.linspace(0, 5.6, 9)), 1.25 * np.sin(np.linspace(0, 5.6, 9))] * s + q[:2]; out(P, tuple(np.array(bgr("#b98a5e" if j % 2 else "#cfe2f4")) / 255.), max(1, int(s * .20)))
     return im
 @shot(10)
 def s10(t, c):
-    k = t / dur(10); g = ease(t, .9, 2.2); lk = np.array([.35, .40, .62]) if 0 else None; gr = tuple(lerp((1, 1, 1), (.70, .74, .92), g)); rg = np.array([.15, GROUND + .62, 1.9]); n = nrm(np.array([.35, .62, .72])); wob = 0.
-    it = [sinkhole((.1, -1.6), 4.0, .15, tilt=.35, seed=5, heave=.55, grade=gr), Obj([beadring(rg, n, .80, .165)], lw=1.05, grade=gr), Obj(clods((.1, -1.0), 2.8, 6.0, 12, 3), grade=gr, lw=.9)]; it[0].group = None
+    k = t / dur(10); g = ease(t, .9, 2.2); lk = np.array([.35, .40, .62]) if 0 else None; gr = tuple(lerp((1, 1, 1), (.70, .74, .92), g)); rg = np.array([.10, GROUND + .42, 2.3]); n = nrm(np.array([.16, .90, .42])); wob = 0.
+    it = [sinkhole((.1, -1.6), 4.0, .15, tilt=.35, seed=5, heave=.55, grade=gr), Obj([beadring(rg, n, .80, .15)], lw=1.05, grade=gr), Obj(clods((.1, -1.0), 2.8, 6.0, 12, 3), grade=gr, lw=.9)]; it[0].group = None
     cam = Cam((1.6 - 1.5 * k, -1.2 - .9 * k, 11.8 - 1.7 * k), (.1 + .1 * k, -7.9, .2), 40, roll=-4 + 5 * k)
     def pre(im, cam): im = wet_spots(crackle(im, cam, (.1, -1.6), cell=2.6, w=.12, seed=9, reach=26), cam, t); return im * (1 - g[None, None, None] * (1 - np.array([.88, .70, .62], np.float32))) if 0 else im * (np.array([.92, .72, .66], np.float32) * g + (1 - g))
     return scene(cam, it, "dry", t, 11, .9, pre=pre, light=(-.35 - .2 * k, .75, .4), post=lambda im, cam: rain(fallers(im, cam, t), t, .75 * ease(t, 1.35, 2.3), .10, near=False) if t > 1.3 else fallers(im, cam, t)) | dict(shadow=dict(blur=4, dark=.5 * (1 - .7 * g)))
@@ -198,8 +198,8 @@ def wet_face(t): return dict(sweat=1., st=t * 5.)
 @shot(12)
 def s12(t, c):
     k = ease(t, 0, dur(12)); up = ease(t, 2.20, 2.65); cl = ease(t, 1.45, 1.75); bl = max(math.exp(-((t - 1.18) / .055) ** 2), math.exp(-((t - 2.28) / .06) ** 2)); br = .07 * math.sin(t * 2.6); a = Act(actor("warrior"), 0, 0, -7); a.torso(.08 * math.sin(t * 1.1), -br, 0, (0, 0, 0), (3 - 3 * up, -4, 0), (18 - 17 * up, -4 + 9 * up, -3 + 3 * up)); a.stand(.3)
-    hd = np.array([.15, 4.95 + .4 * up - .12 * cl, 4.0]); a.hand("R", (0, 0, 0), (.9, -1, -.1), lerp((.55, .55, .70), (.35, .80, .45), cl), lerp((.35, -.8, .55), (.65, -.1, .75), cl), (22 + 40 * cl, 26 + 40 * cl, 30 + 38 * cl, 36 + 34 * cl), 3 * (1 - cl), (24 + 14 * cl, 12 + 12 * cl), w=hd).fist("L", (.28, -.86, .12)); a.done(); pr = a.p.P["finger2-2.R"] * .5 + a.p.P["finger3-1.R"] * .3 + a.p.P["finger1-3.R"] * .2
-    ring_ = beadring(pr - a.F @ np.array([.05, .66, -.10]), a.F @ np.array([.35 + .1 * math.sin(t * 3), .12, 1.]), .60, .125); e = dict(lid=.44 - .14 * up + .9 * bl, look=(-.15 * (1 - up), -.85 * (1 - up) + .02), knit=.30 + .60 * cl - .10 * up, brow=.0, smile=-.45, low=.15, crease=.25 * cl, sneer=0, **wet_face(t))
+    hd = np.array([-.35 + .2 * k, 4.95 + .45 * up + .1 * cl, 3.5]); u_ = a.F @ nrm(np.array([.10 * math.sin(t * 2.2), 1, .12])); a.grip("R", hd, a.F @ X, a.F @ np.array([.10, -.18, 1.]), pole=(.8, -1, -.1), flip=1, world=True, curl=(52 + 18 * cl, 56 + 18 * cl, 60 + 18 * cl, 64 + 18 * cl), thumb=(30 + 12 * cl, 20 + 8 * cl))
+    a.fist("L", (.28, -.86, .12)); a.done(); ring_ = beadring(hd + u_ * .66, a.F @ nrm(np.array([.25 + .12 * math.sin(t * 2.6), -.10, 1.])), .62, .125); e = dict(lid=.44 - .14 * up + .9 * bl, look=(-.15 * (1 - up), -.85 * (1 - up) + .02), knit=.30 + .60 * cl - .10 * up, brow=.0, smile=-.45, low=.15, crease=.25 * cl, sneer=0, **wet_face(t))
     it = [Fig("warrior", a, e, grade=WET, shadow=False, sdir=(.5, 1., .7), extra=[ring_], sway=(.05 * math.sin(t * 2.2), -.05))] + [weep(l, x, z, y, t, h, blur=3.8, grade=WET, shadow=False) for l, x, z, y, h in [("aunt", -6.4, -13, 18, "face"), ("uncle", 6.4, -14, -16, "bow"), ("neighbour", 11, -18, -18, "face"), ("father", -11.5, -18, 18, "chest")]]
     cam = Cam((1.5 - 1.5 * k, 7.0 + .5 * k, 15.8 - 3.0 * k), (-.05, 7.7 + .45 * k, 0), 41, roll=2 - 2 * k); return scene(cam, it, "storm", t, 13, 1.15, pre=lambda im, cam: im, post=lambda im, cam: rain(im, t, 1., .12, 2))
 

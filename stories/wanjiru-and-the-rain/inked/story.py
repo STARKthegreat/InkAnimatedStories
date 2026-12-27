@@ -4,7 +4,7 @@ from inkedkit import *
 from inkedkit import captions as _cap
 
 CUTS = [0, 54, 107, 188, 225, 265, 342, 399, 467, 551, 621, 672, 768, 844, 889, 941, 991, 1036, 1125, 1170, 1239]      # first frame of every shot in v2, then the end
-CAPY = {9: 1640}                                                        # caption height for a shot, where 1475 would cover something
+CAPY = {9: 1640, 12: 1690}                                                        # caption height for a shot, where 1475 would cover something
 story(os.path.dirname(os.path.abspath(__file__)), "How One Song Brought Wanjiru Back From the Earth", cuts=[c / 30 for c in CUTS], whip={4, 6, 10, 11, 18}, dissolve={19, 20},
       captions=[CAPY.get(n, 1475) for n in range(1, 21)], words="audio/words.json", sound="../audio/final_mix.wav", font="../fonts/fredoka700.woff")
 
