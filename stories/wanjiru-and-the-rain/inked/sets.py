@@ -72,14 +72,14 @@ class Unseen(Obj):
     def draw(s, *a, **k): return None
 def ground_lid(c, R_):
     """Unseen ground round a pit of radius R_: hides what is under it, with a step down so the broken plates still show."""
-    th = np.linspace(0, 2 * np.pi, 48, endpoint=False); P = [(R_, -.08), (R_, -.8), (R_ * 1.2, -.8), (R_ * 1.2, 0)] + [(R_ * 1.2 + q, 0) for q in (2., 5., 9., 14., 30.)]; V = np.array([(c[0] + r * math.sin(a), GROUND + y, c[1] + r * math.cos(a)) for r, y in P for a in th]); T = tris([[j * 48 + i, j * 48 + (i + 1) % 48, (j + 1) * 48 + (i + 1) % 48, (j + 1) * 48 + i] for j in range(len(P) - 1) for i in range(48)])
+    th = np.linspace(0, 2 * np.pi, 48, endpoint=False); P = [(R_, -.04), (R_, -.8), (R_ * 1.2, -.8), (R_ * 1.2, 0)] + [(R_ * 1.2 + q, 0) for q in (2., 5., 9., 14., 30.)]; V = np.array([(c[0] + r * math.sin(a), GROUND + y, c[1] + r * math.cos(a)) for r, y in P for a in th]); T = tris([[j * 48 + i, j * 48 + (i + 1) % 48, (j + 1) * 48 + (i + 1) % 48, (j + 1) * 48 + i] for j in range(len(P) - 1) for i in range(48)])
     return Unseen([Mesh(V, T, np.zeros(len(T), int), "prop")], at=(c[0], GROUND, c[1]), shadow=False, group="pit")
 def sinkhole(c, R_=4.2, D=2.4, tilt=1., wet=False, seed=3, t=0., grade=None, heave=0., slabs=13):
     """A funnel of loose soil ringed by broken plates of earth that tip inwards. heave > 0 lifts the middle instead."""
     r = np.random.default_rng(seed); base, dk, lt = (("mud", "mud_d", "mud_l") if wet else ("soil", "soil_d", "soil_l")); nth, nr = 60, 15; V = []; cx, cz = c; ph = r.uniform(0, 6.3, 4)
     for i in range(nr):
         q = (i / (nr - 1)) ** .9
-        for k in range(nth): a = 2 * math.pi * k / nth; rr = R_ * q * (1 + .06 * math.sin(3 * a + ph[0]) + .04 * math.sin(7 * a + ph[1])); y = -D * (1 - q) ** 1.05 + heave * math.exp(-(q / .45) ** 2) + .10 * math.sin(9 * a + 14 * q + ph[2]) * (1 - q) * min(1, D + heave) - .06; V.append((cx + rr * math.sin(a), GROUND + y, cz + rr * math.cos(a)))
+        for k in range(nth): a = 2 * math.pi * k / nth; rr = R_ * q * (1 + (.06 * math.sin(3 * a + ph[0]) + .04 * math.sin(7 * a + ph[1])) * (1 - q ** 6)); y = -D * (1 - q) ** 1.05 + heave * math.exp(-(q / .45) ** 2) + .10 * math.sin(9 * a + 14 * q + ph[2]) * (1 - q) * min(1, D + heave) - .06; V.append((cx + rr * math.sin(a), GROUND + y, cz + rr * math.cos(a)))
     T = tris([[i * nth + k, i * nth + (k + 1) % nth, (i + 1) * nth + (k + 1) % nth, (i + 1) * nth + k] for i in range(nr - 1) for k in range(nth)]); m = Mesh(np.array(V), T, np.full(len(T), ID[dk]), "prop", border=False); m.A = np.array(V) - [cx, GROUND, cz]
     def paint(a): rr = np.hypot(a[:, 0], a[:, 2]) / R_; th = np.arctan2(a[:, 0], a[:, 2]); n = np.sin(rr * 26 + 3 * np.sin(th * 5) + t * 5) + .7 * np.sin(th * 17 + rr * 9); return np.where(n > 1.15, ID[base], ID[dk])
     m.paint = paint; m.edges = [] if heave else [ID[base]]; o = [weld(m)]; an = np.linspace(0, 2 * math.pi, slabs, endpoint=False) + r.uniform(-.12, .12, slabs)

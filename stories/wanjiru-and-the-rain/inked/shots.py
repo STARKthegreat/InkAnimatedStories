@@ -2,7 +2,7 @@
 from inkedkit import *
 from sets import *
 from creatures import *
-from inkedkit import faces
+from inkedkit import faces, mh
 
 faces.EX0["trail"] = 1.                                            # tears leave a wet track and roll
 
@@ -58,7 +58,7 @@ def scene(cam, items, mood, t, focus, blur=.8, light=DRY, pre=None, post=None, *
 def s1(t, c):
     k = t / dur(1); s = 8.6 + 1.5 * ease(t, 0, 1.7) + .10 * math.sin(t * 9); a = Act(actor("wanjiru"), 0, 2.6, 0, lift=-s); q = math.sin(t * 5.2); a.torso(.22 * q, 0, 0, (0, 0, 0), (-4 + 3 * q, 9 * q, 4 * q), (-12, -8 * q, -6 * q))
     a.hand("L", (.50 + .10 * q, .60 + .06 * math.sin(t * 7), .40), (1, -.3, -.2), (.30 + .2 * q, 1, .25), (.25, .15, -1), 12 + 6 * q, 9, (10, 4)).hand("R", (.44 - .10 * q, .40 - .08 * q, .58), (1, -.4, -.2), (.20 - .2 * q, 1, .35), (.2, .25, -1), 14 - 6 * q, 9, (10, 4)); a.stand().done()
-    it = [Sunk("wanjiru", a, dict(pop=(.55, .55), brow=.09, knit=-.8, open=.26 + .16 * math.sin(t * 6), smile=-.45, lid=.10, look=(.1 * q, .15)), soil=2.6), sinkhole((0, 2.6), 4.3, 2.3, t=t), ground_lid((0, 2.6), 4.3)]
+    it = [Sunk("wanjiru", a, dict(pop=(.55, .55), brow=.09, knit=-.8, open=.26 + .16 * math.sin(t * 6), smile=-.45, lid=.10, look=(.1 * q, .15)), soil=1.7), sinkhole((0, 2.6), 4.3, 2.3, t=t), ground_lid((0, 2.6), 4.3)]
     it += [sing(*q_, t) if len(q_) == 4 else sing(*q_[:4], t, q_[4], **(q_[5] if len(q_) > 5 else {})) for q_ in [("aunt", -8.0, -6.5, 34), ("youth", -3.9, -10, 14, "raise"), ("elder", 4.3, -9.5, -16, "sway"), ("neighbour", 8.4, -6.0, -36), ("uncle", .3, -14, 0, "raise"), ("father", 11.0, -13.5, -26), ("girl", -11.0, -12.0, 30)]]
     cam = Cam(np.array([-2.4 + 2.2 * k, 3.2 - .9 * k, 27.5 - 2.4 * k]) + shake("INVESTIGATION", t)[0] * .4, (0, -.2 - .3 * k, 0), 48, roll=-2 + 2 * k); pf = [(3.4 * math.sin(i * 2.4), 2.6 + 3.4 * math.cos(i * 2.4), (t * 1.3 + i * .17) % 1.0, i) for i in range(5)]
     return scene(cam, it, "dry", t, 23, .7, pre=lambda im, cam: dust(crackle(im, cam, (0, 2.6)), cam, pf, "#e8bd86"))
@@ -137,6 +137,8 @@ def s8(t, c):
     go = 1.42; d = 8.8 * (min(t, go) - .5 * max(0, min(t, go) - 1.05) ** 2 / .37 * .9); op = ease(t, 1.45, 2.0); fall = ease(t, 1.62, 2.27); wob = math.sin(t * 13) * ease(t, 1.5, 1.8); z0 = -13.; P = np.array([0, z0 + d])
     a = walk(actor("wanjiru"), d, 0, z0, 0, step=5.6, heavy=.7, arms=False, head=(13 + 5 * op, 6 * math.sin(t * 2), 0)); w = math.sin(2 * math.pi * a.p.ph); u = ease(t, 1.5, 1.72)
     for S, sg in (("L", 1), ("R", -1)): a.hand(S, lerp((.20, -.84, .10 - .22 * w * sg), (.86, .06 + .16 * wob * sg, .20), u), (1, -.4, -.4), lerp((0, -1, .3), (.9, .15, .4), u), lerp((1, 0, .1), (0, 1, 0), u), 18 - 8 * u, 4 + 6 * u, (14, 5))
+    b = Act(actor("wanjiru"), 0, z0 + d, 0); b.stand(); h = ease(t, 1.02, 1.44)       # the last step brings her feet together
+    for S in "LR": (f, q_, R), (f1, _, R1) = a.p.legs[S], b.p.legs[S]; a.p.legs[S] = (lerp(f, f1, h) + [0, .55 * math.sin(math.pi * h) * (S == "R"), 0], q_, R @ mh.slerp(R.T @ R1, h))
     drop(a, 1.9 * fall); a.done(); it = [Sunk("wanjiru", a, dict(lid=.38 - .24 * u, pop=(.35 * u, .35 * u), brow=.10 * u, knit=-.7, look=(0, -.25 - .55 * u), open=.30 * u, smile=-.3, tear=.4, st=t), soil=.9 * op + .35, group="pit" if t > 1.46 else None)] + crowd_dry(t, .8, -15.)
     if t > 1.46: it += [sinkhole(P, 1.9 + 2.1 * op, .3 + 1.4 * op, tilt=.2 + .8 * op, t=t), ground_lid(P, 1.9 + 2.1 * op)]
     k = t / dur(8); cam = Cam(np.array([3.6 - 3.0 * k, -2.6 + 4.4 * ease(t, .6, 2.1), 24.0 - 2.4 * k]) + jitter(t, [1.47, 1.9], .20), (.2, .9 - 1.6 * ease(t, .9, 2.1), P[1] * .5 - 1), 46, roll=2.5 - 3 * k); fr = 26 * ease(t, 1.40, 2.05)
@@ -150,7 +152,7 @@ def s9(t, c):
     a = Act(actor("wanjiru"), 0, 0, 0, lift=-(s + D)); a.torso(.25 * q * (1 - b3), 0, .2 * j, (0, 0, 0), (6 * b1 - 10 * b2 - 2 * b3 + 5 * j, 8 * q * (1 - b3), 4 * q * (1 - b3)), (10 - 14 * b2 - 14 * calm, -8 * q * (1 - calm), -5 * q * (1 - calm)))
     for S, sg in (("L", 1), ("R", -1)): a.hand(S, lerp(lerp(lerp((.84, .02 + .12 * q * sg, .24), (.52, -.38 + .08 * q * sg, .62), b1), (.62, .10 + .10 * q * sg, .58), b2), (.20, .62 + .05 * q * sg, .52), b3), (1, -.3, -.4), lerp(lerp((.9, .2, .4), (.45, -.15, .9), b1), (.15, 1, .25), b3), lerp(lerp((0, 1, 0), (0, 1, .1), b1), (.3, .1, -1), b3), 10 + 6 * q * sg, 9, (12, 4))
     a.stand().done(); e = dict(pop=(.7 * (1 - calm), .7 * (1 - calm)), brow=.09, knit=-.9, lid=.08 + .50 * calm, look=(.2 * q * (1 - calm), -.5 * (1 - b1) + .1 * b2 + .7 * calm), open=(.18 + .22 * max(0, j) + .20 * b2) * (1 - .8 * calm), smile=-.45 + .3 * calm, tear=.8, st=t)
-    it = [Sunk("wanjiru", a, e, soil=D + .3), sinkhole((0, 0), 4.4 + .5 * b2, D, t=t), ground_lid((0, 0), 4.4 + .5 * b2)] + crowd_dry(t + 2.3, 2.2, -8.); k = t / dur(9)
+    it = [Sunk("wanjiru", a, e, soil=D * .75), sinkhole((0, 0), 4.4 + .5 * b2, D, t=t), ground_lid((0, 0), 4.4 + .5 * b2)] + crowd_dry(t + 2.3, 2.2, -8.); k = t / dur(9)
     cam = Cam(np.array([-2.6 + 3.4 * k, 4.4 - 1.8 * b2 - 1.6 * b3, 26.0 - 4.6 * ease(t, .2, 2.7)]) + jitter(t, beat, .16), (0, 1.4 - 1.9 * b1 - 1.4 * b2 - 1.7 * b3, 0), 46, roll=-2 + 3 * k); pf = [(4.0 * math.sin(i * 1.9), 3.8 * math.cos(i * 1.9), t - beat[i % 3] - .04 * (i // 3), i) for i in range(15)]
     return scene(cam, it, "dry", t, 21, .8, pre=lambda im, cam: dust(crackle(crackle(im, cam, amt=.75), cam, (0, 0), 1., 26, 2.6, 9, "#24141a", .30, 90., grow=lambda r: max(.2, 1 - r / 26)), cam, pf, "#e8bd86"))
 
@@ -246,10 +248,10 @@ def s15(t, c):
     a = Act(actor("wanjiru_mud"), 1.8, 0, -34, lift=lift); a.torso(-.3 * pull, 0, .2 * pull, (0, 0, 0), (16 * (1 - out) + 5 * q - 4 * out - 2 * br, -10 * (1 - out), -3), (-6 - 12 * out + 3 * br, 6 + 8 * out, 4)); b = Act(actor("warrior"), -4.6, -.4, 62); b.torso(0, .9 + .6 * pull, -1.4 * pull + .2 * out, (-6 * pull, 0, 0), (6 - 22 * pull, 0, 0), (12 - 4 * pull, 4, 0)); b.foot("L", .5, 2.4, 10).foot("R", .6, -2.2, 30)
     mid = np.array([-1.15, .2 + .6 * p2 + 1.4 * out, 1.5]) + np.array([-.9, .5, 0]) * pull
     for S, dz in (("L", .55), ("R", -.55)): b.hand(S, (0, 0, 0), (1, -.7, -.3), (-.1, .0, 1), (.4, 1, .1), 46, 1, (30, 14), w=mid + np.array([-1.0, .1, -dz]))
-    for S, dz in (("L", -.55), ("R", .55)): a.hand(S, (0, 0, 0), (1, -.6, -.3), (-.05, .1, 1), (.4, -1, .1), 42, 1, (28, 12), w=mid + np.array([.85, .0, -dz * -1]))
+    for S, dz in (("L", -.55), ("R", .55)): a.hand(S, (0, 0, 0), (1, -.6, -.3), (-.05, .1, 1), (.4, -1, .1), 42, 1, (28, 12), w=mid + np.array([.85, .0, -dz]))
     a.stand(.1, .4 * out); a.done(); b.done(); glad = ease(t, 1.15, 1.5)
     mo = weep("mother", 8.2, -5.6, -44, t, "face", grade=WET, blur=.6); m = Act(actor("mother"), 8.4, -6.0, -46); m.torso(0, .2, .5 * p2, (0, 0, 0), (-3, 0, 0), (-4, 6, 4)); m.stand(.1, .3); [m.hand(S, (-.16, .10, .52), (1, -.7, 0), (-.35, 1, .0), (.3, .1, 1), 16, 3, (10, 4)) for S in "LR"]; m.done()
-    it = [Sunk("wanjiru_mud", a, dict(lid=.75 - .55 * out, pop=(.25 * out, .25 * out), brow=.05 + .03 * out, knit=-.6, open=.30 * (1 - .4 * glad) + .10 * br, smile=-.3 + .95 * glad, teeth=.3 * glad, look=(.5, .3 * out), **wet_face(t)), soil=D + .3, grade=WET), sinkhole((1.8, 0), 4.0, D, wet=True, seed=5, t=t, grade=WET), ground_lid((1.8, 0), 4.0), Fig("warrior", b, dict(knit=.75 * (1 - glad) - .5 * glad, teeth=.9 * pull, open=.14 * pull + .10 * glad, wide=1.08, smile=-.55 * (1 - glad) + .7 * glad, lid=.34 - .10 * glad, look=(.4, -.1), brow=.05 * glad, **wet_face(t)), grade=WET, sway=(.1, -.3 * pull), group=None),
+    it = [Sunk("wanjiru_mud", a, dict(lid=.75 - .55 * out, pop=(.25 * out, .25 * out), brow=.05 + .03 * out, knit=-.6, open=.30 * (1 - .4 * glad) + .10 * br, smile=-.3 + .95 * glad, teeth=.3 * glad, look=(.5, .3 * out), **wet_face(t)), soil=D * .75, grade=WET), sinkhole((1.8, 0), 4.0, D, wet=True, seed=5, t=t, grade=WET), ground_lid((1.8, 0), 4.0), Fig("warrior", b, dict(knit=.75 * (1 - glad) - .5 * glad, teeth=.9 * pull, open=.14 * pull + .10 * glad, wide=1.08, smile=-.55 * (1 - glad) + .7 * glad, lid=.34 - .10 * glad, look=(.4, -.1), brow=.05 * glad, **wet_face(t)), grade=WET, sway=(.1, -.3 * pull), group=None),
           Fig("mother", m, dict(pop=(.7 * ease(t, .6, .9),) * 2, lid=.10, brow=.10, knit=-.8, open=.35, look=(-.5, 0), tear=.8, st=t), grade=WET, blur=.6), weep("aunt", -9.6, -12, 30, t, "chest", grade=WET, blur=1.6), weep("youth", 2.4, -15, 0, t, "chest", grade=WET, blur=1.8)]
     cam = Cam((2.8 - 2.4 * k, .8 + 2.0 * ease(t, .2, 1.4), 28.6 - 2.6 * k), (-1.5, .4 + 1.9 * ease(t, .1, 1.3), 0), 44, roll=-2 + 2.5 * k); return scene(cam, it, "storm", t, 23, .8, light=(.3, .8, -.9), pre=lambda im, cam: splashes(im, cam, t, 1.2), post=lambda im, cam: rain(splash_mud(im, cam, t, [(.12, 1.8, 1, 3), (.62, 1.8, 1, 4)]), t, .95, .12, 5)) | dict(shadow=dict(blur=6, dark=.35))
 

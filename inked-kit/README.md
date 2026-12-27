@@ -43,6 +43,7 @@ python3 inked-kit/inked.py shapes nose          # list the body and head shapes 
 - **Marks:** `face=dict(paint=...)` paints the skin, and `art=` draws a scar or a moustache. The starter has a moustache.
 - **Clothes:** `shirt()`, `trousers()`, `cap()`, `shoes()` and wrapped skirts are ready. `grown()` makes any other garment that follows the body.
 - **From Luanda Magere:** plumes, mane, neck rings, hoops, fleece and beads are there too. `tests/luanda-magere/cast.py` shows seven more people.
+- **From Wanjiru:** `plumes=` can be a list of feathers (angle, length, colour), `hoops=` a list of ear rings, `beads=` a dict with its own rows and colours, and `coat=` gives a hide its patches. `stories/wanjiru-and-the-rain/inked/cast.py` shows ten people, with bead collars made by `grown()`.
 
 **3. Stage a shot.** A shot is a function of `t`, the seconds since its cut. It returns the camera, the place and who is in it:
 
@@ -62,7 +63,7 @@ An expression is a handful of settings. The ones that move the face furthest hav
 
 | Part | Settings |
 |---|---|
-| Eyes | `lid` (.05 wide, .25 at rest, 1.1 shut), `look=(across, up)`, `pop` for fright, `squint`, `low`, `tear` |
+| Eyes | `lid` (.05 wide, .25 at rest, 1.1 shut), `look=(across, up)`, `pop` for fright, `squint`, `low`, `tear` (with `trail=1`, tears roll down a wet track) |
 | Brows | `brow` up or down (.1 is a lot), `knit` for anger, below 0 for worry, `arch=(his right, his left)` |
 | Mouth | `open`, `teeth`, `smile` (below 0 turns it down), `smirk`, `wide`, `round` for "oh", `sneer`, `puff`, `lower=0` hides the lower teeth |
 | Extra | `sweat`, `crease` for deeper folds, `stretch` for the whole head |
