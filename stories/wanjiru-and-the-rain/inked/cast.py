@@ -4,7 +4,7 @@ from inkedkit.draw import BELTS
 from inkedkit.people import lr
 
 # goat and calf skins, beads, earth
-for k, v in dict(kid="#eadbbd", kid_s="#c49a63", ochred="#a8482c", ochred_s="#7f2f22", umber="#6b4634", umber_s="#8c6546", tan="#c08a4e", tan_s="#8f5a32", ash="#8b8178", ash_s="#5f5751", rust="#93553a", rust_s="#6a3728", sand="#cfa873", sand_s="#a07745",
+for k, v in dict(kid="#eadbbd", kid_s="#c49a63", ochred="#a8482c", ochred_s="#7f2f22", umber="#6b4634", umber_s="#8c6546", tan="#c08a4e", tan_s="#8f5a32", ash="#8b8178", ash_s="#5f5751", rust="#cf8a66", rust_s="#a05a3e", sand="#cfa873", sand_s="#a07745",
                  pinkb="#d98a86", bead="#2f4f9e", stubble="#3b211a", soil="#a8683c", soil_d="#6d3c2a", soil_l="#c98d56", mud="#5b4147", mud_d="#33242e", mud_l="#8a6a6c", grasscut="#5d8a3e", bone="#e9dfca", bone_d="#b9a88c", gourd="#c98f45", gourd_d="#8a5a2a", cord="#d8c39a", seam="#2b2136").items(): colour(k, v)
 BELTS["girl"] = (.55, "bead", "beads"); BELTS["hidecut"] = (.42, "ochred_s", "fringe"); BELTS["kilt"] = (.6, "bead", "stitch")
 
