@@ -10,9 +10,10 @@ RIVER = lambda: once("river", lambda: Plain(DAWN, seed=6, sun_az=(-.2, .10), wat
 # ---------------------------------------------------------------- 27 "That night, she runs home to the Nandi,"
 @shot(27)
 def s27(t, c):
+    b0 = actor("bride").D["b"]; c["skirts"].setdefault("run", Skirt(b0, waist("bride"), 5.3, "ochre", folds=8, seed=2, rows=20, hem=.04, style="dress"))      # hitched up to run
     v = 27.; lb = ease(t, .55, .78) * (1 - ease(t, 1.15, 1.35)); z0 = -30.; a = run(actor("bride"), v * t, 0, z0, 0, step=11.5, lean=15, bounce=1.5, arms="R", head=(-4, -6 + 118 * lb * .62, 0)); q = math.sin(2 * math.pi * a.p.ph); a.hand("L", (.26, -.62 + .06 * q, .30), (1, -.3, -.5), (-.3, -1, .3), (.6, .2, .8), 58, 0, (36, 20)); a.done(); m = .35 + .25 * abs(math.sin(t * 9))
     loc, ro = shake("INVESTIGATION", t); z = z0 + v * t; cam = Cam(np.array([-5.5 + 2.4 * t, -2.8 + .35 * math.sin(t * 15), z + 23.5 - 1.2 * t]) + loc, (.3, 1.2, z - 4), 47, roll=-2 + 1.6 * math.sin(t * 2.2)); pf = [(x, z0 + v * n * .17 - 2, t - n * .17, n) for n in range(-3, 14) for x in (-1.5, 1.5)]
-    return dict(cam=cam, bg=lambda cam: NVILL().render(cam, focus=22, blur=.8, t=t), light=(.35, .75, -1.), shadow=dict(blur=5, dark=.5, col="#060818"), items=[Fig("bride", a, dict(open=m, teeth=.3, wide=.95, brow=.10, knit=-.5, pop=(.55, .3), look=(.8 * lb, 0), sweat=.7, st=t * 3), grade=NG, sway=(.12 * q, -.3), sdir=(.5, 1, .4))], pre=lambda im, cam: dust(im, cam, pf, "#6f7fc0"))
+    return dict(cam=cam, bg=lambda cam: NVILL().render(cam, focus=22, blur=.8, t=t), light=(.35, .75, -1.), shadow=dict(blur=5, dark=.5, col="#060818"), items=[Fig("bride", a, dict(open=m, teeth=.3, wide=.95, brow=.10, knit=-.5, pop=(.55, .3), look=(.8 * lb, 0), sweat=.7, st=t * 3), grade=NG, sk="run", sway=(.12 * q, -.3), sdir=(.5, 1, .4))], pre=lambda im, cam: dust(im, cam, pf, "#6f7fc0"))
 
 # ---------------------------------------------------------------- 28 "and tells."
 @shot(28)
@@ -31,14 +32,14 @@ def charge(t, spec, v, z0, seed=0):
     return it
 @shot(29)
 def s29(t, c):
-    v = 42.; z0 = -52.; it = charge(t + .4, [(-2.6, 0, 0, 1), (4.4, -5, .45, 1), (-9.6, -11, .8, 1), (10.8, -14, .25, 1), (.8, -20, .6, 0)], v, z0); z = z0 + v * (t + .4); loc, ro = shake("INVESTIGATION", t + 1.3); cam = Cam(np.array([1.0 - 1.5 * t, -5.2 + .5 * math.sin(t * 17), z + 19.5]) + loc * 1.3, (.6, 3.7, z - 9), 52, roll=4 - 7 * t); pf = [(x, z0 + v * n * .1 - 2, t + .4 - n * .1, n) for n in range(-3, 18) for x in (-6, 1, 7)]
+    v = 42.; z0 = -52.; it = charge(t + .4, [(-2.6, 0, 0, 1), (4.4, -5, .45, 1), (-9.6, -11, .8, 1), (10.8, -14, .25, 1)], v, z0); z = z0 + v * (t + .4); loc, ro = shake("INVESTIGATION", t + 1.3); cam = Cam(np.array([1.0 - 1.5 * t, -5.2 + .5 * math.sin(t * 17), z + 19.5]) + loc * 1.3, (.6, 3.7, z - 9), 52, roll=4 - 7 * t); pf = [(x, z0 + v * n * .1 - 2, t + .4 - n * .1, n) for n in range(-3, 18) for x in (-6, 1, 7)]
     return dict(cam=cam, bg=lambda cam: RAIDP().render(cam, focus=24, blur=.8, t=t), light=(-.5, .55, -1.), shadow=dict(blur=4, dark=.55), items=it, pre=lambda im, cam: dust(im, cam, pf, "#f6b988"))
 
 # ---------------------------------------------------------------- 30 "the Nandi do not aim at Luanda."
 @shot(30)
 def s30(t, c):
-    sk = ease(t, 0, .42); lk = ease(t, .82, 1.02); q = spring(t - .40, 3, 6); x = 3.2 * (1 - (1 - min(t / .42, 1)) ** 2) - 3.2; a = Act(actor("warrior"), -3.9, 4.6 + 1.0 * x, 150); a.torso(0, 1.7 - .5 * ease(t, .4, .9), -1.0 * (1 - sk), (-6 + 8 * sk, -20, 0), (-10 + 22 * sk + 5 * q, -34, 4 * q), (4 + 26 * lk, -60 + 40 * lk, 6)); a.foot("L", .8, 2.6, 14).foot("R", .8, -2.4, 34); h, d = a.grip("R", lerp((.45, .30, .25), (.50, .42, -.05), lk), (.15, -.18 - .18 * lk, 1), (-.4, .4, -1), pole=(1, .0, -.5), flip=1); a.hand("L", (.45, -.05, .68), (1, -.6, -.1), (.1, .3, 1), (.3, 1, -.3), 14, 8); a.done()
-    l = Act(actor("luanda"), 5.3, -10, -16); l.torso(0, .1, 0, (0, 0, 0), (-2, 0, 0), (2, -6, 3)); l.fist("L", (.42, -.8, .15)).fist("R", (.42, -.8, .15)).stand(.5); l.done()
+    sk = ease(t, 0, .42); lk = ease(t, .82, 1.02); q = spring(t - .40, 3, 6); x = 3.2 * (1 - (1 - min(t / .42, 1)) ** 2) - 3.2; a = Act(actor("warrior"), -4.7, 4.6 + 1.0 * x, 150); a.torso(0, 1.7 - .5 * ease(t, .4, .9), -1.0 * (1 - sk), (-6 + 8 * sk, -20, 0), (-10 + 22 * sk + 5 * q, -34, 4 * q), (4 + 26 * lk, -60 + 40 * lk, 6)); a.foot("L", .8, 2.6, 14).foot("R", .8, -2.4, 34); h, d = a.grip("R", lerp((.45, .30, .25), (.50, .42, -.05), lk), (.15, -.18 - .18 * lk, 1), (-.4, .4, -1), pole=(1, .0, -.5), flip=1); a.hand("L", (.45, -.05, .68), (1, -.6, -.1), (.1, .3, 1), (.3, 1, -.3), 14, 8); a.done()
+    l = Act(actor("luanda"), 5.9, -10, -16); l.torso(0, .1, 0, (0, 0, 0), (-2, 0, 0), (2, -6, 3)); l.fist("L", (.42, -.8, .15)).fist("R", (.42, -.8, .15)).stand(.5); l.done()
     k = t / 1.83; cam = Cam((-3.4 + 1.2 * k, 3.6 + 4.6 * lk, 27.5 - 2.0 * k), (.3 + .5 * lk, 1.4 - 1.6 * lk, -2.5), 45, roll=-3 + 2 * k); L = (.62, .55, -.55)
     return dict(cam=cam, bg=lambda cam: SUNK().render(cam, focus=18, blur=.8, t=t), light=L, shadow=dict(blur=3, dark=.72), items=[Fig("warrior", a, dict(look=(.1, -.7 * lk), lid=.2, knit=.8, brow=.03, pop=(.3, .9), smile=-.4 + 1. * lk, sweat=.6, st=t * 2), sk="n30", extra=[spear_mesh(h - d * 6.5, h + d * 6.8)], sway=(.05, -.2)), Fig("luanda", l, dict(lid=.4, knit=.6, smirk=.6, smile=.4, look=(-.4, 0)))], pre=lambda im, cam: dust(im, cam, [(-3.4 + i * .8, 6.2 + i * .7, t - .06 * i, i + 2) for i in range(6)], "#f0b98a"))
 
@@ -171,7 +172,7 @@ def s37(t, c):
     for i, h in enumerate(hits):                                 # one long stroke down to each scrape, then lift
         if t <= h: a0 = hits[i - 1] if i else h - .57; u = (t - a0) / (h - a0); ph = 1 - ease(u, 0, .55) if u < .55 else ease(u, .55, 1); break
     else: ph = 1 - ease(t, 1.42, 1.51)
-    R0 = np.array([-3.4, 0, -.6]); a = Act(actor("man_b"), 4.6, 2.2, -48).sink(1., -2.); a.torso(0, 1.0, -.6, (0, 0, 0), (16 + 5 * ph, 0, 0), (18 + 4 * ph, 4, 4)); a.foot("L", .3).foot("R", .3); rk = rock_obj((-7.6, 0, .4), 1.05, 8, sdir=RS); tx = -1.9 - 2.0 * ph; tip = np.array([tx, rock_top(rk.ms[0], tx - .4, 1.0) + .22, 1.5 - .3 * ph]); dr = nrm(np.array([-1.0, -.10, -.12])); h1 = tip - dr * 5.4; h2 = tip - dr * 8.4; a.grip("L", h2, dr, (.1, 1, .3), pole=(1, -.5, -.2), flip=1, world=True); a.grip("R", h1, dr, (-.1, 1, .3), pole=(1, -.5, -.2), flip=-1, world=True); a.done()
+    R0 = np.array([-3.4, 0, -.6]); a = Act(actor("man_b"), 8.9, 1.2, -58).sink(1., -2.); a.torso(0, 1.0, -.6, (0, 0, 0), (16 + 5 * ph, 0, 0), (18 + 4 * ph, 4, 4)); a.foot("L", .3).foot("R", .3); rk = rock_obj((-7.6, 0, .4), 1.05, 8, sdir=RS); tx = -1.9 - 2.0 * ph; tip = np.array([tx, rock_top(rk.ms[0], tx - .4, 1.0) + .22, 1.5 - .3 * ph]); dr = nrm(np.array([-1.0, -.16, -.74])); h1 = tip - dr * 5.2; h2 = tip - dr * 8.6; a.grip("L", h2, dr, (.1, 1, .5), pole=(1, -.4, -.1), flip=1, world=True); a.grip("R", h1, dr, (-.1, 1, .5), pole=(1, -.4, -.1), flip=-1, world=True); a.done()
     sp = Obj(spear_mesh(tip - dr * 13.5, tip, r=.10, blade=3.0, bw=.50), sdir=RS, z=1.); k = t / 1.506; it = [rk, Fig("man_b", a, dict(lid=.5, look=(-.3, -.8), knit=.6, smile=-.1, puff=.2, brow=.0), sdir=RS), sp, reeds(-11, 6, 9, t, 14, 5.)]
     def spark(im, cam):
         im = np.ascontiguousarray(im).astype(np.float32)
@@ -181,7 +182,7 @@ def s37(t, c):
                 g = np.random.default_rng(i); q = tip * [0, 1, 1] + [-3.9, 0, .3]
                 for m in range(11): d = np.array([g.uniform(-1.5, .4), g.uniform(-.1, 1.3), g.uniform(-.4, 1)]); A = cam.proj((q + d * (u * 9))[None])[0]; B = cam.proj((q + d * (u * 9 + .5 * (1 - u / .22)))[None])[0]; cv2.line(im, tuple(int(v) for v in A[:2] * 16), tuple(int(v) for v in B[:2] * 16), (.45, .85, 1.), 5, cv2.LINE_AA, 4)
         return im
-    cam = Cam((1.5 - 2.6 * k, 1.8 + .4 * k, 21.0 - 1.4 * k), (.5 - .3 * k, -2.4, 0), 44, roll=1.5 - 2 * k); return dict(cam=cam, bg=lambda cam: RIVER().render(cam, focus=21, blur=.8, t=t), light=RL, shadow=dict(blur=5, dark=.5), items=it, post=spark)
+    cam = Cam((-.6 - 2.2 * k, 3.2 + .4 * k, 22.5 - 1.4 * k), (1.9 - .3 * k, -2.3, 0), 47, roll=1.5 - 2 * k); return dict(cam=cam, bg=lambda cam: RIVER().render(cam, focus=21, blur=.8, t=t), light=RL, shadow=dict(blur=5, dark=.5), items=it, post=spark)
 
 # ---------------------------------------------------------------- 38 "but by a secret."
 @shot(38)

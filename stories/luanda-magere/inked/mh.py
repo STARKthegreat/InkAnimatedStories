@@ -154,7 +154,7 @@ class Body:
 FINGERS = [("finger%d-%d" % (f, j)) for f in range(1, 6) for j in range(1, 4)]
 class Pose:
     """World-axis pose. Limbs are placed by where the hand or foot goes and which way the elbow or knee points."""
-    def __init__(s, b): s.b = b; s.G = {}; s.root = np.zeros(3); s.arms = {}; s.legs = {}; s.fing = {}; s.feet = {}
+    def __init__(s, b): s.b = b; s.G = {}; s.root = np.zeros(3); s.arms = {}; s.legs = {}; s.fing = {}; s.feet = {}; s.gr = {}
     def torso(s, root=(0, 0, 0), hips=np.eye(3), chest=np.eye(3), head=np.eye(3)):
         """hips, chest, head: global rotations; the spine and neck blend between them."""
         G = s.G; s.root = np.asarray(root, float); G["root"] = hips
@@ -164,7 +164,7 @@ class Pose:
         for i, k in enumerate(["neck01", "neck02", "neck03", "head"]): G[k] = chest @ slerp(r2, [.25, .5, .8, 1][i])
         s.hips, s.chest = hips, chest; return s
     def clav(s, side, R): s.G["clavicle." + side] = s.chest @ R; return s
-    def arm(s, side, hand, pole, handR=None): s.arms[side] = (np.asarray(hand, float), np.asarray(pole, float), handR); return s
+    def arm(s, side, hand, pole, handR=None): s.gr.pop(side, None); s.arms[side] = (np.asarray(hand, float), np.asarray(pole, float), handR); return s
     def leg(s, side, foot, pole, footR): s.legs[side] = (np.asarray(foot, float), np.asarray(pole, float), footR); return s
     def fingers(s, side, curl, spread=0.0, thumb=(20, 10)): s.fing[side] = (curl, spread, thumb); return s
     def hand_rest(s, side):
@@ -178,7 +178,7 @@ class Pose:
     def grip(s, side, point, shaft, back, pole, flip=1, curl=(62, 66, 70, 74), thumb=(38, 26)):
         """Close the hand round a shaft passing through `point`."""
         t = nrm(shaft); n = nrm(np.asarray(back, float) - t * np.dot(back, t)); d = np.cross(n, t) * flip; k = np.linalg.norm(s.b.head["finger3-1." + side] - s.b.head["wrist." + side])
-        s.arm(side, np.asarray(point, float) - d * k * 1.02 + n * k * .30, pole, s.hand_R(side, d, n)); return s.fingers(side, curl, 0, thumb)
+        s.arm(side, np.asarray(point, float) - d * k * 1.02 + n * k * .30, pole, s.hand_R(side, d, n)); s.gr[side] = (np.asarray(point, float), t, d, n, k); return s.fingers(side, curl, 0, thumb)
     def solve(s):
         b, G = s.b, dict(s.G); h = b.head
         def two(side, A, M, E, target, pole, ups, los, rest_pole):
@@ -191,7 +191,16 @@ class Pose:
             for k in los: G[k + side] = R2
             return R1, R2
         for side, (t, pole, hR) in s.arms.items():
-            R1, R2 = two("." + side, "upperarm01", "lowerarm01", "wrist", t, pole, ["upperarm01", "upperarm02"], ["lowerarm01", "lowerarm02"], -Z)
+            place = lambda t: two("." + side, "upperarm01", "lowerarm01", "wrist", t, pole, ["upperarm01", "upperarm02"], ["lowerarm01", "lowerarm02"], -Z)
+            R1, R2 = place(t); u = nrm(h["wrist." + side] - h["lowerarm01." + side])
+            if hR is not None and side in s.gr:         # a hand on a shaft turns round it until the wrist is comfortable
+                pt, ax, d0, n0, kk = s.gr[side]; rd, rn = s.hand_rest(side)
+                for _ in range(8):
+                    a = R2 @ u; ap = a - ax * np.dot(a, ax) + .25 * d0; phi = math.atan2(np.dot(np.cross(d0, ap), ax), np.dot(d0, ap))
+                    Q = rot(ax, math.degrees(phi) - 35 * math.sin(phi)); hR = _ease_wrist(s.hand_R(side, Q @ d0, Q @ n0), R2, u, 35, 27)
+                    t = t + .6 * (pt - hR @ rd * kk * 1.02 + hR @ rn * kk * .30 - t); R1, R2 = place(t)
+                hR = _ease_wrist(hR, R2, u, 40, 27)
+            elif hR is not None: hR = _ease_wrist(hR, R2, u)
             # share the shoulder swing with the deltoid, and the wrist twist with the forearm
             if hR is None: hR = R2
             G["wrist." + side] = hR; G["lowerarm02." + side] = R2 @ slerp(_twist(R2.T @ hR, h["wrist." + side] - h["lowerarm01." + side]), .6)
@@ -217,3 +226,12 @@ def _twist(R, axis):
     if w < 1e-4: return np.eye(3)
     q = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) / (4 * w); p = np.dot(q, a); ang = 2 * math.atan2(p, w)
     return rot(a, math.degrees(ang))
+
+def _soft(x, knee=40., room=28.):
+    """x up to the knee, then ever more slowly towards knee + room."""
+    return x if x < knee else knee + room * (1 - math.exp(-(x - knee) / room))
+def _ease_wrist(hR, R2, u, knee=40., room=28.):
+    """Bring the hand back in line with the forearm when the wrist bends further than a wrist can."""
+    a, b = R2 @ u, hR @ u; x = math.degrees(math.acos(max(-1, min(1, np.dot(a, b))))); y = _soft(x, knee, room)
+    ax = np.cross(b, a); m = np.linalg.norm(ax)
+    return hR if x - y < 1e-3 or m < 1e-6 else rot(ax / m, x - y) @ hR

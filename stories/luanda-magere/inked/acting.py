@@ -76,7 +76,7 @@ def run(actor, dist, x=0., z0=0., yaw=0., step=13., lean=20., arms=True, head=(0
             for q_ in b.order:
                 if q_.startswith("toe") and q_.endswith("-1." + side): s.p.G[q_] = F @ R @ tb
         if arms is True or arms == side:
-            sw = math.sin(2 * math.pi * (ph + off + .60)); s.hand(side, (.12 - .12 * max(0, sw), -.42 + .34 * max(0, sw) - .06 * max(0, -sw), .10 + .50 * sw), (.55, -.35, -1), (0, .35 + .5 * sw, 1) if sw > 0 else (0, -.5, .8), (1, 0, 0), 62, 0, (40, 28))
+            sw = math.sin(2 * math.pi * (ph + off + .60)); s.hand(side, (.12 - .12 * max(0, sw), -.42 + .34 * max(0, sw) - .06 * max(0, -sw), .10 + .50 * sw), (.55, -.35, -1), lerp((0, -.5, .8), (0, .35 + .5 * max(0, sw), 1), ease(sw, -.45, .45)), (1, 0, 0), 62, 0, (40, 28))
     s.p.ph = ph; return s
 
 def dance(actor, x, z, yaw, t, seed=0, up=1., jump=.0):
