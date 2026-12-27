@@ -1,17 +1,18 @@
-# Luanda Magere, inked look (v7)
+# Luanda Magere, inked look (v7 and v8)
 
-All 38 shots of the film redrawn in a new way. v6 is untouched. The narration, sound mix, captions, cuts and shot lengths are v6's own.
+All 38 shots of the film redrawn in a new way (v7), then every face redrawn (v8). v6 is untouched. The narration, sound mix, captions, cuts and shot lengths are v6's own.
 
 v6 draws each figure as a flat puppet, side-on or front-on. Here each character is a posed 3D body that is never shown. The code traces its outline from the camera, draws it as uneven pen strokes, fills it with flat colour and adds hand-placed marks (faces, muscle lines, ticks, nails, stitches). So a figure can be seen from any angle, limbs can come towards us, and the ground really recedes.
 
-Faces are not only redrawn, the head itself changes shape: the jaw drops, corners of the mouth pull, eyes pop to different sizes, the skull stretches and squashes, and old faces fold.
+Faces are part of the head, not drawings laid over it. MakeHuman's own expression shapes part the lips, pull the corners and drop the jaw; teeth and tongue are small pieces inside the mouth; eyes, brows and war paint are painted on the skin, so the far eye narrows and a side view joins up by itself. `expr` in `face.py` sets how far each feature can go, so strong acting never breaks a face.
 
 | File | What it does |
 |---|---|
 | `mh.py` | loads the body, shapes it, poses it (hands and feet go where they are told, elbows and knees follow) |
 | `ink3d.py` | finds outlines, folds and colour edges, and draws them as pen strokes |
-| `chars.py` | the cast: Luanda, Nandi warriors, the bride, elders, villagers; body shapes, palette, costumes |
-| `draw.py` | faces, plumes, manes, fleece, wraps, neck rings, shields, spears, cracks, one flat drop shadow |
+| `chars.py` | the cast: Luanda, three different Nandi warriors, the bride, elders, villagers; body shapes, palette, costumes |
+| `face.py` | faces: expressions and their limits, lips, teeth, eyes, brows, pen lines, sweat and tears |
+| `draw.py` | plumes, manes, fleece, wraps, neck rings, shields, spears, cracks, one flat drop shadow |
 | `cow.py` | zebu cattle with their own skeleton: walk, graze, gallop, six coats |
 | `bg.py`, `room.py` | painted sets: plains, night, village, river, hut lit by its fire, grass from above; cast shadows |
 | `acting.py` | poses in the figure's own terms, walk, run, dance, kneel, mouths that follow the narrator's words |
