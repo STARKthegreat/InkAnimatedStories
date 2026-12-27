@@ -2,7 +2,8 @@
 
 A 68-second vertical short of the Luo legend of **Luanda Magere**: the warrior whose flesh was stone. Spears bounce off him and the Nandi lose battle after battle, until their elders send him a bride. He marries her against his own elders' warning, falls sick, and whispers his secret: treat my shadow, not my body. She cuts his shadow, it bleeds, and she runs home and tells. At the next battle a Nandi spear finds his shadow on the grass, and the stone warrior falls and becomes stone: a rock that, they say, still lies by the river.
 
-- **v6 (current):** [`video/luanda-magere_v6_share.mp4`](video/luanda-magere_v6_share.mp4), 67.9 s, 38 shots, true side-view figures and redrawn movement; same narration, sound and cuts as v5
+- **v7, inked look:** [`video/luanda-magere_v7_inked_share.mp4`](video/luanda-magere_v7_inked_share.mp4), 67.9 s, 38 shots, every shot redrawn from posed 3D bodies with ink outlines and stronger faces; same narration, sound, captions and cuts as v6. Code and notes in [`inked/`](inked)
+- **v6:** [`video/luanda-magere_v6_share.mp4`](video/luanda-magere_v6_share.mp4), 67.9 s, 38 shots, true side-view figures and redrawn movement; same narration, sound and cuts as v5
 - **v5:** [`video/luanda-magere_v5_share.mp4`](video/luanda-magere_v5_share.mp4), 67.9 s, 38 shots, full-figure acting, repainted sets, corrected facts
 - **v4:** [`video/luanda-magere_v4_share.mp4`](video/luanda-magere_v4_share.mp4), 67.8 s, 34 shots. Says the stone is "at Sondu", which is wrong (see [Fact check](#fact-check)); so do v1-v3
 - **v3:** [`video/luanda-magere_v3_share.mp4`](video/luanda-magere_v3_share.mp4), 31.2 s
