@@ -109,7 +109,7 @@ class Scene:
     def contours(s, eps=0.12, minlen=14):
         """Returns list of dict(pts px, kind, mesh)."""
         out = []
-        for m, P in s.meshes:
+        for mi, (m, P) in enumerate(s.meshes):
             N = vnormals(m.V, m.T); view = m.V - s.cam.pos; g = np.einsum("ij,ij->i", N, mh.nrm(view))
             sets = []
             if m.contour:
@@ -129,6 +129,11 @@ class Scene:
             for c in chain([tuple(x) for x in e[i[dm]].tolist()]): sets.append(("mat", m.V[c], np.array(c)))
             for kind, V3, vid in sets:
                 p = s.cam.proj(V3); vis = s.visible(p, eps)
+                if getattr(m, "strict", 0):                         # only where the piece itself is in the picture (teeth never show through a cheek)
+                    xi, yi = np.clip(np.round(p[:, 0] * s.k).astype(int), 1, s.w - 2), np.clip(np.round(p[:, 1] * s.k).astype(int), 1, s.h - 2); near = np.zeros(len(p), bool)
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1): b_ = s.ib[yi + dy, xi + dx]; near |= (b_ >= s.off[mi]) & (b_ < s.off[mi + 1])
+                    vis &= near
                 if m.quiet is not None and kind == "contour":       # quiet areas keep only their true outline
                     xi, yi = np.clip(np.round(p[:, 0] * s.k).astype(int), 0, s.w - 1), np.clip(np.round(p[:, 1] * s.k).astype(int), 0, s.h - 1); far = np.zeros(len(p)); r = 3 * s.k
                     for dy in (-r, 0, r):

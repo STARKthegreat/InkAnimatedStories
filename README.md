@@ -13,4 +13,4 @@ No image or video generators, no stock art.
 
 ## Start a new story in the inked look
 
-[`inked-kit/`](inked-kit) holds the look of Luanda Magere v7 as a kit: you bring the people, places and shots, and it draws them. It comes with a short guide and a small sample story to copy.
+[`inked-kit/`](inked-kit) holds the look of Luanda Magere as a kit: you bring the people, places and shots, and it draws them. It comes with a short guide and a small sample story to copy.

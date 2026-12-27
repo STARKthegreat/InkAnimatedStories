@@ -32,7 +32,7 @@ def s2(t, c):
     for S, u in (("L", 1.5), ("R", -1.3)): a.fist(S, (0, 0, 0), (1.2, -.6, -.1), (-.15, -.35, 1), (.55, .85, .2), w=h + d * u + k_)          # the cord runs through both fists
     a.done()
     k = t / dur(2); loc, _ = shake("INVESTIGATION", t); cam = Cam(np.array([-1.6 + 1.0 * k, .2, 29.5 - 3.5 * k]) + loc * .5, (-1.0, 1.7, 0), 45, roll=4 - 5 * k)
-    e = dict(knit=1.1, brow=-.02, teeth=1., open=.06 + .10 * p, wide=1.2, squint=(.25 * p, .1 * p), lid=.2, look=(-.5, -.5), sweat=.8, st=t * 2, puff=.4 * p, stretch=-.04 + .08 * p)
+    e = dict(knit=1., brow=-.02, teeth=.9, open=.14 + .14 * p, wide=1.15, smile=-.75, crease=.5, squint=(.12 * p, .05 * p), lid=.24, look=(-.5, -.5), sweat=.8, st=t * 2, puff=.3 * p, stretch=-.03 + .06 * p)
     return dict(cam=cam, bg=lambda cam: beach().render(cam, focus=24, blur=.9, t=t), light=(.35, .7, .9), shadow=dict(blur=5, dark=.5, col="#0b1830"),
                 items=[Fig("baraka", a, e, grade=NIGHT_ON, sdir=(-.5, .8, .8), extra=[cord(h + d * .9, h + d * 24, -.3)]), Obj([boat((12, 0, -19), -30)], grade=NIGHT_ON, blur=2.)])
 

@@ -2,8 +2,8 @@
 import numpy as np, cv2
 from .film import *
 
-FACES = [("rest", {}), ("glad", dict(smile=1.2, open=.35, teeth=.8, squint=(.15, .15))), ("afraid", dict(pop=(.9, .7), brow=.10, knit=-.6, open=.5, smile=-.6)),
-         ("angry", dict(knit=1.3, brow=-.03, teeth=1, open=.1, wide=1.2, sneer=.6)), ("sly", dict(lid=.45, smirk=1., smile=.4, look=(.6, 0), arch=(0, .8))), ("asleep", dict(lid=1.))]
+FACES = [("rest", {}), ("glad", dict(smile=1., open=.35, teeth=.6, squint=(.08, .08))), ("afraid", dict(pop=(.9, .7), brow=.10, knit=-.8, open=.4, smile=-.4)),
+         ("angry", dict(knit=1., brow=-.03, teeth=.9, open=.25, wide=1.15, smile=-.6, crease=.5)), ("sly", dict(lid=.40, smirk=.5, smile=.3, look=(.6, 0), arch=(0, .7))), ("asleep", dict(lid=1.1))]
 def sheet(look, k=1):
     """Returns one picture, 1800 wide."""
     fig = Actor(look); hy = fig.D["hc"][1] + .35; top = []; low = []; out = lambda im, size: np.ascontiguousarray((cv2.resize(im, size, interpolation=cv2.INTER_AREA) * 255).clip(0, 255).astype(np.uint8)); paper = lambda: np.full((H, W, 3), .90, np.float32)

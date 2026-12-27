@@ -9,21 +9,25 @@ def sstep(x, a=0., b=1.): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (
 
 # ---------------------------------------------------------------- the cast, filled in by the story
 PEOPLE, LOOKS = {}, {}
-def person(name, shape, prop=None, face=None, style="man", paint=None, hair=1.02, bands=(), edges=None, ticks=None, lines=None, beard=None, wrinkles=3, art=None, waist=None, skirt=None, top="shoulder", reshape=True, colours=None):
+def person(name, shape, prop=None, face=None, size=1., style="man", paint=None, hair=1.02, bands=(), edges=None, ticks=None, lines=None, beard=None, wrinkles=None, art=None, waist=None, skirt=None, top="shoulder", reshape=True, colours=None):
     """A body and a face.
     shape   MakeHuman shape names and amounts, e.g. {"macrodetails/african-male-young": 1}; a * stands for both sides ("arms/*-upperarm-muscle-incr")
     prop    cartoon proportions: hand, foot, head=(x, y, z), legs, neck, torso=(width, depth), sink
-    face    where the features sit, see FACE below; only what differs
+    face    where the features sit, see FACE below; only what differs. The mouth is part of the body: shape it with mouth/... shapes
+    size    the whole head, face and hair together, bigger or smaller
     style   how the face is drawn: "man", "woman" or "old"
     hair    height of the hairline above the head joint, None for a bald head. bands: painted rings, see draw.bands
     paint   your own painter instead of hair and bands: paint(D, A) -> palette ids; edges: painted colours that get an ink line
     ticks, lines   pen ticks and body lines, see draw.TICKS and draw.both; beard(R, hc) -> which skin is beard
-    wrinkles  lines on the forehead; art(where, side, pen)  extra marks on the face, like a scar
+    wrinkles  lines on the forehead (3 for old, else none); art(pen)  extra marks on the face, like a scar or a moustache, see the starter
     waist   height of the waist; skirt  dict for draw.Skirt; top  "shoulder", "halter", "fleece" or None: how the wrap covers the chest
     colours  {"skin": "#7a4226", ...}: this person's own version of palette colours"""
+    colours = dict(colours or {})
+    for k in ("lip", "lipf"):                                   # the upper lip is a darker version of the lower one
+        if k in colours: colours.setdefault(k + "_d", "#" + "".join("%02x" % int(int(colours[k][i:i + 2], 16) * .84) for i in (1, 3, 5)))
     sh = {}
     for k, w in shape.items(): sh.update({k.replace("*", s): w for s in "lr"} if "*" in k else {k: w})
-    PEOPLE[name] = dict(shape=sh, prop=dict(PROP, **(prop or {})), face=dict(FACE, **(face or {})), style=style, paint=paint, hair=hair, bands=list(bands), edges=edges, ticks=ticks, lines=lines, beard=beard, wrinkles=wrinkles, art=art, waist=waist, skirt=skirt, top=top, reshape=reshape, colours=colours); return name
+    PEOPLE[name] = dict(shape=sh, prop=dict(PROP, **(prop or {})), face=dict(FACE, **(face or {})), size=size, style=style, paint=paint, hair=hair, bands=list(bands), edges=edges, ticks=ticks, lines=lines, beard=beard, wrinkles=wrinkles, art=art, waist=waist, skirt=skirt, top=top, reshape=reshape, colours=colours); return name
 def look(name, person, **costume):
     """What somebody wears. wrap: colour of a wrapped cloth. clothes: list of draw.shirt(), trousers(), cap(), shoes(), grown().
     Also: plumes, cowries, mane, beads, hoops, rings, cap, tufts (white brows and goatee), stripe, skirt=False for no hanging cloth, colours."""
@@ -41,8 +45,10 @@ def smooth_region(V, quads, w, it):
     return V
 
 PROP = dict(hand=1.32, foot=1.22, head=(1.16, 1.16, 1.12))
-# face layout, relative to the head joint: eye x, y, w, h, iris; nose y and width; mouth y and width; brow gap and weight
-FACE = dict(x=.335, y=.46, w=.38, h=.135, iris=.085, ny=-.15, nw=.24, my=-.48, mw=.27, bg=.075, bt=.07)
+# face layout, relative to the head joint: eye x, y, w, h, iris, how far the outer corner lifts (cant) and where the upper lid peaks (-1 nose side .. 1); nostrils y and half-width; brow gap and weight
+# Also: paint  painted marks on the skin, (points, colour) pairs, mirrored to both sides; nside  which side the nose line is on, 1 or -1; top  a height the brows never pass, under a headband
+FACE = dict(x=.335, y=.480, w=.40, h=.135, iris=.102, cant=.03, peak=-.1, ny=-.150, nw=.215, bg=.095, bt=.068)
+HEADBONES = ("head", "jaw", "special", "ocul", "orbic", "oris", "levator", "temporalis", "risorius", "tongue", "eye")
 SOLE = -8.33
 
 def _shape(V, p, h):
@@ -61,12 +67,12 @@ def _edit(kind, tmp):
     def grp(pred): return W[:, [i for k, i in ix.items() if pred(k)]].sum(1)
     def sc(V, w, c, s): return V + w[:, None] * ((V - c) * (np.asarray(s, float) - 1))
     V = tmp.V0.copy()
-    head = W[:, ix["head"]] + grp(lambda k: any(k.startswith(p) for p in ("jaw", "special", "ocul", "orbic", "oris", "levator", "temporalis", "risorius", "tongue", "eye")))
+    head = W[:, ix["head"]] + grp(lambda k: k.startswith(HEADBONES[1:]))
     for S in "LR":
         hand = grp(lambda k: k.endswith("." + S) and (k.startswith(("finger", "metacarpal", "wrist"))))
         foot = grp(lambda k: k.endswith("." + S) and (k.startswith(("toe", "foot"))))
         V = sc(V, hand, tmp.head["wrist." + S], pr["hand"]); V = sc(V, foot, tmp.head["foot." + S], pr["foot"])
-    hc = tmp.head["head"]; V = sc(V, head, hc, pr["head"])
+    hc = tmp.head["head"]; pr = dict(pr, head=tuple(np.array(pr["head"]) * PEOPLE[kind]["size"])); V = sc(V, head, hc, pr["head"])
     # bridge the eye sockets and lips so drawn eyes and mouths sit on a clean surface
     s = np.array(pr["head"]); used = np.zeros(len(V), bool); used[np.unique(tmp.quads0)] = True
     for e in (tmp.head["eye.L"], tmp.head["eye.R"]):
@@ -83,7 +89,7 @@ def body(kind):
 
 # ---------------------------------------------------------------- palette (the film's own, cleaner and without cel shadow)
 C = {k: bgr(v) for k, v in dict(skin="#b4552f", skin_d="#7c3029", skin_l="#d97b4e", palm="#d08a63", hair="#1c1016", beard="#1f1219", red="#c22a24", red_d="#7a1620", cream="#f3e7cd", cream_d="#cdb99a",
-     hide="#c98a35", hide_d="#8a5a22", belt="#b0261f", white="#f7f0e2", eye="#f6efe0", iris="#3a1c12", ink="#100b10", gold="#e9ab35", gold_d="#b3741c", steel="#6f86ad", steel_d="#465a84", wood="#8a5327", lip="#7d3029", mouth="#2a0d10", tooth="#f3ead6", tongue="#a8413c", black="#120c12", blue="#2f56a6", blue_d="#1d3566", ochre="#c27a2c", ochre_d="#80471c", cloth="#ebe1cd", patch="#8f3322", stone="#8d8fa3", stone_d="#5d5f7a", lichen="#a9a886", reed="#5f7a4a", hornc="#e6d8b8", luo="#7a4a28", luo_l="#e9dcc0", lipf="#9a3a34", drop="#bfd9ec", ember="#ff9a3c", glow="#ffd27a", clay="#7a3a2a", clay_d="#4c2026").items()}
+     hide="#c98a35", hide_d="#8a5a22", belt="#b0261f", white="#f7f0e2", eye="#f6efe0", eye_d="#cbb9a6", lip_d="#843823", lipf_d="#7f2d2c", iris="#3a1c12", ink="#100b10", gold="#e9ab35", gold_d="#b3741c", steel="#6f86ad", steel_d="#465a84", wood="#8a5327", lip="#98452f", mouth="#2a0d10", tooth="#f3ead6", tongue="#a8413c", black="#120c12", blue="#2f56a6", blue_d="#1d3566", ochre="#c27a2c", ochre_d="#80471c", cloth="#ebe1cd", patch="#8f3322", stone="#8d8fa3", stone_d="#5d5f7a", lichen="#a9a886", reed="#5f7a4a", hornc="#e6d8b8", luo="#7a4a28", luo_l="#e9dcc0", lipf="#9a3a34", drop="#bfd9ec", ember="#ff9a3c", glow="#ffd27a", clay="#7a3a2a", clay_d="#4c2026").items()}
 ID = {k: i for i, k in enumerate(C)}; LUT = np.zeros((512, 3), np.uint8); LUT[:len(C)] = list(C.values())
 def colour(name, hexcode):
     """Add a colour to the palette (or change one) and return its name."""
@@ -96,22 +102,26 @@ def bonew(b, pred):
 def prep(kind):
     """Rest-pose data the drawing needs: positions, part weights, anchors, ticks."""
     b = body(kind); R = b.S @ b.V0; h = b.head
-    parts = dict(head=bonew(b, lambda k: k.startswith(("head", "jaw", "special", "ocul", "orbic", "oris", "levator", "temporalis", "risorius", "tongue", "eye"))), neck=bonew(b, lambda k: k.startswith("neck")),
+    parts = dict(head=bonew(b, lambda k: k.startswith(HEADBONES)), neck=bonew(b, lambda k: k.startswith("neck")),
                  armL=bonew(b, lambda k: k.endswith(".L") and k.startswith(("upperarm", "lowerarm", "wrist", "finger", "metac"))), armR=bonew(b, lambda k: k.endswith(".R") and k.startswith(("upperarm", "lowerarm", "wrist", "finger", "metac"))),
                  legL=bonew(b, lambda k: k.endswith(".L") and k.startswith(("upperleg", "lowerleg", "foot", "toe"))), legR=bonew(b, lambda k: k.endswith(".R") and k.startswith(("upperleg", "lowerleg", "foot", "toe"))),
                  handL=bonew(b, lambda k: k.endswith(".L") and k.startswith(("wrist", "finger", "metac"))), handR=bonew(b, lambda k: k.endswith(".R") and k.startswith(("wrist", "finger", "metac"))))
-    used = np.zeros(len(R), bool); used[np.unique(b.quads)] = True; an = Anchors(R, b.T); hc = h["head"]
+    used = np.zeros(len(R), bool); used[np.unique(b.quads)] = True; an = Anchors(R, b.T); hc = h["head"]; hs = PEOPLE[kind]["size"]
     headtri = parts["head"][b.T].min(1) > .5
     # quiet zones: no traced contour around the eyes and mouth, those are drawn
-    q = np.zeros(len(R), bool)
-    for e in ("eye.L", "eye.R"): q |= np.linalg.norm((R - h[e]) / [1.5, 1, 1.5], axis=1) < .36 * PEOPLE[kind]["prop"]["head"][1] / 1.06
-    m = hc + np.array([0, PEOPLE[kind]["face"]["my"] + .01, 1.0]); q |= (np.abs(R[:, 0]) < PEOPLE[kind]["face"]["mw"] + .17) & (np.abs(R[:, 1] - m[1]) < .17 + .06 * (PEOPLE[kind]["style"] == "old")) & (R[:, 2] > hc[2] + .2) & (parts["head"] > .5)
-    return dict(b=b, R=R, parts=parts, an=an, hc=hc, headtri=headtri, quiet=q, T=b.T, N=vnormals(R, b.T))
+    from . import faces; q = np.zeros(len(R), bool); r = (R - hc) / hs; F = PEOPLE[kind]["face"]; _, dep, up = faces.lips(); dep, up = b.S @ dep, b.S @ up; v = lambda i: (b.V0[i] - hc) / hs
+    for s in (-1, 1): q |= (np.abs(r[:, 0] - s * F["x"]) < .36) & (np.abs(r[:, 1] - F["y"]) < .30) & (r[:, 2] > .3)
+    my, mw, lw = v(468)[1], v(faces.ring(6, "up")[-1])[0], v(468)[1] - v(5337)[1]; q |= (np.abs(r[:, 0]) < mw + .10) & (r[:, 1] < my + .22) & (r[:, 1] > my - lw - .10) & (r[:, 2] > .3) & (parts["head"] > .5); q |= dep > .5
+    corner = {}
+    for t, (i, j, k) in enumerate(b.T): corner.setdefault(i, (t, 0)); corner.setdefault(j, (t, 1)); corner.setdefault(k, (t, 2))
+    def vert(vs): c = [corner[i] for i in vs]; return np.array([t for t, _ in c]), np.eye(3)[[j for _, j in c]]
+    f = 1 + (hs - 1) * np.clip(parts["head"], 0, 1); R0 = hc + (R - hc) / f[:, None]                     # the same head before the overall enlargement: what the paint is laid out on
+    return dict(b=b, R=R, R0=R0, hs=hs, parts=parts, an=an, hc=hc, headtri=headtri, quiet=q, T=b.T, N=vnormals(R, b.T), dep=dep, up=up, mouth=my, mouthw=mw, lipw=lw, vert=vert)
 
 @functools.lru_cache(None)
 def ticks(kind, seed, n, pred_name, ang, ln):
     """Short pen ticks scattered over part of the surface: list of 3-point anchored strokes."""
-    D = prep(kind); R, T = D["R"], D["T"]; rng = np.random.default_rng(seed); sel = np.where(PRED[pred_name](D)[T].min(1))[0]
+    D = prep(kind); R, T = D["R"], D["T"]; rng = np.random.default_rng(seed); sel = np.where(PRED[pred_name](dict(D, R=D["R0"]))[T].min(1))[0]
     ar = np.linalg.norm(np.cross(R[T[sel, 1]] - R[T[sel, 0]], R[T[sel, 2]] - R[T[sel, 0]]), axis=1); t = sel[rng.choice(len(sel), n, p=ar / ar.sum())]; out = []
     from scipy.spatial import cKDTree
     cen = R[T].mean(1); kd = cKDTree(cen[sel])

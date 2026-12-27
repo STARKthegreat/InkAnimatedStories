@@ -1,6 +1,6 @@
 # Inked film kit
 
-Everything behind the look of [Luanda Magere v7](../stories/luanda-magere/inked), ready for another story. You describe the people, the places and the shots. The kit does the bodies, the ink, the faces, the captions and the checks. No image or video generators, nothing paid.
+Everything behind the look of [Luanda Magere](../stories/luanda-magere/inked), with its newer v8 faces, ready for another story. You describe the people, the places and the shots. The kit does the bodies, the ink, the faces, the captions and the checks. No image or video generators, nothing paid.
 
 `starter/` is a small finished story, *Baraka and the moon*. Copy it, then change it.
 
@@ -38,9 +38,11 @@ python3 inked-kit/inked.py shapes nose          # list the body and head shapes 
 ```
 
 - **Body:** mix shapes, such as `"macrodetails/african-male-young": 1`. There are young, old and child bodies, women and men, for three ancestries.
-- **Skin, hair, lips:** `colours=dict(skin="#8a4c2b")` changes them for that person only.
+- **Skin, hair, lips:** `colours=dict(skin="#8a4c2b")` changes them for that person only. For a woman, the lips are `lipf`.
+- **Face:** `face=dict(...)` places the eyes, nostrils and brows. The mouth is part of the body, so shape it with `mouth/...` shapes. `size=1.15` makes the whole head bigger.
+- **Marks:** `face=dict(paint=...)` paints the skin, and `art=` draws a scar or a moustache. The starter has a moustache.
 - **Clothes:** `shirt()`, `trousers()`, `cap()`, `shoes()` and wrapped skirts are ready. `grown()` makes any other garment that follows the body.
-- **From Luanda Magere:** plumes, mane, neck rings, hoops, fleece and beads are there too. `tests/luanda-v7/cast.py` shows five more people.
+- **From Luanda Magere:** plumes, mane, neck rings, hoops, fleece and beads are there too. `tests/luanda-magere/cast.py` shows seven more people.
 
 **3. Stage a shot.** A shot is a function of `t`, the seconds since its cut. It returns the camera, the place and who is in it:
 
@@ -55,6 +57,17 @@ def s1(t, c):
     cam = Cam((0, 4, 34), (0, 2, 0), 45)                  # where from, looking where, how wide
     return dict(cam=cam, bg=lambda cam: shore().render(cam, t=t), light=(-.4, .6, -1), items=[Fig("baraka", a, face)])
 ```
+
+An expression is a handful of settings. The ones that move the face furthest have limits built in. Most run from 0 to 1:
+
+| Part | Settings |
+|---|---|
+| Eyes | `lid` (.05 wide, .25 at rest, 1.1 shut), `look=(across, up)`, `pop` for fright, `squint`, `low`, `tear` |
+| Brows | `brow` up or down (.1 is a lot), `knit` for anger, below 0 for worry, `arch=(his right, his left)` |
+| Mouth | `open`, `teeth`, `smile` (below 0 turns it down), `smirk`, `wide`, `round` for "oh", `sneer`, `puff`, `lower=0` hides the lower teeth |
+| Extra | `sweat`, `crease` for deeper folds, `stretch` for the whole head |
+
+Strong brows with a quiet mouth read better than everything at once. Close the mouth on someone running, unless they are shouting.
 
 One unit is 10 cm and the ground is `GROUND`. `walk()`, `run()` and `dance()` are ready made, and so are zebu cattle (`cow`), plains, water, huts, a firelit room, dust, camera shake and flying spears. Test frames take a few seconds each:
 
@@ -89,6 +102,8 @@ python3 inked-kit/inked.py stories/my-story/inked join frames my-story.mp4
 
 ## Weak spots
 
+- Teeth with a smile above 0 read as a grin. For effort or anger, put `smile` at about -.6.
+- A cap hides raised brows if its `line` is too low.
 - Hands are a little stiff, and fingers rarely act on their own.
 - Cloth swings and wraps but doesn't crumple. Clothes from `shirt()` and `trousers()` follow the body closely.
 - An elbow can sink into the chest when an arm reaches across it. Turn the body, or move the hand away from the chest.
@@ -101,19 +116,21 @@ python3 inked-kit/inked.py stories/my-story/inked join frames my-story.mp4
 |---|---|
 | `film.py` | `story()`, shot times, cuts, and how one frame is put together |
 | `people.py` | `person()`, `look()`, the palette and `colour()` |
-| `faces.py` | everything about faces, and nothing else. Change how faces look here |
+| `faces.py` | everything about faces, and nothing else: expressions and their limits, lips, teeth, eyes, brows. Change how faces look here |
 | `draw.py` | clothes, costume pieces, hands, props, colour and shading |
 | `mh.py`, `ink3d.py` | posing the hidden 3D body; tracing it as pen lines |
 | `acting.py`, `bits.py` | walking, running, talking; shake, dust, impacts |
 | `bg.py`, `room.py`, `cow.py` | plains, water and huts; the inside of a hut and grass from above; cattle |
 | `captions.py`, `sheet.py` | captions; the character sheet |
 
-`tests/luanda-v7` runs the real v7 shots through the kit. After changing the kit, render the same frames before and after, then compare them:
+`tests/luanda-magere` runs the film's real shots through the kit, with the v8 cast. It uses the shots in `stories/luanda-magere`, or in another copy named by `LUANDA=/path/to/stories/luanda-magere`. After changing the kit, render the same frames before and after, then compare them:
 
 ```
-python3 inked-kit/inked.py inked-kit/tests/luanda-v7 render after --shots 7,24
+python3 inked-kit/inked.py inked-kit/tests/luanda-magere render after --shots 7,24
 python3 inked-kit/inked.py same before after
 ```
+
+The film's own code gives the same frames, except for the small pen marks on cloth and fleece. The kit keeps those in place for a whole shot; the film moves some of them slightly where one batch of frames ends and the next begins.
 
 Luanda Magere keeps its own copy of the code, like every story here, so the finished film always rebuilds the same.
 

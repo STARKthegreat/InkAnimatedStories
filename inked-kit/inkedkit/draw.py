@@ -5,7 +5,8 @@ from . import mh
 from .mh import nrm, rot, euler, X, Y, Z, Pose
 from .ink3d import *
 from .people import *
-from .faces import EX0, GEOM, two, face_shape, face
+from . import faces
+from .faces import EX0, expr, two
 GROUND = SOLE
 
 def seg_t(R, a, b): d = b - a; return ((R - a) @ d) / (d @ d)
@@ -91,7 +92,7 @@ def grown(select, colour, off=.12, paint=None, edges=(), smooth=False, folds=60,
     return dict(select=select, col=colour, off=off, paint=paint, edges=list(edges), smooth=smooth, folds=folds, tick=tick, drape=drape, name=name)
 class Rest:
     def __init__(s, D):
-        P = D["parts"]; s.b, s.R = D["b"], D["R"]; s.x, s.y, s.z = s.R.T; s.hy, s.hz = s.y - D["hc"][1], s.z - D["hc"][2]; s.noise = ring_noise(s.R, .6); s.arm, s.leg, s.head, s.neck = np.maximum(P["armL"], P["armR"]), np.maximum(P["legL"], P["legR"]), P["head"], P["neck"]
+        P = D["parts"]; s.b, s.R = D["b"], D["R0"]; s.x, s.y, s.z = s.R.T; s.hy, s.hz = s.y - D["hc"][1], s.z - D["hc"][2]; s.noise = ring_noise(s.R, .6); s.arm, s.leg, s.head, s.neck = np.maximum(P["armL"], P["armR"]), np.maximum(P["legL"], P["legR"]), P["head"], P["neck"]
     def along(s, a, b): """0 at bone a, 1 at bone b, on either side of the body."""; h = s.b.head; return np.where(s.x > 0, seg_t(s.R, h[a + ".L"], h[b + ".L"]), seg_t(s.R, h[a + ".R"], h[b + ".R"]))
 def shirt(colour, sleeve=.45, hem=-.2, neck=.75, **k):
     """Worn outside the trousers. sleeve: 0 none, 1 to the wrist. hem: height above the hip joint. neck: how far below the neck joint it opens at the front."""
@@ -110,9 +111,9 @@ class Actor:
     def __init__(s, look): s.look, s.L = look, LOOKS[look]; s.kind = s.L["kind"]; s.D = prep(s.kind)
     def meshes(s, p, skirt=None, extra=(), ex=None):
         D = s.D
-        if ex and any(k in ex for k in GEOM): p.v0 = p.b.skin(p.Rg, p.P, face_shape(D, ex))
+        p.v0 = p.b.skin(p.Rg, p.P, faces.face_shape(D, ex))
         V = p.verts(); s.V = V; m = Mesh(V, D["T"], np.full(len(D["T"]), ID["skin"]), "body", quiet=D["quiet"]); P = D["parts"]
-        m.A = np.column_stack([D["R"], P["head"], P["neck"], P["armL"], P["armR"], P["legL"], P["legR"], P["handL"], P["handR"]]); m.paint = lambda a: (PEOPLE[s.kind]["paint"] or paint_person)(D, a); out = [m]
+        m.A = np.column_stack([D["R0"], P["head"], P["neck"], P["armL"], P["armR"], P["legL"], P["legR"], P["handL"], P["handR"], D["dep"], D["up"]]); fm = faces.face_map(s.kind, ex, not (PEOPLE[s.kind]["style"] == "old" and s.L.get("tufts"))); m.paint = lambda a: faces.paint_face(D, a, (PEOPLE[s.kind]["paint"] or paint_person)(D, a), ex, fm); out = [m] + faces.mouth_meshes(D, p, ex)
         if skirt is not None:
             skirt.V = V; sm = Mesh(skirt.step(p), skirt.T, np.full(len(skirt.T), ID[skirt.col]), "skirt"); out.append(sm)
             if skirt.stripe:
@@ -152,14 +153,14 @@ def cloth(act, p):
         for sel, off, mat, name, g in sets: ts = T[sel[T].all(1)]; used, inv = np.unique(ts, return_inverse=True); _cl[key].append((used, inv.reshape(-1, 3), off[used], mat, name, dict(g, rim=_rim(inv.reshape(-1, 3)), avg=_avg(inv.reshape(-1, 3), len(used))) if g else None))
     N0 = vnormals(act.V, T)
     for used, t, off, mat, name, g in _cl[key]:
-        N = N0[used]; m = Mesh(act.V[used] + N * off[:, None], t, np.full(len(t), ID[mat]), name, quiet=np.ones(len(used), bool) if name in ("fleece", "cap") or g and g["smooth"] else None); out.append(m)
+        N = N0[used]; m = Mesh(act.V[used] + N * off[:, None], t, np.full(len(t), ID[mat]), name, quiet=np.ones(len(used), bool) if name in ("fleece", "cap") or g and g["smooth"] else None); m.rest = R[used]; out.append(m)
         if g:
             for _ in range(g["drape"]): m.V = .5 * m.V + .5 * (g["avg"] @ m.V)
             if g["rim"] is not None:                              # smooth hems: the cut follows the mesh, so let its edge relax
                 i, a, b = g["rim"]
                 for _ in range(14): m.V[i] = .5 * m.V[i] + .25 * (m.V[a] + m.V[b])
             m.spec = g; m.key = (key, len(out))
-            if g["paint"]: m.A = R[used]; m.paint = g["paint"]; m.edges = [ID[c] for c in g["edges"]]
+            if g["paint"]: m.A = D["R0"][used]; m.paint = g["paint"]; m.edges = [ID[c] for c in g["edges"]]
             continue
         if name == "wrap" and L.get("stripe"):
             m.A = R[used]; sh = h["upperarm01.L"]; m.paint = lambda a, sh=sh, base=ID[mat]: stripe_id((a[:, 0] - sh[0] * .52) * .86 - (a[:, 1] - sh[1]) * .50 * np.where(a[:, 2] > -.2, 1, -9), base)
@@ -190,7 +191,7 @@ ORDER = {"blade": .95, "spear": .8, "ring": .6, "prop": .85}
 def scene_for(fig, cam, box, scale=SS):
     sc = Scene(cam, scale, box); [sc.add(m) for m in fig.ms]; return sc
 
-def render(actor, pose, cam, expr=None, skirt=None, extra=(), boil=0., lw=1.0, shadow_dir=None, sprites=True, scale=SS, sway=None, tone=None, grade=None, sc=None, ms=None, others=(), cracks=None, shade_k=1., after=None, locks=()):
+def render(actor, pose, cam, expr=None, skirt=None, extra=(), boil=0., lw=1.0, shadow_dir=None, sprites=True, scale=SS, sway=None, tone=None, grade=None, sc=None, ms=None, others=(), cracks=None, shade_k=1., after=None, locks=(), fleece=1.2):
     """One figure as an ink layer. Returns a Canvas (its .sc.box says where it sits), or None when out of frame."""
     D = actor.D; ex = expr or {}; ms = ms or actor.meshes(pose, skirt, extra, ex)
     if sway is not None: SWAY[:] = sway
@@ -204,7 +205,7 @@ def render(actor, pose, cam, expr=None, skirt=None, extra=(), boil=0., lw=1.0, s
     set_tone(cv, tone, grade, actor.L.get("colours") or PEOPLE[actor.kind]["colours"])
     if sprites: crown(actor, pose, cam, cv, W0, ppu, facing, boil, True, ex)
     idm = paint_scene(sc, cv)
-    shade(sc, cv, idm, list(ms) + list(others), cam, shadow_dir if shadow_dir is not None else nrm(nrm(cam.pos - headp) * [1, 0, 1]) * .75 + np.array([0, 1., 0]) - .35 * cam.R[0], shade_k)
+    shade(sc, cv, idm, list(ms) + list(others), cam, shadow_dir if shadow_dir is not None else nrm(nrm(cam.pos - headp) * [1, 0, 1]) * .75 + np.array([0, 1., 0]) - .35 * cam.R[0], shade_k, D["headtri"])
     cloth_marks(actor, pose, cam, cv, W0, ppu, boil, skirt, ms)
     L = sc.contours(eps=.10, minlen=9); bodymask = (sc.ib >= 0) & (sc.ib < sc.off[1])
     for i, q in region_lines(idm, edge_ids(actor.kind), bodymask, k): cv.line(q, W0 * .62, seed=i, sm=3, boil=boil, taper=14)
@@ -213,7 +214,7 @@ def render(actor, pose, cam, expr=None, skirt=None, extra=(), boil=0., lw=1.0, s
             mk = (sc.ib >= sc.off[j]) & (sc.ib < sc.off[j + 1])
             for i, q in region_lines(idm, m.edges if hasattr(m, "spec") else [ID["white"], ID["patch"]] + ([ID["red"]] if m.mat[0] != ID["red"] else [ID["blue_d"]]), mk, k): cv.line(q, W0 * .45, seed=i, sm=3, boil=boil, taper=8)
     marks(actor, pose, cam, cv, W0, ppu, boil, ex, facing)
-    ink_contours(cv, L, W0, ppu, boil)
+    ink_contours(cv, L, W0, ppu, boil, fleece)
     if cracks: draw_cracks(actor, cam, cv, W0, boil, **cracks)
     if sprites: crown(actor, pose, cam, cv, W0, ppu, facing, boil, False, ex)
     for lk in locks: lock(cv, cam, W0, ppu, boil, **lk)
@@ -243,16 +244,16 @@ def set_tone(cv, tone=None, grade=None, colours=None):
         return memo[c]
     cv.tone = t
 
-def ink_contours(cv, L, W0, ppu, boil):
+def ink_contours(cv, L, W0, ppu, boil, fleece=1.2):
     for l in L:
         nm = l["mesh"].name; w = W0 * ORDER.get(nm, 1) * l["mesh"].lw * (.72 if l["kind"] == "mat" else 1); q = l["p"]
         if nm == "skirt" and l["kind"] == "border" and getattr(l["mesh"], "noseam", 0): continue
         if nm == "fleece":
-            if l["len"] < 1.2 * ppu: continue
+            if l["len"] < fleece * ppu: continue            # in a close-up a chin or an arm can leave only a short piece of the edge
             w3 = tufts(q, .13 * ppu, .24 * ppu, np.random.default_rng(5), -1); cv.poly(np.vstack([w3, np.asarray(q)[::-1, :2]]), C["cream"]); cv.line(w3, w * .8, sm=1, seed=1, boil=boil, taper=8); continue
         cv.line(q, w, sm=3, seed=int(l["len"]) % 7, boil=boil, taper=min(26, .3 * ppu))
 
-def shade(sc, cv, idm, ms, cam, L, amt=1.):
+def shade(sc, cv, idm, ms, cam, L, amt=1., soft=None):
     """One flat drop shadow, cast by the figure on itself (under the chin, arms and hems). No modelling."""
     L = nrm(np.asarray(L, float)); q2 = 2; zb2, ok2 = sc.zb[::q2, ::q2], (sc.ib >= 0)[::q2, ::q2]; ys, xs = np.where(ok2)
     if not len(ys): return
@@ -260,7 +261,9 @@ def shade(sc, cv, idm, ms, cam, L, amt=1.):
     a = nrm(np.cross(L, Y)); b = np.cross(a, L); M = np.stack([a, b, -L]); q = P @ M.T; lo, hi = q.min(0) - .3, q.max(0) + .3; n = 1200; s = n / max(hi[0] - lo[0], hi[1] - lo[1]); w, h = int((hi[0] - lo[0]) * s) + 2, int((hi[1] - lo[1]) * s) + 2; zb = np.full((h, w), 1e9); ib = np.full((h, w), -1, np.int64)
     f = lambda q: np.column_stack([(q[:, 0] - lo[0]) * s, (q[:, 1] - lo[1]) * s, q[:, 2] + 500.])
     for m in ms: raster(f(m.V @ M.T), m.T, .5, zb, ib, 0)
-    e = f(q); u = np.clip(e[:, 0].astype(int), 0, w - 1); v = np.clip(e[:, 1].astype(int), 0, h - 1); S = np.zeros(zb2.shape, np.uint8); S[ys, xs] = 255 * (e[:, 2] > zb[v, u] + .30)
+    e = f(q); u = np.clip(e[:, 0].astype(int), 0, w - 1); v = np.clip(e[:, 1].astype(int), 0, h - 1); S = np.zeros(zb2.shape, np.uint8); bias = np.full(len(ys), .30)
+    if soft is not None: t = sc.ib[ys0, xs0]; k_ = t < len(soft); bias[k_] += soft[t[k_]] * .80               # nose and lips throw no shadow over the face; the chin still shades the neck
+    S[ys, xs] = 255 * (e[:, 2] > zb[v, u] + bias)
     r = 2 * q2; S = cv2.resize(S, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); S = cv2.medianBlur(S, 7)
     n_, lab, st, _ = cv2.connectedComponentsWithStats((S > 100).astype(np.uint8)); a0 = .0022 * len(ys) / 4 + 1; S = (S * np.clip(st[:, 4] / a0 - 1, 0, 1)[lab]).astype(np.uint8)       # specks fade out instead of blinking
     fig = cv2.resize(((idm >= 0) * 255).astype(np.uint8), (S.shape[1], S.shape[0]), interpolation=cv2.INTER_AREA) > 100; n_, lab, st, _ = cv2.connectedComponentsWithStats((fig & (S <= 100)).astype(np.uint8)); keep = np.clip(st[:, 4] / a0 - 1, 0, 1); keep[0] = 1; S = (255 - (255 - S) * keep[lab]).astype(np.uint8)       # so do lit specks inside a shadow
@@ -269,7 +272,7 @@ def shade(sc, cv, idm, ms, cam, L, amt=1.):
 
 
 FOLDS = {}
-def _area(m): a = np.linalg.norm(np.cross(m.V[m.T[:, 1]] - m.V[m.T[:, 0]], m.V[m.T[:, 2]] - m.V[m.T[:, 0]]), axis=1); return a / a.sum()
+def _area(m): V = m.rest; a = np.linalg.norm(np.cross(V[m.T[:, 1]] - V[m.T[:, 0]], V[m.T[:, 2]] - V[m.T[:, 0]]), axis=1); return a / a.sum()      # on the resting body, so the marks don't depend on which frame came first
 def cloth_marks(actor, pose, cam, cv, W0, ppu, boil, sk, ms):
     """Belt, fold lines, stitched hem and pen ticks on the skirt; curls on the fleece; pulls on the wrap."""
     sc = cv.sc
@@ -320,9 +323,9 @@ def cloth_marks(actor, pose, cam, cv, W0, ppu, boil, sk, ms):
 # ---------------------------------------------------------------- drawn marks: faces, muscles, ticks
 def marks(actor, pose, cam, cv, W0, ppu, boil, ex, facing):
     D = actor.D; an, V, R, hc, sc = D["an"], actor.V, D["R"], D["hc"], cv.sc; bm = (sc.ib >= 0) & (sc.ib < sc.off[1]); N = vnormals(V, D["T"])
-    hR = pose.Rg["head"]; hN = lambda r: nrm((r - hc) * [1.1, .25, 0] + [0, 0, .62]) @ hR.T
+    hR = pose.Rg["head"]; hN = lambda r: nrm((r - hc) / D["hs"] * [1.1, .25, 0] + [0, 0, .62]) @ hR.T
     def drawn(a, w, col=INKC, t=16, eps=.12, head=False, **kw):
-        p3 = an.at(V, a); q = cam.proj(p3); v = sc.visible(q, eps); r = an.at(R, a); n = hN(r) if head else an.at(N, a); v &= np.einsum("ij,ij->i", n, nrm(cam.pos - p3)) > .02; i = np.where(v)[0]
+        p3 = an.at(V, a); q = cam.proj(p3); v = sc.visible(q, eps); r = an.at(R, a); n = hN(r) if head else an.at(N, a); v &= (np.einsum("ij,ij->i", n, nrm(cam.pos - p3)) > .02) | (head is None); i = np.where(v)[0]
         if len(i) < 2: return
         for g in np.split(i, np.where(np.diff(i) > 1)[0] + 1):
             if len(g) > 1: cv.line(q[g], w, col, rest=r[g], boil=boil, taper=t, wob=.5, mask=bm, **kw)
@@ -336,7 +339,7 @@ def marks(actor, pose, cam, cv, W0, ppu, boil, ex, facing):
             p3 = an.at(V, q3); nn = an.at(N, q3)
             if np.mean(np.einsum('ij,ij->i', nn, nrm(cam.pos - p3))) > .12: q = cam.proj(p3); cv.poly(q, C[fillc], z=q[:, 2].mean(), bias=.12, mask=bm); drawn((np.r_[q3[0], q3[0][:1]], np.r_[q3[1], q3[1][:1]]), W0 * w, t=3, sm=0)
         else: drawn(q3, W0 * w, t=6, sm=0)
-    if facing > -.45: face(actor, cam, cv, W0 * float(np.clip((ppu / 95) ** .35, .72, 1)), ppu, boil, ex, bm, drawn, hN)
+    if facing > -.6: faces.face_lines(actor, cam, cv, W0 * float(np.clip((ppu / 95) ** .35, .72, 1)), ppu, ex, drawn, bm)
 _ha = {}
 def hand_art(kind):
     """Nails and knuckle creases, pinned to the fingers."""
@@ -354,7 +357,7 @@ def hand_art(kind):
     _ha[kind] = o; return o
 def hash_(s): return sum(ord(c) * (i + 3) for i, c in enumerate(s))
 # where the pen ticks go: part of the body, how many, angle, length, colour
-TICKS = [("torso", 60, 75, .2, "#3a1210"), ("arms", 110, 20, .18, "#3a1210"), ("hands", 40, 60, .12, "#3a1210"), ("legs", 110, 70, .2, "#3a1210"), ("face", 24, 80, .06, "#3a1210"), ("hair", 150, 80, .10, "#4a2f35")]
+TICKS = [("torso", 60, 75, .2, "#3a1210"), ("arms", 110, 20, .18, "#3a1210"), ("hands", 40, 60, .12, "#3a1210"), ("legs", 110, 70, .2, "#3a1210"), ("face", 12, 80, .05, "#6a2c1a"), ("hair", 150, 80, .10, "#4a2f35")]
 def both(pts, w, part="torso", ax="z", sg=1): return [(ax, sg, pts, w, part), (ax, sg, [(-x, y) for x, y in pts], w, part)]
 def _rel(k, dy=0):
     u = body(k).head["upperarm01.L"][1]; r = body(k).head["root"][1]; return both([(.15, u + .30 + dy), (.6, u + .36 + dy), (1.15, u + .46 + dy)], .55) + [("z", -1, [(0, u + .3), (.03, u - 1.4), (0, r + 1.2)], .5, "torso")]
@@ -390,7 +393,9 @@ def draw_cracks(actor, cam, cv, W0, boil, amount=1., glow=0., seed=5, n=26, wher
                 for br in range(3 if rng.random() < .6 else 1):
                     P = [c]; d = rot(nn, 130 * br + rng.uniform(-25, 25)) @ a
                     for j in range(int(rng.integers(4, 8))): d = nrm(rot(nn, rng.normal(0, 42)) @ d); P.append(P[-1] + d * sz * rng.uniform(.6, 1.3))
-                    L.append((an.pin(np.array(P), sel), rng.uniform(0, .6), rng.uniform(.7, 1.3)))
+                    tr, ba = an.pin(np.array(P), sel); u0, w_ = rng.uniform(0, .6), rng.uniform(.7, 1.3)
+                    if nm == "head": q_ = (an.at(R, (tr, ba)) - D["hc"]) / D["hs"]; hit = (np.abs(q_[:, 0]) < D["mouthw"] + .10) & (q_[:, 1] < D["mouth"] + .12) & (q_[:, 1] > D["mouth"] - D["lipw"] - .08) & (q_[:, 2] > .2); e_ = int(np.argmax(hit)) if hit.any() else len(tr); tr, ba = tr[:e_], ba[:e_]      # stop short of the lips
+                    if len(tr) > 1: L.append(((tr, ba), u0, w_))
         _ck[key] = L
     V = actor.V; N = vnormals(V, D["T"]); bm = (sc.ib >= 0) & (sc.ib < sc.off[1])
     for (a, t0, ww) in _ck[key]:
@@ -408,11 +413,11 @@ def _headpt(actor, d, i):
     """Point on the skull in direction d (x, height, z) from the head's axis."""
     k = (actor.kind, i)
     if k not in _hp:
-        D = actor.D; u_ = np.unique(D["T"]); u_ = u_[D["parts"]["head"][u_] > .5]; q = D["R"][u_] - D["hc"]; q = q[np.abs(q[:, 1] - d[1]) < .05]; u = np.array([d[0], d[2]]) / math.hypot(d[0], d[2]); v = q[:, [0, 2]] - [0, .05]; c = v @ u; o = np.abs(v @ [-u[1], u[0]]) < .14; r = c[o].max() - .03; _hp[k] = (u[0] * r, d[1], u[1] * r + .05)
+        D = actor.D; u_ = np.unique(D["T"]); u_ = u_[D["parts"]["head"][u_] > .5]; q = D["R0"][u_] - D["hc"]; q = q[np.abs(q[:, 1] - d[1]) < .05]; u = np.array([d[0], d[2]]) / math.hypot(d[0], d[2]); v = q[:, [0, 2]] - [0, .05]; c = v @ u; o = np.abs(v @ [-u[1], u[0]]) < .14; r = c[o].max() - .03; _hp[k] = (u[0] * r, d[1], u[1] * r + .05)
     return _hp[k]
 def crown(actor, pose, cam, cv, W0, ppu, facing, boil, behind, ex=None):
     """Plumes, cowries and the mane: drawn flat at 3D anchor points, in front of or behind the head by depth."""
-    D = actor.D; hc = D["hc"]; hz = cam.proj(pose.at("head", (0, .6, 0))[None])[0, 2]; L = lambda x, y, z: pose.at("head", (x, y, z)); it = []
+    D = actor.D; hc = D["hc"]; hz = cam.proj(pose.at("head", (0, .6, 0))[None])[0, 2]; hs = D["hs"]; L = lambda x, y, z: pose.at("head", (x * hs, y * hs, z * hs)); it = []
     LK = actor.L; h = D["b"].head
     if LK.get("plumes"):
         rng = np.random.default_rng(3)
@@ -433,17 +438,20 @@ def crown(actor, pose, cam, cv, W0, ppu, facing, boil, behind, ex=None):
         for i in range(-6, 7): a = i * .225; b = _headpt(actor, (math.sin(a), 1.20 - .10 * (1 - math.cos(a)), math.cos(a)), i); it.append(("bead", np.array([L(*b)]), a, .062, i))
     if LK.get("hoops"):
         for sd in (-1, 1): c = np.array([1.0 * sd, -.30, .02]); it.append(("hoop", np.array([L(*(c + [.05 * sd * math.sin(t), .24 * math.cos(t), .24 * math.sin(t)])) for t in np.linspace(0, 2 * np.pi, 20)]), sd, .02, sd + 5))
-    if LK.get("tufts"):                                         # an old man's white brows and goatee
-        rng = np.random.default_rng(4); F = PEOPLE[actor.kind]["face"]; e = dict(EX0); e.update(ex or {}); jd = e["open"] * .55; jx = e["jawx"]
-        for j in range(9): x = (-4 + j) * .052; b = np.array([x + jx, F["my"] - .30 - jd, 1.36 - .5 * abs(x)]); l = rng.uniform(.62, .95) * (1 - abs(j - 4) * .10); it.append(("goat", np.array([L(*(b + [x * .4 * t + SWAY[0] * t * t, -l * t, .10 * t - .12 * t * t + SWAY[1] * t * t])) for t in np.linspace(0, 1, 5)]), 0, .075, 300 + j))
+    if LK.get("tufts"):                                         # an old man's white brows and goatee, rooted in the skin
+        rng = np.random.default_rng(4); F = PEOPLE[actor.kind]["face"]; e = expr(ex); an, V, hs = D["an"], actor.V, D["hs"]; hR = pose.Rg["head"]
+        root = lambda P: an.at(V, an.cast(np.array(P, float) * hs + hc[:2], "z", 1, D["headtri"]))
+        xs = [(-4 + j) * .050 for j in range(9)]; B = root([(x, D["mouth"] - D["lipw"] - .16 - .10 * (1 - (x / .22) ** 2)) for x in xs])
+        for j, x in enumerate(xs): l = rng.uniform(.55, .80) * (1 - abs(j - 4) * .10); it.append(("goat", np.array([B[j] + hR @ np.array([x * .5 * t + SWAY[0] * t * t, -l * t, .10 * t - .10 * t * t + SWAY[1] * t * t]) for t in np.linspace(0, 1, 5)]), 0, .070, 300 + j))
         for sd in (-1, 1):
-            pp = two(e["pop"])[0 if sd < 0 else 1]; ar = two(e["arch"])[0 if sd < 0 else 1]
-            for j in range(8): f = j / 7; b = np.array([(.13 + .50 * f) * sd, F["y"] + max(F["h"], F["h"] * (1.15 + .75 * pp) * .92) + F["bg"] + e["brow"] + .03 * pp - .13 * e["knit"] * (1 - f) ** 2 + .05 * math.sin(f * 3) + .08 * ar * f + .06 * max(0, pp), 1.44 - .50 * f ** 2]); l = rng.uniform(.26, .44); d = np.array([(.35 + .6 * f) * sd, .55 + .25 * (1 - f) - .3 * f, .35]); it.append(("browt", np.array([L(*(b + d * l * t + [.10 * sd * t * t, -.10 * t * t, 0])) for t in np.linspace(0, 1, 4)]), 0, .05, 330 + j + 20 * (sd > 0)))
+            c = faces.brow(F, e, 0 if sd < 0 else 1)[1]; c = c[np.linspace(0, len(c) - 1, 8).astype(int)]; B = root(c * [sd, 1])
+            for j in range(8): f = j / 7; l = rng.uniform(.20, .30) * (1 - .25 * f); d_ = np.array([(.38 + .22 * f) * sd, .66 - .46 * f, .28 - .85 * f]); it.append(("browt", np.array([B[j] + hR @ (d_ * l * t + np.array([.05 * sd * t * t, -.10 * t * t, -.05 * t * t])) for t in np.linspace(-.12, 1, 5)]), 0, .055, 330 + j + 20 * (sd > 0)))
     out = []; p3s = {i: p for k_, p, _, _, i in it if k_ in ("goat", "browt")}
     for kind, p3, a, w, i in it:
         q = cam.proj(p3); zc = q[:, 2].mean(); bh = zc > hz + (.0 if kind != "cowrie" else 9)
         if kind == "plume": bh = facing > -.1 if abs(facing) > .25 else True
-        if kind in ("goat", "browt"): bh = False if facing > (-.55 if kind == "goat" else -.05) else (True if kind == "goat" else None)
+        if kind == "goat": bh = facing <= -.55
+        if kind == "browt": bh = False if facing > -.2 and np.dot(pose.Rg["head"] @ nrm(np.array([.75 * (1 if i >= 350 else -1), 0, .66])), nrm(cam.pos - p3[0])) > -.02 else None
         if kind == "hoop": vis = 1; bh = np.dot(pose.Rg["head"] @ np.array([a, 0, 0]), nrm(cam.pos - p3[0])) < -.45
         if kind in ("cowrie", "bead"): nn = pose.Rg["head"] @ np.array([math.sin(a), 0, math.cos(a)]); vis = np.dot(nn, nrm(cam.pos - p3[0])); bh = None if vis < .12 else False
         if bh is None or bh != behind: continue
