@@ -5,3 +5,7 @@
 # per-shot renders and full-quality masters (424 MB each, over GitHub's 100 MB limit)
 **/shots_out*/
 **/*_master.mp4
+# test frames made with the inked film kit
+/frames*/
+/sheets*/
+/look*/
