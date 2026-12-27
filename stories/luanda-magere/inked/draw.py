@@ -185,7 +185,7 @@ ORDER = {"blade": .95, "spear": .8, "ring": .6, "prop": .85}
 def scene_for(fig, cam, box, scale=SS):
     sc = Scene(cam, scale, box); [sc.add(m) for m in fig.ms]; return sc
 
-def render(actor, pose, cam, expr=None, skirt=None, extra=(), boil=0., lw=1.0, shadow_dir=None, sprites=True, scale=SS, sway=None, tone=None, grade=None, sc=None, ms=None, others=(), cracks=None, shade_k=1., after=None, locks=()):
+def render(actor, pose, cam, expr=None, skirt=None, extra=(), boil=0., lw=1.0, shadow_dir=None, sprites=True, scale=SS, sway=None, tone=None, grade=None, sc=None, ms=None, others=(), cracks=None, shade_k=1., after=None, locks=(), fleece=1.2):
     """One figure as an ink layer. Returns a Canvas (its .sc.box says where it sits), or None when out of frame."""
     D = actor.D; ex = expr or {}; ms = ms or actor.meshes(pose, skirt, extra, ex)
     if sway is not None: SWAY[:] = sway
@@ -208,7 +208,7 @@ def render(actor, pose, cam, expr=None, skirt=None, extra=(), boil=0., lw=1.0, s
             mk = (sc.ib >= sc.off[j]) & (sc.ib < sc.off[j + 1])
             for i, q in region_lines(idm, [ID["white"], ID["patch"]] + ([ID["red"]] if m.mat[0] != ID["red"] else [ID["blue_d"]]), mk, k): cv.line(q, W0 * .45, seed=i, sm=3, boil=boil, taper=8)
     marks(actor, pose, cam, cv, W0, ppu, boil, ex, facing)
-    ink_contours(cv, L, W0, ppu, boil)
+    ink_contours(cv, L, W0, ppu, boil, fleece)
     if cracks: draw_cracks(actor, cam, cv, W0, boil, **cracks)
     if sprites: crown(actor, pose, cam, cv, W0, ppu, facing, boil, False, ex)
     for lk in locks: lock(cv, cam, W0, ppu, boil, **lk)
@@ -234,12 +234,12 @@ def set_tone(cv, tone=None, grade=None):
         return memo[c]
     cv.tone = t
 
-def ink_contours(cv, L, W0, ppu, boil):
+def ink_contours(cv, L, W0, ppu, boil, fleece=1.2):
     for l in L:
         nm = l["mesh"].name; w = W0 * ORDER.get(nm, 1) * l["mesh"].lw * (.72 if l["kind"] == "mat" else 1); q = l["p"]
         if nm == "skirt" and l["kind"] == "border" and getattr(l["mesh"], "noseam", 0): continue
         if nm == "fleece":
-            if l["len"] < 1.2 * ppu: continue
+            if l["len"] < fleece * ppu: continue            # in a close-up a chin or an arm can leave only a short piece of the edge
             w3 = tufts(q, .13 * ppu, .24 * ppu, np.random.default_rng(5), -1); cv.poly(np.vstack([w3, np.asarray(q)[::-1, :2]]), C["cream"]); cv.line(w3, w * .8, sm=1, seed=1, boil=boil, taper=8); continue
         cv.line(q, w, sm=3, seed=int(l["len"]) % 7, boil=boil, taper=min(26, .3 * ppu))
 

@@ -8,7 +8,7 @@ from mh import Y, nrm
 from ink3d import *
 from chars import *
 
-EX0 = dict(lid=.25, low=0., look=(0, 0), tilt=.0, brow=0., knit=0., sad=0., arch=0., open=0., teeth=0., smile=0., wide=1., round=0., squint=(0, 0), pop=(0, 0), pupil=1., jawx=0., stretch=0., sneer=0., puff=0., smirk=0., sweat=0., tear=0., crease=0.)
+EX0 = dict(lid=.25, low=0., look=(0, 0), tilt=.0, brow=0., knit=0., sad=0., arch=0., open=0., teeth=0., smile=0., wide=1., round=0., squint=(0, 0), pop=(0, 0), pupil=1., jawx=0., stretch=0., sneer=0., puff=0., smirk=0., sweat=0., tear=0., crease=0., lower=1.)
 def two(v): return tuple(v) if hasattr(v, "__len__") else (v, v)
 def sstep(x, a=0., b=1.): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def soft(x, lim): return lim * math.tanh(x / lim)
@@ -88,7 +88,8 @@ def mouth_meshes(D, p, ex):
     def band(y0, y1, off, sc=1.): A = np.array([[m[0] + u * half * sc, y + (.03 * hs * u * u if y1 > y0 else 0), zf(u) - dz] for y, dz in ((y0, .02), (y1, 0.)) for u in X_]) + off; n = len(X_); T = [t for i in range(n - 1) for t in ((i, i + 1, n + i), (i + 1, n + i + 1, n + i))]; return at(A), np.array(T)
     o = []; T1 = band(m[1] + .16 * hs, m[1] - .045 * hs - show, 0); o.append(Mesh(T1[0], T1[1], np.full(len(T1[1]), ID["tooth"]), "teeth", lw=.4))
     T2 = band(m[1] - .20 * hs, m[1] - .055 * hs - show * .6, jaw + [0, 0, -.045 * hs], .95); o.append(Mesh(T2[0], T2[1], np.full(len(T2[1]), ID["tooth"]), "teeth", lw=.4))
-    if e["open"] > .2:
+    if not e["lower"]: o.pop()                              # seen from above with the mouth barely open: only the upper row reads
+    elif e["open"] > .2:
         u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 17), np.linspace(0, np.pi / 2, 6)); P = np.stack([m[0] + .62 * half * np.cos(u) * np.cos(v), m[1] - .25 * hs + .14 * hs * np.sin(v), zb - .30 * hs + .24 * hs * np.sin(u) * np.cos(v)], -1).reshape(-1, 3) + jaw; T = [t for j in range(5) for i in range(16) for t in ((j * 17 + i, j * 17 + i + 1, j * 17 + 17 + i), (j * 17 + i + 1, j * 17 + 18 + i, j * 17 + 17 + i))]
         T = np.array(T); o.append(Mesh(at(P), np.concatenate([T, T[:, ::-1]]), np.full(2 * len(T), ID["tongue"]), "teeth", lw=.4))
     for q in o: q.strict = 1

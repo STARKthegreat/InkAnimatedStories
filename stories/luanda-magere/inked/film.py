@@ -28,14 +28,14 @@ def plume_fan(p):
     return o
 class Fig:
     """One person in a scene."""
-    def __init__(s, look, act, ex=None, sk=None, extra=(), lw=1., blur=0., sway=None, tone=None, grade=None, cracks=None, group=None, shadow=True, sdir=None, after=None, locks=(), z=None, bare=False, sprites=True, shade=1.):
-        s.look, s.p, s.ex, s.sk, s.extra, s.lw, s.blur, s.sway, s.tone, s.grade, s.cracks, s.group, s.shadow, s.sdir, s.after, s.locks, s.z, s.bare, s.sprites, s.shade = look, act.p if isinstance(act, Act) else act, ex or {}, sk or look, extra, lw, blur, sway, tone, grade, cracks, group, shadow, sdir, after, locks, z, bare, sprites, shade
+    def __init__(s, look, act, ex=None, sk=None, extra=(), lw=1., blur=0., sway=None, tone=None, grade=None, cracks=None, group=None, shadow=True, sdir=None, after=None, locks=(), z=None, bare=False, sprites=True, shade=1., fleece=1.2):
+        s.look, s.p, s.ex, s.sk, s.extra, s.lw, s.blur, s.sway, s.tone, s.grade, s.cracks, s.group, s.shadow, s.sdir, s.after, s.locks, s.z, s.bare, s.sprites, s.shade, s.fleece = look, act.p if isinstance(act, Act) else act, ex or {}, sk or look, extra, lw, blur, sway, tone, grade, cracks, group, shadow, sdir, after, locks, z, bare, sprites, shade, fleece
         if not hasattr(s.p, "Rg"): s.p.solve()
     def prep(s, skirts): s.actor = actor(s.look); s.skirt = None if s.bare else skirts.setdefault(s.sk, garment(s.look, seed=sum(map(ord, s.sk)) % 17)); s.ms = s.actor.meshes(s.p, s.skirt, s.extra, s.ex); s.V = s.actor.V; s.sm = s.ms + (plume_fan(s.p) if s.actor.L.get("plumes") else []); return s
     def pos(s): return s.p.P["root"]
     def head(s): return s.p.at("head", (0, .6, 0)) + np.array([[-2.6, -1, 0], [2.6, -1, 0], [0, 3.9, 0], [0, 1, -3], [0, 1, 3]])
     def draw(s, cam, boil, k, sc=None, others=()):
-        s.actor.V = s.V; return render(s.actor, s.p, cam, s.ex, s.skirt, (), boil, s.lw, s.sdir, s.sprites, k, s.sway or (0., 0.), s.tone, s.grade, sc, s.ms, others, s.cracks, s.shade, s.after, s.locks)
+        s.actor.V = s.V; return render(s.actor, s.p, cam, s.ex, s.skirt, (), boil, s.lw, s.sdir, s.sprites, k, s.sway or (0., 0.), s.tone, s.grade, sc, s.ms, others, s.cracks, s.shade, s.after, s.locks, s.fleece)
 class Cow:
     def __init__(s, p, coat=0, seed=0, lw=.95, blur=0., grade=None, eye=1., group=None, sdir=None, shadow=True): s.p, s.coat, s.seed, s.lw, s.blur, s.grade, s.eye, s.group, s.sdir, s.shadow, s.z = p, coat, seed, lw, blur, grade, eye, group, sdir, shadow, None
     def prep(s, skirts): s.ms = cow.cow_meshes(s.p, s.coat, s.seed); return s

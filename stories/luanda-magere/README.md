@@ -2,7 +2,8 @@
 
 A 68-second vertical short of the Luo legend of **Luanda Magere**: the warrior whose flesh was stone. Spears bounce off him and the Nandi lose battle after battle, until their elders send him a bride. He marries her against his own elders' warning, falls sick, and whispers his secret: treat my shadow, not my body. She cuts his shadow, it bleeds, and she runs home and tells. At the next battle a Nandi spear finds his shadow on the grass, and the stone warrior falls and becomes stone: a rock that, they say, still lies by the river.
 
-- **v7 (current), inked look:** [`video/luanda-magere_v7_inked_share.mp4`](video/luanda-magere_v7_inked_share.mp4), 67.9 s, 38 shots, every shot redrawn from posed 3D bodies with ink outlines and stronger faces; same narration, sound, captions and cuts as v6. Code and notes in [`inked/`](inked)
+- **v8 (current), new faces:** [`video/luanda-magere_v8_faces_share.mp4`](video/luanda-magere_v8_faces_share.mp4), 67.9 s, 38 shots, v7 with every face redrawn and new expressions; same narration, sound, captions and cuts. Code and notes in [`inked/`](inked)
+- **v7, inked look:** [`video/luanda-magere_v7_inked_share.mp4`](video/luanda-magere_v7_inked_share.mp4), 67.9 s, 38 shots, every shot redrawn from posed 3D bodies with ink outlines and stronger faces; same narration, sound, captions and cuts as v6. Code and notes in [`inked/`](inked)
 - **v6:** [`video/luanda-magere_v6_share.mp4`](video/luanda-magere_v6_share.mp4), 67.9 s, 38 shots, true side-view figures and redrawn movement; same narration, sound and cuts as v5
 - **v5:** [`video/luanda-magere_v5_share.mp4`](video/luanda-magere_v5_share.mp4), 67.9 s, 38 shots, full-figure acting, repainted sets, corrected facts
 - **v4:** [`video/luanda-magere_v4_share.mp4`](video/luanda-magere_v4_share.mp4), 67.8 s, 34 shots. Says the stone is "at Sondu", which is wrong (see [Fact check](#fact-check)); so do v1-v3
@@ -289,8 +290,8 @@ audio/      voiceover.wav, words.json, takeV4.mp3 (raw v4 take), sfx/, final_mix
             *_v3 and *_v4 files keep the earlier cuts' audio
 docs/       script.txt (v5 script + flags), script_v3.txt, script_v4.txt, mix_report.md, shot_list.md, design_sheet.png, contact_sheet.jpg, stills/
 fonts/      Fredoka Bold (SIL OFL), caption font
-video/      v1-v7 share encodes
-inked/      v7: posed bodies, ink lines, painted sets and all 38 shots (see its README)
+video/      v1-v8 share encodes
+inked/      v8 (v7's look): posed bodies, ink lines, painted sets and all 38 shots (see its README)
 build.sh    rebuild v6 from source
 ```
 
@@ -298,12 +299,12 @@ build.sh    rebuild v6 from source
 
 Requires `python3` with numpy and Pillow, `rsvg-convert` (librsvg) and `ffmpeg`.
 
-v7 (the inked look; also needs scipy, numba, scikit-image and opencv-python-headless):
+v8 (the inked look; also needs scipy, numba, scikit-image and opencv-python-headless):
 
 ```bash
 cd inked
 ./render.sh /tmp/frames
-python3 join.py /tmp/frames ../video/luanda-magere_v7_master.mp4 18
+python3 join.py /tmp/frames ../video/luanda-magere_v8_master.mp4 18
 ```
 
 It uses the sound mix and word times in `audio/`, which `build.sh` makes.
