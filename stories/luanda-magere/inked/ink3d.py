@@ -1,5 +1,5 @@
 """3D guide to ink: flat colour regions plus ink contours traced from posed meshes, drawn as uneven pen strokes."""
-import math
+import math, copy
 import numpy as np, cv2
 from numba import njit
 import mh
@@ -84,12 +84,18 @@ def chain(segs):
     return out
 
 class Scene:
-    def __init__(s, cam, scale=SS):
-        s.cam, s.k = cam, scale; s.w, s.h = int(W * scale), int(H * scale)
+    def __init__(s, cam, scale=SS, box=None):
+        """box (x0, y0, x1, y1) in frame px: draw only that part of the frame."""
+        x0, y0, x1, y1 = s.box = box or (0, 0, W, H)
+        if box: cam = copy.copy(cam); cam.shift = (cam.shift[0] - x0, cam.shift[1] - y0)
+        s.cam, s.k = cam, scale; s.fw, s.fh = x1 - x0, y1 - y0; s.w, s.h = int(s.fw * scale), int(s.fh * scale); s.occ = None
         s.zb = np.full((s.h, s.w), 1e9); s.ib = np.full((s.h, s.w), -1, np.int64); s.meshes = []; s.off = [0]; s.lines = []
     def add(s, m, bias=0.0):
         P = s.cam.proj(m.V); P2 = P.copy(); P2[:, :2] *= s.k; P2[:, 2] += bias
         raster(P2, m.T, 0.5, s.zb, s.ib, s.off[-1]); s.meshes.append((m, P)); s.off.append(s.off[-1] + len(m.T))
+    def occlude(s, zb, grow):
+        """Things in other layers that stand in front of this one."""
+        z = cv2.erode(zb.astype(np.float32), np.ones((grow, grow), np.uint8)).astype(np.float64); m = z < s.zb; s.ib[m] = -1; s.zb[m] = z[m]; s.occ = z if s.occ is None else np.minimum(s.occ, z)
     def matbuf(s):
         M = np.concatenate([m.mat for m, _ in s.meshes]); return np.where(s.ib >= 0, M[s.ib], -1)
     def visible(s, p, eps, r=1):
@@ -182,22 +188,33 @@ def attr(sc, i, A):
     if len(ys): _interp(sc.ib, P2, m.T, np.ascontiguousarray(A, dtype=np.float64), sc.off[i], out, ys, xs)
     return ys, xs, out
 
+@njit(cache=True)
+def _cast_uv(V, T, ids, uv, sign):
+    n = len(uv); tri = np.zeros(n, np.int64); bar = np.zeros((n, 3)); bz = np.full(n, -1e18); near = np.full(n, 1e18); nt = np.zeros(n, np.int64)
+    for j in range(len(ids)):
+        t = ids[j]; a, b, c = T[t]; ax, ay, az = V[a]; bx, by, bz_ = V[b]; cx, cy, cz = V[c]; D = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+        x0, x1, y0, y1 = min(ax, bx, cx) - 1e-4, max(ax, bx, cx) + 1e-4, min(ay, by, cy) - 1e-4, max(ay, by, cy) + 1e-4; mx, my, mz = (ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz_ + cz) / 3
+        for i in range(n):
+            px, py = uv[i]
+            if bz[i] < -1e17:
+                e = math.hypot(mx - px, my - py) - .05 * sign * mz
+                if e < near[i]: near[i] = e; nt[i] = t
+            if px < x0 or px > x1 or py < y0 or py > y1 or abs(D) < 1e-12: continue
+            w0 = ((bx - px) * (cy - py) - (cx - px) * (by - py)) / D; w1 = ((cx - px) * (ay - py) - (ax - px) * (cy - py)) / D; w2 = 1 - w0 - w1
+            if w0 > -1e-4 and w1 > -1e-4 and w2 > -1e-4:
+                z = sign * (w0 * az + w1 * bz_ + w2 * cz)
+                if z > bz[i]: bz[i] = z; tri[i] = t; bar[i, 0] = w0; bar[i, 1] = w1; bar[i, 2] = w2
+    for i in range(n):
+        if bz[i] < -1e17: tri[i] = nt[i]; bar[i] = 1 / 3
+    return tri, bar
+
 class Anchors:
     """Points pinned to a mesh surface (triangle + weights), so drawing made once on the rest pose follows every pose."""
     def __init__(s, V, T): s.V, s.T = V, T
     def cast(s, uv, axis="z", sign=1, sel=None):
         """uv (n,2) in the plane across `axis` ('z': x,y; 'x': z,y). Hits the surface nearest to a viewer on the `sign` side."""
-        ax = {"z": (0, 1, 2), "x": (2, 1, 0), "y": (0, 2, 1)}[axis]; T = s.T if sel is None else s.T[sel]; ids = np.arange(len(s.T)) if sel is None else np.where(sel)[0]
-        A, B, C = (s.V[T[:, k]] for k in range(3)); u, v, d = ax; D = (B[:, u] - A[:, u]) * (C[:, v] - A[:, v]) - (C[:, u] - A[:, u]) * (B[:, v] - A[:, v]); D = np.where(np.abs(D) < 1e-12, 1e-12, D)
-        tri, bar = [], []; last = None
-        for px, py in uv:
-            w0 = ((B[:, u] - px) * (C[:, v] - py) - (C[:, u] - px) * (B[:, v] - py)) / D; w1 = ((C[:, u] - px) * (A[:, v] - py) - (A[:, u] - px) * (C[:, v] - py)) / D; w2 = 1 - w0 - w1
-            h = np.where((w0 > -1e-4) & (w1 > -1e-4) & (w2 > -1e-4))[0]
-            if len(h):
-                z = sign * (w0[h] * A[h, d] + w1[h] * B[h, d] + w2[h] * C[h, d]); j = h[np.argmax(z)]; tri.append(ids[j]); bar.append((w0[j], w1[j], w2[j])); last = len(tri) - 1
-            else:                                   # off the edge: nearest vertex on that side
-                cen = (A + B + C) / 3; e = np.hypot(cen[:, u] - px, cen[:, v] - py) - .05 * sign * cen[:, d]; j = np.argmin(e); tri.append(ids[j]); bar.append((1 / 3, 1 / 3, 1 / 3))
-        return np.array(tri), np.array(bar)
+        ax = {"z": (0, 1, 2), "x": (2, 1, 0), "y": (0, 2, 1)}[axis]; ids = np.arange(len(s.T)) if sel is None else np.where(sel)[0]
+        return _cast_uv(s.V[:, ax], s.T, ids, np.asarray(uv, float), float(sign))
     def pin(s, P, sel=None):
         """Nearest surface spot for free 3D points."""
         from scipy.spatial import cKDTree
@@ -223,13 +240,15 @@ INKC = bgr("#100b10")
 
 class Canvas:
     """A character layer: BGR + coverage at supersampled size."""
-    def __init__(s, sc): s.sc = sc; s.c = np.zeros((sc.h, sc.w, 3), np.uint8); s.a = np.zeros((sc.h, sc.w), np.uint8)
+    def __init__(s, sc): s.sc = sc; s.c = np.zeros((sc.h, sc.w, 3), np.uint8); s.a = np.zeros((sc.h, sc.w), np.uint8); s.zref = 1e8; s.tone = None; s.lut = None
     def poly(s, p, col, z=None, mask=None, bias=.0):
-        """Filled polygon in frame px; z: hidden where the depth buffer is nearer; mask: bool image it must stay inside."""
+        """Filled polygon in crop px; z: hidden where the depth buffer is nearer; mask: bool image it must stay inside."""
+        if s.tone: col = s.tone(col)
         q = np.round(np.asarray(p)[:, :2] * s.sc.k * 16).astype(np.int32); x0, y0 = np.maximum(q.min(0) // 16 - 2, 0); x1 = min(s.sc.w, q[:, 0].max() // 16 + 3); y1 = min(s.sc.h, q[:, 1].max() // 16 + 3)
         if x1 <= x0 or y1 <= y0: return
         m = np.zeros((y1 - y0, x1 - x0), np.uint8); cv2.fillPoly(m, [q - np.array([x0, y0]) * 16], 255, cv2.LINE_AA, 4)
         if z is not None: m = np.where(s.sc.zb[y0:y1, x0:x1] < z - bias, 0, m).astype(np.uint8)
+        if s.sc.occ is not None: m = np.where(s.sc.occ[y0:y1, x0:x1] < (s.zref if z is None else z - bias), 0, m).astype(np.uint8)
         if mask is not None: m = np.where(mask[y0:y1, x0:x1], m, 0).astype(np.uint8)
         f = m[..., None] / 255.; R = s.c[y0:y1, x0:x1]; R[:] = (R * (1 - f) + np.array(col) * f).astype(np.uint8); s.a[y0:y1, x0:x1] = np.maximum(s.a[y0:y1, x0:x1], m)
     def line(s, p, w, col=INKC, z=None, rest=None, seed=0, boil=0., taper=22, wob=.8, press=.45, sm=2, t0=1, t1=1, bias=.05, mask=None):
@@ -251,7 +270,7 @@ class Canvas:
     def out(s):
         """Downsampled premultiplied float BGRA at frame size."""
         f = s.a[..., None].astype(np.float32) / 255; im = np.concatenate([s.c.astype(np.float32) * f, f * 255], 2)
-        return cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA) / 255
+        return cv2.resize(im, (s.sc.fw, s.sc.fh), interpolation=cv2.INTER_AREA) / 255
 
 def region_lines(idmap, ids, body_mask, k, minlen=16):
     """Ink along the edge of painted regions, skipping where the region meets the silhouette (already inked)."""
