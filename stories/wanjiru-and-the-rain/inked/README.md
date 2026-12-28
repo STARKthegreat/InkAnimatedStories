@@ -24,7 +24,7 @@ python3 inked-kit/inked.py stories/wanjiru-and-the-rain/inked hands
 python3 inked-kit/inked.py stories/wanjiru-and-the-rain/inked join frames wanjiru.mp4
 ```
 
-1,239 frames, about an hour and a half on 4 cores.
+1,239 frames, about 75 to 90 minutes on 4 cores.
 
 ## The people, and what their dress rests on
 
@@ -35,10 +35,10 @@ These are drawn people, not a record of anyone. This time the pages themselves c
 | Wanjiru's beaded band across the forehead, blue and white with shell discs | [Africa Design Review](https://uonjournals.uonbi.ac.ke/ojs/index.php/adrj/article/download/1189/1084) on pre-colonial Agikuyu jewellery, which describes it for girls, worn until marriage. v2 listed the band as invented; it has a source |
 | Her girdle of blue and white bead strings, and the dark leather apron edged with blue and white beads | the same paper: the girls' girdle of four to six strings, and the *mwengũ* apron. The apron's exact shape and its place over the wrap are a design choice |
 | Only blue and white beads on her | the same paper: a beautiful girl "was compared to the moon and wore blue and white" |
-| Her hair: the front of the head shaved, a round patch left behind | [Mathaga](https://mathaga.com), a blog post on Agikuyu hair. It gives no source for this line, so take it as weaker than the rest. How big the puff is, is a design choice |
+| Her hair: the front of the head shaved, a round patch left behind | a blog post on [mathaga.com](https://mathaga.com), "Indigenous Agikuyu dreadlocks hairstyles". It gives no source for this line, so take it as weaker than the rest. How big the puff is, is a design choice |
 | White, blue and red bead collars; coiled bracelets | the same paper |
 | Married women's rows of pink bead ear rings, held by a band over the head | the same paper (*hang'i*, pink preferred) |
-| Goatskin wraps, beads and shells on the hem | the same paper on leather skirts and aprons |
+| Goatskin wraps with fringed hems | the same paper on leather skirts and aprons |
 | The Warrior's shoulder belt sewn with cowries, and iron wire on his arms | the same paper |
 | His feather headdress, forehead band, cloth over one shoulder, necklace, arm and leg bands, spear | a photograph in the Museum of Archaeology and Anthropology, Cambridge (no. 350538) |
 | The Elder's fly whisk, made from a cow's tail | [National Museums of Kenya](https://artsandculture.google.com/asset/fly-whisks/ngF7xSGb4waf5A) |
@@ -59,7 +59,7 @@ The first inked Wanjiru looked like the bride in [Luanda Magere](../../luanda-ma
 | Dress | ochre, V neck, to the ankles | pale kidskin over one shoulder, to mid-calf, dark apron |
 | Beads | red, white, blue, yellow | blue and white only |
 
-The village women were checked against her, each other and the bride too; the neighbour got a squarer build and red beads.
+The village women were checked against her, each other and the bride too; the neighbour got a squarer build and red beads, and the little girl with the calabash, who had the bride's ochre and blue, is now a small child in plain goatskin.
 
 ## Staging that changed from v2
 
@@ -71,7 +71,7 @@ The village women were checked against her, each other and the bride too; the ne
 
 ## Checks
 
-- Every frame of every shot looked at on contact sheets.
+- Every shot looked at in stills a few frames apart, and every frame compared with its neighbours for flickers (`inked.py check`). The few that were flagged were looked at one by one; one was a real glitch and is fixed.
 - Every arm measured in every frame (`inked.py hands`).
 - Same 1,239 frames, cuts and sound as v2.
 - The kit gained a few options for this film. Luanda Magere's test frames were rendered before and after and compared.
