@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inked Film Maker</title>
+<meta name="description" content="Make a short inked cartoon film: pick what Mama Tausi does and where, add your own voice and captions, and save it as a vertical video.">
+<meta name="theme-color" content="#f4e7cc">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fredoka700.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"mediabunny":"./lib/mediabunny.min.js","@mediabunny/aac-encoder":"./lib/mediabunny-aac-encoder.min.js"}}</script>
+</head>
+<body>
+<header class="top">
+  <h1>Inked Film Maker</h1>
+  <div class="top-actions">
+    <button class="btn quiet" id="new">New film</button>
+    <button class="btn main" id="make">Save the video</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage" aria-label="Your film">
+    <div class="screen">
+      <canvas id="screen" width="540" height="960" role="img" aria-label="Preview of your film"></canvas>
+      <p id="wait" class="wait" hidden>Fetching the drawings</p>
+    </div>
+    <div class="scrub">
+      <button id="play" class="play" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15L20 12z"/><path class="i-pause" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Place in the film">
+      <output id="clock">0:00 / 0:00</output>
+    </div>
+  </section>
+
+  <section class="edit" aria-label="The chosen scene">
+    <div class="edit-head">
+      <h2 id="which">Scene 1</h2>
+      <div class="tools">
+        <button class="icon" id="left" aria-label="Move this scene earlier" title="Move earlier"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
+        <button class="icon" id="right" aria-label="Move this scene later" title="Move later"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+        <button class="icon" id="copy" aria-label="Copy this scene" title="Copy"><svg viewBox="0 0 24 24"><path d="M8 8h11v11H8zM5 15V5h10"/></svg></button>
+        <button class="icon" id="drop" aria-label="Remove this scene" title="Remove"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6"/></svg></button>
+      </div>
+    </div>
+
+    <fieldset><legend>What she does</legend><div class="tiles" id="actions"></div></fieldset>
+    <fieldset><legend>Where</legend><div class="tiles places" id="places"></div></fieldset>
+    <div class="row">
+      <fieldset><legend>How close</legend><div class="seg" id="framing"></div></fieldset>
+      <fieldset><legend>She faces</legend><div class="seg" id="flip"></div></fieldset>
+    </div>
+
+    <fieldset class="words"><legend>Words</legend>
+      <textarea id="text" rows="2" maxlength="400" placeholder="Type what is said in this scene" aria-label="Words said in this scene"></textarea>
+      <label class="check"><input type="checkbox" id="captions"> Show the words as captions</label>
+    </fieldset>
+
+    <fieldset class="voice"><legend>Your voice</legend>
+      <div class="voice-row">
+        <button class="btn rec" id="rec"><i></i><span>Record</span></button>
+        <label class="btn quiet file">Use a sound file<input type="file" id="file" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.opus,.aac"></label>
+        <button class="btn quiet" id="hear" hidden>Listen</button>
+        <button class="btn quiet" id="mute" hidden>Remove</button>
+      </div>
+      <canvas id="wave" width="640" height="96" hidden aria-hidden="true"></canvas>
+      <p id="voice-note" class="note" role="status"></p>
+      <label class="check"><input type="checkbox" id="speaks"> She says it: her mouth moves with your voice</label>
+    </fieldset>
+
+    <details class="more"><summary>Camera and timing</summary>
+      <fieldset><legend>Camera</legend><div class="seg" id="camera"></div></fieldset>
+      <fieldset><legend>How this scene starts</legend><div class="seg" id="cut"></div></fieldset>
+      <fieldset id="length-set"><legend>Length</legend><div class="len"><input id="length" type="range" min="1.5" max="12" step=".5" aria-label="Length of the scene in seconds"><output id="length-out"></output></div></fieldset>
+    </details>
+    <details class="more"><summary>Her clothes and skin, for the whole film</summary>
+      <div class="swatches" id="look"></div>
+    </details>
+  </section>
+</main>
+
+<nav class="strip" aria-label="Scenes"><ol id="strip"></ol><button class="add" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a scene</button></nav>
+
+<dialog id="maker" aria-labelledby="maker-title">
+  <h2 id="maker-title">Making your video</h2>
+  <div id="busy"><progress id="bar" max="1" value="0"></progress><p id="maker-note" role="status">Keep this page open.</p><button class="btn quiet" id="stop">Stop</button></div>
+  <div id="done" hidden><video id="result" controls playsinline></video><p id="done-note"></p><div class="voice-row"><a class="btn main" id="save" download="my-inked-film.mp4">Download</a><button class="btn main" id="share" hidden>Share</button><button class="btn quiet" id="close">Back to the film</button></div></div>
+  <div id="failed" hidden><p id="fail-note"></p><button class="btn quiet" id="close2">Back to the film</button></div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden><span></span><button></button></div>
+<footer><p>Drawn with the <a href="https://github.com/STARKthegreat/InkAnimatedStories">Ink Animated Stories</a> film kit. Your recordings stay in this browser: nothing is uploaded. <a href="licences.html">Licences</a></p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
