@@ -3,6 +3,7 @@
 A 62-second "what if" short: what if someone had checked inside the Trojan Horse?
 Laocoön survives the serpents, axes the horse open, Troy never burns, Aeneas never sails to Italy, and Rome is never founded.
 
+- **V5** · [Watch the 30 fps animation](video/priest_v5_inked.mp4) · [34-shot contact sheet](docs/contact_sheet_v5.jpg) · [Rebuild V5](v5/README.md)
 - **v4 (3D):** [Watch the finished short](video/priest_v4_inked.mp4) · [34-shot contact sheet](docs/contact_sheet_v4.jpg) · [Rebuild V4](v4/README.md)
 - **v3 (inked):** [Watch the finished short](video/priest_v3_inked.mp4) · [Build instructions and shot notes](inked/README.md)
 - **v2:** [`video/how-one-priest-cancelled-the-roman-empire_v2.mp4`](video/how-one-priest-cancelled-the-roman-empire_v2.mp4)
