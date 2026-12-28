@@ -3,11 +3,18 @@
 A 62-second "what if" short: what if someone had checked inside the Trojan Horse?
 Laocoön survives the serpents, axes the horse open, Troy never burns, Aeneas never sails to Italy, and Rome is never founded.
 
-- **v2 (current):** [`video/how-one-priest-cancelled-the-roman-empire_v2.mp4`](video/how-one-priest-cancelled-the-roman-empire_v2.mp4)
+- **v3 (inked):** [Watch the finished short](video/priest_v3_inked.mp4) · [Build instructions and shot notes](inked/README.md)
+- **v2:** [`video/how-one-priest-cancelled-the-roman-empire_v2.mp4`](video/how-one-priest-cancelled-the-roman-empire_v2.mp4)
 - **v1:** [`video/how-one-priest-cancelled-the-roman-empire_v1.mp4`](video/how-one-priest-cancelled-the-roman-empire_v1.mp4)
 
-Both are 1080x1920, 30 fps, H.264 CRF 24 share encodes (~37 MB). The CRF 17 masters are ~424 MB, over GitHub's
+V1 and V2 are 1080x1920, 30 fps, H.264 CRF 24 share encodes (~37 MB). The CRF 17 masters are ~424 MB, over GitHub's
 100 MB file limit, so they are not committed; `./build.sh` rebuilds one from source.
+
+## What changed in v3
+
+Eleven shots use new 3D performances with the shared inked-kit. Thirteen more use matching head drawings on the action rigs so the spear, serpents, axe and crowd cues keep their timing. The opening moves closer to the knuckles and holds the priest in view for the answering knocks. The full cut uses the kit’s caption style and a warmer paper texture. The V2 voice, mix and 34 cuts are unchanged.
+
+The finished MP4 is 1080 × 1920 at 30 fps. Most of the new acting is drawn on twos. Run `python3 inked/build.py` from this folder for V3. The original `build.sh` builds V2.
 
 ## What changed in v2
 - New, naturally faster ElevenLabs voice take (1.05x instead of 1.17x tempo); every shot re-timed through a word-to-word time warp (`TW` in `src/shots.py`)
