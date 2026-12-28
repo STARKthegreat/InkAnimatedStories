@@ -118,6 +118,10 @@ class Actor:
             skirt.V = V; sm = Mesh(skirt.step(p), skirt.T, np.full(len(skirt.T), ID[skirt.col]), "skirt"); out.append(sm)
             if s.L.get("coat"):                                 # goat or calf skin: patches of a second colour, see hide()
                 f = np.repeat(np.linspace(0, 1, skirt.rows), skirt.nth); th = np.tile(skirt.th, skirt.rows); sm.A = np.c_[np.sin(th) * 2.2, skirt.top - f * skirt.len, np.cos(th) * 2.2]; sm.paint = hide(ID[skirt.col], s.L["coat"]); sm.spots = [ID[s.L["coat"][0]]]
+            if s.L.get("apron"):                                # a painted panel: apron = dict(paint=fn(angle, metres below the belt, skirt length) -> ids or -1, edges=[...])
+                f = np.repeat(np.linspace(0, 1, skirt.rows), skirt.nth); th = np.tile(skirt.th, skirt.rows); sm.A = np.c_[np.sin(th) * 2.2, skirt.top - f * skirt.len, np.cos(th) * 2.2]; under = getattr(sm, "paint", None) or (lambda a, b=ID[skirt.col]: np.full(len(a), b)); ap = s.L["apron"]
+                def pt(a): i = ap["paint"](np.arctan2(a[:, 0], a[:, 2]), skirt.top - a[:, 1], skirt.len); return np.where(i >= 0, i, under(a))
+                sm.paint = pt; sm.spots = list(getattr(sm, "spots", [])) + [ID[c] for c in ap["edges"]]
             if skirt.stripe:
                 f = np.repeat(np.linspace(0, 1, skirt.rows), skirt.nth); sm.A = np.c_[np.sin(skirt.th)[np.arange(len(f)) % skirt.nth], np.cos(skirt.th)[np.arange(len(f)) % skirt.nth], f]; base = ID[skirt.col]
                 def pt(a, base=base): th = np.arctan2(a[:, 0], a[:, 1]) + .62 - .10 * a[:, 2] + .012 * np.sin(a[:, 2] * 40); return stripe_id(th * 2.1, base)
@@ -252,13 +256,16 @@ def set_tone(cv, tone=None, grade=None, colours=None):
         return memo[c]
     cv.tone = t
 
+def _outward(q):
+    """Whether the left of a path, the side tufts(..., -1) uses, points away from its middle."""
+    q = np.asarray(q)[:, :2]; d = np.gradient(q, axis=0); n = np.c_[-d[:, 1], d[:, 0]]; return float((n * (q - q.mean(0))).sum()) * -1 > 0
 def ink_contours(cv, L, W0, ppu, boil, fleece=1.2):
     for l in L:
         nm = l["mesh"].name; w = W0 * ORDER.get(nm, 1) * l["mesh"].lw * (.72 if l["kind"] == "mat" else 1); q = l["p"]
         if nm == "skirt" and l["kind"] == "border" and getattr(l["mesh"], "noseam", 0): continue
         if nm == "fleece":
             if l["len"] < fleece * ppu: continue            # in a close-up a chin or an arm can leave only a short piece of the edge
-            w3 = tufts(q, .13 * ppu, .24 * ppu, np.random.default_rng(5), -1); cv.poly(np.vstack([w3, np.asarray(q)[::-1, :2]]), C["cream"]); cv.line(w3, w * .8, sm=1, seed=1, boil=boil, taper=8); continue
+            own = hasattr(l["mesh"], "spec"); w3 = tufts(q, (.07 if own else .13) * ppu, (.17 if own else .24) * ppu, np.random.default_rng(5), -1 if not own or _outward(q) else 1); cv.poly(np.vstack([w3, np.asarray(q)[::-1, :2]]), C[next(n for n, i in ID.items() if i == l["mesh"].mat[0])]); cv.line(w3, w * .8, sm=1, seed=1, boil=boil, taper=8); continue
         cv.line(q, w, sm=3, seed=int(l["len"]) % 7, boil=boil, taper=min(26, .3 * ppu))
 
 def shade(sc, cv, idm, ms, cam, L, amt=1., soft=None):
@@ -311,7 +318,7 @@ def cloth_marks(actor, pose, cam, cv, W0, ppu, boil, sk, ms):
             for t in range(0, sk.nth, 2): sline(np.array([g(sk.rows - 2, t), g(sk.rows - 2, t + 1)]), W0 * .7, col=C["cream"], t=3, sm=0)
         else:
             for t in range(0, sk.nth, 1): a, b = g(sk.rows - 1, t) * .72 + g(sk.rows - 2, t) * .28, g(sk.rows - 1, t + 1) * .72 + g(sk.rows - 2, t + 1) * .28; sline(np.array([a, a * .35 + b * .65]), W0 * 1.9, col=C["cream"] if t % 2 else C["red"] if sk.col != "red" else C["gold"], t=1, sm=0, t0=0, t1=0, press=.1)
-        if bc: band(0, bw, bc)
+        for i, c in enumerate(bc if isinstance(bc, list) else [bc] if bc else []): n = len(bc) if isinstance(bc, list) else 1; band(bw * i / n, bw * (i + 1) / n, c)      # a list is a girdle of several strings
         if sk.style == "hide":
             for t in range(0, sk.nth, 6):
                 c = (g(0, t) * .2 + g(1, t) * .8); q = cam.proj(np.array([c, g(0, t), g(1, t + 1)])); n = nrm(c - (pose.P["root"] + pose.Rg["root"] @ np.array([0, 1.0, .5]))); vs = np.dot(n * [1, 0, 1], nrm(cam.pos - c))
@@ -326,7 +333,7 @@ def cloth_marks(actor, pose, cam, cv, W0, ppu, boil, sk, ms):
             A, B, Cc = m.V[m.T[t]]; c = (A + B + Cc) / 3; n = nrm(np.cross(B - A, Cc - A))
             if np.dot(n, cam.pos - c) < 0: continue
             e1 = nrm(Y - n * n[1]); e2 = np.cross(n, e1)
-            if m.name == "fleece": th = np.linspace(a, a + 3.9, 8); sline(c + n * .02 + (np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2) * .095, W0 * .5, col=bgr("#5d4436"), t=5, sm=0)
+            if m.name == "fleece": th = np.linspace(a, a + 3.9, 8); sline(c + n * .02 + (np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2) * .095, W0 * .5, col=bgr(g["tick"] if g else "#5d4436"), t=5, sm=0)
             else: sline(np.array([c, c + e1 * .14 + e2 * .03, c + e1 * .28]) + n * .02, W0 * .5, col=bgr(g["tick"] if g else {"red": "#4c0d14", "blue": "#14244c", "cloth": "#7a6a58"}.get(actor.L["wrap"], "#4a2412") if m.name == "wrap" else "#5d4436"), t=6, sm=0, eps=.2 if m.name == "wrap" or g else .03)
 
 # ---------------------------------------------------------------- drawn marks: faces, muscles, ticks

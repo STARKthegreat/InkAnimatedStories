@@ -43,7 +43,7 @@ python3 inked-kit/inked.py shapes nose          # list the body and head shapes 
 - **Marks:** `face=dict(paint=...)` paints the skin, and `art=` draws a scar or a moustache. The starter has a moustache.
 - **Clothes:** `shirt()`, `trousers()`, `cap()`, `shoes()` and wrapped skirts are ready. `grown()` makes any other garment that follows the body.
 - **From Luanda Magere:** plumes, mane, neck rings, hoops, fleece and beads are there too. `tests/luanda-magere/cast.py` shows seven more people.
-- **From Wanjiru:** `plumes=` can be a list of feathers (angle, length, colour), `hoops=` a list of ear rings, `beads=` a dict with its own rows and colours, and `coat=` gives a hide its patches. `stories/wanjiru-and-the-rain/inked/cast.py` shows ten people, with bead collars made by `grown()`.
+- **From Wanjiru:** `plumes=` can be a list of feathers (angle, length, colour), `hoops=` a list of ear rings, `beads=` a dict with its own rows and colours, `coat=` gives a hide its patches, `apron=` paints a panel on the skirt, a belt can be a list of colours (a girdle of strings), and a `grown()` cloth named `"fleece"` gets a curly edge in its own colour, for hair or wool. `stories/wanjiru-and-the-rain/inked/cast.py` shows ten people, with bead collars made by `grown()`.
 
 **3. Stage a shot.** A shot is a function of `t`, the seconds since its cut. It returns the camera, the place and who is in it:
 

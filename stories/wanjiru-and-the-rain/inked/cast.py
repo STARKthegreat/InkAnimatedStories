@@ -5,8 +5,8 @@ from inkedkit.people import lr
 
 # goat and calf skins, beads, earth
 for k, v in dict(kid="#eadbbd", kid_s="#c49a63", ochred="#a8482c", ochred_s="#7f2f22", umber="#6b4634", umber_s="#8c6546", tan="#c08a4e", tan_s="#8f5a32", ash="#8b8178", ash_s="#5f5751", rust="#cf8a66", rust_s="#a05a3e", sand="#cfa873", sand_s="#a07745",
-                 pinkb="#d98a86", bead="#2f4f9e", stubble="#3b211a", soil="#a8683c", soil_d="#6d3c2a", soil_l="#c98d56", mud="#5b4147", mud_d="#33242e", mud_l="#8a6a6c", grasscut="#5d8a3e", bone="#e9dfca", bone_d="#b9a88c", gourd="#c98f45", gourd_d="#8a5a2a", cord="#d8c39a", seam="#2b2136").items(): colour(k, v)
-BELTS["girl"] = (.55, "bead", "beads"); BELTS["hidecut"] = (.42, "ochred_s", "fringe"); BELTS["kilt"] = (.6, "bead", "stitch")
+                 pinkb="#d98a86", bead="#2f4f9e", stubble="#3b211a", soil="#a8683c", soil_d="#6d3c2a", soil_l="#c98d56", mud="#5b4147", mud_d="#33242e", mud_l="#8a6a6c", grasscut="#5d8a3e", bone="#e9dfca", bone_d="#b9a88c", gourd="#c98f45", gourd_d="#8a5a2a", cord="#d8c39a", seam="#2b2136", leather="#4f2520").items(): colour(k, v)
+BELTS["girl"] = (.55, "bead", "beads"); BELTS["maiden"] = (1.5, ["white", "bead", "white"], "fringe"); BELTS["hidecut"] = (.42, "ochred_s", "fringe"); BELTS["kilt"] = (.6, "bead", "stitch")
 
 MOUTH = {"mouth/mouth-lowerlip-height-decr": .7, "mouth/mouth-lowerlip-volume-decr": .5, "mouth/mouth-upperlip-volume-decr": .3}
 def skin(h, l): return dict(skin=h, skin_l=l)
@@ -22,7 +22,7 @@ def cropped(id, hd, hy, zz, x, n, top=1.02, col="hair", ear=.86):
 COILS = [(5, "lowerarm01", "wrist", a, a + .035, c) for a, c in ((.74, "gold"), (.79, "gold_d"), (.84, "gold"), (.89, "gold_d"))]
 ANKLE = [(7, "lowerleg01", "foot", a, a + .03, c) for a, c in ((.80, "gold"), (.85, "gold_d"), (.90, "gold"))]
 def paint_girl(D, A):
-    R, n, hd, hy, zz, x = _head(D, A); id = np.full(len(R), ID["skin"]); cropped(id, hd, hy, zz, x, n, 1.04, ear=.80); brow_band(id, hd, hy, zz, .80, 1.06, n); bands(D, A, id, n, COILS + ANKLE); return id
+    R, n, hd, hy, zz, x = _head(D, A); id = np.full(len(R), ID["skin"]); brow_band(id, hd, hy, zz, .80, 1.06, n); bands(D, A, id, n, COILS + ANKLE); return id
 def paint_wife(D, A):
     """Married women shaved their heads; a leather band over the crown carried the ear rings."""
     R, n, hd, hy, zz, x = _head(D, A); id = np.full(len(R), ID["skin"]); m = hd & (np.abs(zz + .02) < .10 + .006 * n) & (hy > .28); id[m] = ID["bead"]; id[m & (np.abs(zz + .02) > .062)] = ID["white"]; bands(D, A, id, n, COILS + ANKLE); return id
@@ -40,6 +40,18 @@ def collar(rows, r=1.75, inner=.78, off=.30):
     def sel(q): keep["b"] = q.b; y0 = q.b.head["neck01"][1]; d = d_(q.b, q.x, q.y, q.z); return (q.head < .3) & (d > inner - .10) & (d < r) & (q.y > y0 - 1.6) & (q.y < y0 + .45)
     def pt(a): u = np.clip((d_(keep["b"], *a.T) - inner) / (r - inner), 0, .999); return np.array([ID[c] for c in rows])[(u * len(rows)).astype(int)]
     return grown(sel, rows[-1], off=off, paint=pt, edges=tuple(dict.fromkeys(rows)), folds=0, drape=6, name="collar")
+def crown(size=.70, puff=.72):
+    """An unmarried girl's hair: the head shaved but for a large round patch at the crown, grown out into a puff."""
+    d0 = nrm(np.array([0, .95, -.31])); c = lambda q: ((q.x * d0[0] + (q.hy - .30) * d0[1] + (q.hz + .10) * d0[2]) / np.sqrt(q.x ** 2 + (q.hy - .30) ** 2 + (q.hz + .10) ** 2 + 1e-6))
+    return grown(lambda q: (q.head > .5) & (c(q) > size + .012 * q.noise), "hair", off=lambda q: .06 + puff * np.clip((c(q) - size) / (1 - size), 0, 1) ** .46, smooth=True, folds=230, tick="#6a4c50", drape=2, name="fleece")
+def mwengu(half=.52):
+    """The leather apron over the skirt, edged with rows of blue and white beads."""
+    def pt(th, y, ln):
+        e = half * (.80 + .20 * y / ln) - np.abs(th); low = ln * .90 - y; i = np.where((e > 0) & (low > 0) & (y > .2), ID["leather"], -1); r = np.minimum(e * 2.2, low); on = (i >= 0)
+        for a, b, c in ((0, .11, "white"), (.11, .22, "bead"), (.22, .33, "white")): i[on & (r >= a) & (r < b)] = ID[c]
+        for a, b, c in ((.62, .73, "white"), (.73, .84, "bead"), (.95, 1.06, "white")): i[on & (low >= a) & (low < b) & (e * 2.2 > .33)] = ID[c]
+        return i
+    return dict(paint=pt, edges=["white", "bead", "leather"])
 def sash(width=.34, col="ochred_s", side=-1):
     """A shoulder belt sewn with cowries, over one shoulder and under the other arm."""
     n = np.array([.80, .60]); s_ = lambda x, y: (x * side + 1.75) * n[0] + (y - 6.6) * n[1]
@@ -48,10 +60,13 @@ def sash(width=.34, col="ochred_s", side=-1):
     return grown(sel, col, off=.18, paint=pt, edges=("cream",), folds=0, drape=4, name="sash")
 
 # ---------------------------------------------------------------- the four who carry the story
-person("wanjiru", {**MOUTH, "mouth/mouth-scale-horiz-incr": .15, "macrodetails/african-female-young": 1, "macrodetails/universal-female-young-averagemuscle-minweight": .7, "head/head-oval": .6, "head/head-round": .45, "forehead/forehead-nubian-incr": .3, "chin/chin-triangle": .25, "chin/chin-height-decr": .3, **lr("cheek/*-cheek-bones-incr", .6), **lr("cheek/*-cheek-volume-incr", .35),
-        "nose/nose-point-up": .35, "nose/nose-scale-horiz-incr": .15, "neck/neck-scale-horiz-decr": .2, "hip/hip-scale-horiz-incr": .3, "torso/torso-scale-horiz-decr": .2},
-       prop=dict(hand=1.18, foot=1.08, head=(1.20, 1.12, 1.16), neck=.45), style="woman", paint=paint_girl, edges=["white", "bead", "hair", "gold"], top="shoulder", face=dict(x=.335, y=.470, w=.47, h=.165, iris=.126, cant=.10, peak=.1, ny=.030, nw=.165, bg=.115, bt=.046, top=.835), colours=dict(skin="#94502f", skin_l="#c07a4c", lipf="#a14538"),
-       ticks=[("arms", 40, 20, .14, "#4a1f14"), ("legs", 30, 70, .15, "#4a1f14"), ("torso", 12, 75, .14, "#4a1f14"), ("hair", 170, 84, .11, "#4a2f35"), ("face", 8, 80, .04, "#5a2618")], skirt=dict(clear=2.0, folds=8, rows=24, hem=.05, style="girl"))
+def wanjiru_marks(pen):
+    """A small mole under her left eye, so she is herself in any close-up."""
+    F = pen.F; th = np.linspace(0, 6.28, 9); pen.fill([(F["x"] + .60 * F["w"] + .026 * math.cos(q), F["y"] - F["h"] - .115 + .026 * math.sin(q)) for q in th], "hair") if hasattr(pen, "fill") else None
+person("wanjiru", {"mouth/mouth-lowerlip-height-decr": .35, "macrodetails/african-female-young": .80, "macrodetails/african-female-child": .20, "macrodetails/universal-female-young-averagemuscle-averageweight": .9, "head/head-round": .75, "forehead/forehead-scale-vert-incr": .3, "chin/chin-triangle": .30, "chin/chin-height-decr": .55, **lr("cheek/*-cheek-volume-incr", .75), **lr("cheek/*-cheek-bones-incr", .45),
+        "nose/nose-scale-horiz-incr": .55, "nose/nose-scale-vert-decr": .4, "nose/nose-point-up": .3, "hip/hip-scale-horiz-incr": .3},
+       prop=dict(hand=1.20, foot=1.12, head=(1.28, 1.16, 1.22), neck=.15, legs=.95), style="woman", paint=paint_girl, edges=["white", "bead", "gold"], art=wanjiru_marks, top="shoulder", face=dict(x=.375, y=.405, w=.51, h=.200, iris=.150, cant=.05, peak=.05, ny=.015, nw=.195, bg=.125, bt=.052, top=.80), colours=dict(skin="#7c452e", skin_l="#aa6d4b", lipf="#a14a45"),
+       ticks=[("arms", 40, 20, .14, "#36150f"), ("legs", 30, 70, .15, "#36150f"), ("torso", 12, 75, .14, "#36150f"), ("hair", 90, 84, .07, "#36150f"), ("face", 6, 80, .04, "#44190f")], skirt=dict(clear=3.5, folds=8, rows=22, hem=.05, style="maiden"))
 def mother_marks(pen):
     """Years of sun and worry: soft lines beside the mouth, under the eyes and across the brow."""
     F = pen.F; x, y, w = F["x"], F["y"], F["w"]
@@ -80,21 +95,21 @@ man("uncle", {"macrodetails/universal-male-young-averagemuscle-minweight": .9, "
 man("youth", {"macrodetails/universal-male-young-averagemuscle-averageweight": .8, "head/head-round": .8, "chin/chin-height-decr": .4, "nose/nose-scale-horiz-incr": .5, "nose/nose-scale-vert-decr": .3, **lr("cheek/*-cheek-volume-incr", .5)}, skin("#75412a", "#a5623f"), prop=dict(hand=1.30, foot=1.2, head=(1.22, 1.12, 1.16)), face=dict(x=.35, y=.455, w=.42, h=.155, iris=.115, bg=.115, bt=.055))
 def woman(name, extra, col, **k): person(name, {**MOUTH, "macrodetails/african-female-young": 1, **extra}, **dict(dict(style="woman", colours=col, paint=paint_wife, edges=["white", "bead", "gold"], prop=dict(hand=1.2, foot=1.1, head=(1.18, 1.12, 1.16), neck=.3), skirt=dict(clear=1.9, folds=8, rows=20, style="hidecut")), **k))
 woman("aunt", {"macrodetails/universal-female-young-averagemuscle-minweight": .7, "head/head-diamond": .6, "head/head-oval": .3, **lr("cheek/*-cheek-bones-incr", 1), **lr("cheek/*-cheek-inner-decr", .5), "nose/nose-hump-incr": .3, "chin/chin-height-incr": .2}, skin("#74402b", "#a66444"), face=dict(x=.33, y=.50, w=.43, h=.14, iris=.112, cant=.08, bg=.125, bt=.045, ny=.02, nw=.17))
-woman("neighbour", {"macrodetails/universal-female-young-averagemuscle-averageweight": .8, "head/head-square": .4, "head/head-round": .4, "nose/nose-scale-horiz-incr": .6, "mouth/mouth-scale-horiz-incr": .5, "chin/chin-width-incr": .3, "hip/hip-scale-horiz-incr": .4}, skin("#9a5a38", "#c4855a"), face=dict(x=.345, y=.475, w=.42, h=.145, iris=.112, cant=.03, bg=.115, bt=.05, ny=.01, nw=.20))
+woman("neighbour", {"macrodetails/universal-female-young-averagemuscle-averageweight": 1., "head/head-square": .7, "head/head-round": .3, "nose/nose-scale-horiz-incr": .6, "mouth/mouth-scale-horiz-incr": .5, "chin/chin-width-incr": .3, "hip/hip-scale-horiz-incr": .4}, skin("#9a5a38", "#c4855a"), face=dict(x=.345, y=.475, w=.42, h=.145, iris=.112, cant=.03, bg=.115, bt=.05, ny=.01, nw=.20))
 woman("girl", {"macrodetails/african-female-young": .15, "macrodetails/african-female-child": .85, "head/head-round": .6, **lr("cheek/*-cheek-volume-incr", .5)}, skin("#84472c", "#b06f48"), paint=paint_girl, edges=["white", "bead", "hair", "gold"], prop=dict(hand=1.18, foot=1.15, head=(1.20, 1.16, 1.18)), face=dict(x=.335, y=.43, w=.46, h=.175, iris=.135, cant=.04, bg=.115, bt=.042, ny=.02, nw=.15, top=.80), skirt=dict(clear=2.2, folds=7, rows=18, style="girl"))
 
 # ---------------------------------------------------------------- what they wear
 HANGI = [dict(at=(1.0, -.02, .0), r=.17, col="pinkb", fat=.8), dict(at=(1.04, -.08, .02), r=.21, col="pinkb", fat=.8), dict(at=(1.08, -.15, .04), r=.25, col="pinkb", fat=.8), dict(at=(1.02, -.34, .05), r=.20, col="gold", fat=1.)]      # stacks of fine bead rings, and a copper ring in the lobe
 LOOP = [dict(at=(1.0, -.33, .02), r=.27, col="white", fat=1.5), dict(at=(1.0, -.33, .02), r=.17, col="bead", fat=1.1)]
 SHELLS = dict(y=1.015, n=5, step=.27, r=.066, cols=("cream",))
-GIRL_COLLAR = ["white", "bead", "white", "red", "white", "bead"]
-look("wanjiru", "wanjiru", wrap="kid", coat=("kid_s", .20, 4), beads=SHELLS, hoops=LOOP, clothes=[collar(GIRL_COLLAR)])
-look("wanjiru_mud", "wanjiru", wrap="kid", coat=("mud_l", .44, 21), beads=SHELLS, hoops=None, clothes=[collar(GIRL_COLLAR)])
+GIRL_COLLAR = ["white", "bead", "white", "bead", "white"]
+look("wanjiru", "wanjiru", wrap="kid", coat=("kid_s", .20, 4), beads=SHELLS, hoops=LOOP, apron=mwengu(), clothes=[collar(GIRL_COLLAR, 1.55), crown()])
+look("wanjiru_mud", "wanjiru", wrap="kid", coat=("mud_l", .44, 21), beads=SHELLS, hoops=None, apron=mwengu(), clothes=[collar(GIRL_COLLAR, 1.55), crown()])
 look("mother", "mother", wrap="umber", coat=("umber_s", .12, 7), hoops=HANGI, clothes=[collar(["red", "white", "bead"], 1.45)])
 FEATHERS = [(-48, 1.45, "black", .30), (-28, 2.0, "black", .34), (28, 2.0, "black", .34), (48, 1.45, "black", .30), (-11, 2.9, "cream", .36), (10, 3.15, "cream", .36)]
 look("warrior", "warrior", wrap="ochred", coat=("ochred_s", .10, 3), plumes=FEATHERS, clothes=[sash(), collar(["black", "steel", "black"], 1.15)])
 look("elder", "elder", wrap="ash", coat=("ash_s", .18, 5), tufts=1, hoops=[dict(at=(1.02, -.38, .03), r=.17, col="gourd", fat=1.3)])
 look("elder2", "elder", wrap="tan", coat=("tan_s", .16, 9), tufts=1, colours=dict(skin="#5f3222", skin_l="#8d5338", lip="#5c2a22"))
 look("father", "father", wrap="rust", coat=("rust_s", .12, 2)); look("uncle", "uncle", wrap="sand", coat=("sand_s", .16, 6)); look("youth", "youth", wrap="tan", coat=("tan_s", .14, 8))
-look("aunt", "aunt", wrap="rust", coat=("rust_s", .10, 11), hoops=HANGI, clothes=[collar(["white", "bead", "red"], 1.45)]); look("neighbour", "neighbour", wrap="ash", coat=("ash_s", .14, 12), hoops=HANGI, clothes=[collar(["bead", "white", "bead"], 1.4)])
-look("girl", "girl", wrap="tan", coat=("tan_s", .14, 13), beads=dict(SHELLS, y=.98), clothes=[collar(["white", "red", "white"], 1.35)])
+look("aunt", "aunt", wrap="rust", coat=("rust_s", .10, 11), hoops=HANGI, clothes=[collar(["white", "bead", "red"], 1.45)]); look("neighbour", "neighbour", wrap="ash", coat=("ash_s", .14, 12), hoops=HANGI, clothes=[collar(["red", "bead", "red"], 1.4)])
+look("girl", "girl", wrap="tan", coat=("tan_s", .14, 13), beads=dict(SHELLS, y=.98), clothes=[crown(.76, .42), collar(["white", "red", "white"], 1.35)])

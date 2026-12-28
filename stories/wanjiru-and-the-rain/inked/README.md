@@ -32,7 +32,10 @@ These are drawn people, not a record of anyone. This time the pages themselves c
 
 | On screen | Rests on |
 |---|---|
-| Wanjiru's beaded band across the forehead, blue and white with shell discs | [Africa Design Review](https://uonjournals.uonbi.ac.ke/ojs/index.php/adrj/article/download/1189/1084) on pre-colonial Agikuyu jewellery, which describes it for girls. v2 listed the band as invented; it has a source |
+| Wanjiru's beaded band across the forehead, blue and white with shell discs | [Africa Design Review](https://uonjournals.uonbi.ac.ke/ojs/index.php/adrj/article/download/1189/1084) on pre-colonial Agikuyu jewellery, which describes it for girls, worn until marriage. v2 listed the band as invented; it has a source |
+| Her girdle of blue and white bead strings, and the dark leather apron edged with blue and white beads | the same paper: the girls' girdle of four to six strings, and the *mwengũ* apron. The apron's exact shape and its place over the wrap are a design choice |
+| Only blue and white beads on her | the same paper: a beautiful girl "was compared to the moon and wore blue and white" |
+| Her hair: the front of the head shaved, a round patch left behind | [Mathaga](https://mathaga.com), a blog post on Agikuyu hair. It gives no source for this line, so take it as weaker than the rest. How big the puff is, is a design choice |
 | White, blue and red bead collars; coiled bracelets | the same paper |
 | Married women's rows of pink bead ear rings, held by a band over the head | the same paper (*hang'i*, pink preferred) |
 | Goatskin wraps, beads and shells on the hem | the same paper on leather skirts and aprons |
@@ -43,6 +46,20 @@ These are drawn people, not a record of anyone. This time the pages themselves c
 | **Design choices, no source read:** shaved heads on the married women (commonly described, but not on the pages read), the exact colours and patterns, the ear ring left on the ground, the tug-of-war over the goats, the Elder's staff | |
 
 v2's green headwrap on the mother had no source and is gone.
+
+## Wanjiru and the Nandi wife
+
+The first inked Wanjiru looked like the bride in [Luanda Magere](../../luanda-magere): same cropped dark hair with a beaded front, same narrow face, long neck and slim build, same ankle-length dress with a blue belt. She was redrawn so that nobody mixes them up, even far away:
+
+| | Nandi wife | Wanjiru |
+|---|---|---|
+| Hair | close cap, beads along the front | round puff at the back of a shaved head, brow band |
+| Face | narrow, pointed chin, small eyes | round, wide-set bigger eyes, a mole under the left eye |
+| Build | tall, long neck in stacked rings | a head shorter, sturdier, short neck, flat collar |
+| Dress | ochre, V neck, to the ankles | pale kidskin over one shoulder, to mid-calf, dark apron |
+| Beads | red, white, blue, yellow | blue and white only |
+
+The village women were checked against her, each other and the bride too; the neighbour got a squarer build and red beads.
 
 ## Staging that changed from v2
 

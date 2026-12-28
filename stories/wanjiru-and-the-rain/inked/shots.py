@@ -77,8 +77,8 @@ def s3(t, c):
     k = ease(t, 0, dur(3)); up = ease(t, 1.72, 2.05); al = ease(t, .55, .80) * (1 - ease(t, 1.35, 1.6)); br = .05 * math.sin(t * 2.4); bl = max(math.exp(-((t - 1.62) / .055) ** 2), math.exp(-((t - .12) / .06) ** 2))
     a = Act(actor("wanjiru"), 0, 0, 5); a.torso(.10 * math.sin(t * 1.3), -br, 0, (0, 0, 0), (1 - 2 * up, 0, 1.5), (11 - 13 * up - 4 * al, -12 + 26 * al - 2 * al + 10 * up, 5 - 5 * up)); a.stand().hand("L", (.22, -.84, .15)).hand("R", (.22, -.84, .15)).done()
     e = dict(lid=.40 - .08 * up + .9 * bl, look=(-.35 * (1 - up) + .85 * al, -.55 * (1 - up) + .25 * al), knit=-.85 + .5 * up, brow=.02, smile=-.35 + .15 * up, low=.12, tear=.35 + .65 * ease(t, .7, 1.7), st=t, open=0)
-    it = [Fig("wanjiru", a, e, shadow=False, sdir=(-.6, 1., .7), sway=(.03 * math.sin(t * 2), 0))] + [sing(lk, x, z, y, t, h, blur=3.6, shadow=False) for lk, x, z, y, h in [("youth", -5.4, -12, 18, "raise"), ("aunt", 5.6, -13, -18, "clap"), ("uncle", 10.4, -17, -20, "raise"), ("neighbour", -10.0, -16, 22, "clap")]]
-    cam = Cam((-.9 + 1.0 * k, 7.55 + .10 * k, 13.0 - 2.7 * k), (.05, 7.35 + .15 * k, 0), 40, roll=-2 + 2 * k); return scene(cam, it, "dry", t, 11, 1.15)
+    it = [Fig("wanjiru", a, e, shadow=False, sdir=(-.6, 1., .7), sway=(.03 * math.sin(t * 2), 0))] + [sing(lk, x, z, y, t, h, blur=3.6, shadow=False) for lk, x, z, y, h in [("youth", -7.0, -12, 18, "raise"), ("aunt", 5.6, -13, -18, "clap"), ("uncle", 10.4, -17, -20, "raise"), ("neighbour", -10.0, -16, 22, "clap")]]
+    cam = Cam((-.9 + 1.0 * k, 7.15 + .05 * k, 13.0 - 2.7 * k), (.05, 6.85 + .10 * k, 0), 40, roll=-2 + 2 * k); return scene(cam, it, "dry", t, 11, 1.15)
 
 # ---------------------------------------------------------------- 4 "The rivers are dust."
 def pour(im, cam, p, t, t0, col="#f4ddb0", seed=2, amt=1.25):
@@ -128,10 +128,10 @@ def s7(t, c):
     m.hand("L", (0, 0, 0), (.7, -.9, -.3), (-.25, .1, 1), (.9, .1, .2), 34, 1, (18, 8), w=mid + np.array([-.55, .05, -.75])).hand("R", (0, 0, 0), (.9, -.8, -.2), (-.15, .15, 1), (1, .1, .0), 34, 1, (18, 8), w=mid + np.array([-.85, .15, .55])); w.hand("R", (0, 0, 0), (.7, -.9, -.3), (-.1, .1, 1), (.35, 1, .1), 26, 1, (16, 6), w=mid + np.array([.95, .0, .15])).hand("L", (0, 0, 0), (.9, -.8, -.2), (-.3, .1, 1), (.35, 1, .1), 26, 1, (16, 6), w=mid + np.array([.90, .0, -.55])); m.done(); w.done()
     f = Act(actor("father"), .1, -5.6, -4); f.torso(.1 * math.sin(t * 1.6), .1, 0, (0, 0, 0), (7, -4, 0), (18 + 6 * lo, 26 * lo, 4)); f.stand(.1); f.hand("R", (.24, -.84, .2)).hand("L", (.24, -.84, .2)).done()
     it = [Fig("mother", m, dict(knit=-1., brow=.04 - .03 * nod, lid=.38 + .75 * nod, look=(.5, .30 - .6 * nod), smile=-.9, open=.12 * (1 - nod) + .05 * sb, tear=1., st=t, low=.3), extra=[]), Fig("wanjiru", w, dict(knit=-.75, lid=.40 + .06 * lo, look=(.45, -.45 + .15 * lo), smile=-.30 + .22 * lo, tear=.5, st=t)), Fig("father", f, dict(knit=-.7, lid=.60 + .3 * lo, look=(.4, -.6), smile=-.6), blur=1.1)] + [sing(l, x, z, y, t, "sway", blur=3.) for l, x, z, y in (("aunt", -9.4, -14, 20), ("youth", 8.6, -15, -20))]
-    cam = Cam((-1.8 + 2.6 * k, 5.2, 22.6 - 2.4 * k), (.05, 4.7 + .3 * k, 0), 43, roll=-1.5 + 2 * k); return scene(cam, it, "dry", t, 18, .95)
+    cam = Cam((-1.8 + 2.6 * k, 5.2, 22.6 - 2.4 * k), (.05, 3.9 + .3 * k, 0), 40, roll=-1.5 + 2 * k); return scene(cam, it, "dry", t, 18, .95)
 
 # ---------------------------------------------------------------- 8 "So she walks out, and the earth opens."
-def crowd_dry(t, blur=0., z=0., spec=None): return [sing(l, x, q + z, y, t, h, blur=blur) for l, x, q, y, h in spec or [("father", -9.6, -4, 16, "sway"), ("aunt", -5.8, -7, 10, "clap"), ("elder", .6, -9, 0, "sway"), ("uncle", 5.0, -7, -8, "raise"), ("neighbour", 9.4, -4, -16, "clap"), ("youth", -2.8, -12, 4, "raise"), ("girl", 12.6, -9, -22, "clap"), ("elder2", -13.4, -9, 22, "sway")]]
+def crowd_dry(t, blur=0., z=0., spec=None): return [sing(l, x, q + z, y, t, h, blur=blur) for l, x, q, y, h in spec or [("father", -9.6, -4, 16, "sway"), ("aunt", -5.8, -7, 10, "clap"), ("elder", .6, -9, 0, "sway"), ("uncle", 5.0, -7, -8, "raise"), ("neighbour", 9.4, -4, -16, "clap"), ("youth", -2.8, -12, 4, "clap"), ("girl", 12.6, -9, -22, "clap"), ("elder2", -13.4, -9, 22, "sway")]]
 @shot(8)
 def s8(t, c):
     go = 1.42; d = 8.8 * (min(t, go) - .5 * max(0, min(t, go) - 1.05) ** 2 / .37 * .9); op = ease(t, 1.45, 2.0); fall = ease(t, 1.62, 2.27); wob = math.sin(t * 13) * ease(t, 1.5, 1.8); z0 = -13.; P = np.array([0, z0 + d])
@@ -221,7 +221,7 @@ def s13(t, c):
 # ---------------------------------------------------------------- 14 "The earth gives her back."
 @shot(14)
 def s14(t, c):
-    up = ease(t, .22, .46); r2 = ease(t, .92, 1.44); gr = ease(t, .72, .94); q = spring(t - .44, 3, 6); lift = -22.4 + 4.7 * up + 2.4 * r2 + .25 * q; k = t / dur(14); cen = (0, 0); a = Act(actor("wanjiru"), .6, -.2, -8, lift=lift); a.torso(0, 0, 0, (0, 0, 0), (0, 0, 0), (-10 + 6 * r2, 6, 5)); w = math.sin(t * 16) * (1 - gr)
+    up = ease(t, .22, .46); r2 = ease(t, .92, 1.44); gr = ease(t, .72, .94); q = spring(t - .44, 3, 6); lift = -20.7 + 4.7 * up + 2.4 * r2 + .25 * q; k = t / dur(14); cen = (0, 0); a = Act(actor("wanjiru"), .6, -.2, -8, lift=lift); a.torso(0, 0, 0, (0, 0, 0), (0, 0, 0), (-10 + 6 * r2, 6, 5)); w = math.sin(t * 16) * (1 - gr)
     a.hand("R", (.12 + .05 * w, .985, .16), (1, .1, -.3), (.10 + .25 * w, 1, .1), (.25, .1, -1), (26 + 10 * w - 4 * gr, 24 - 8 * w, 22 + 8 * w, 30) if t < .9 else (46, 48, 52, 56), 8 * (1 - gr), (14 + 14 * gr, 6)); a.hand("L", (.04, .52 + .30 * r2, .60), (1, -.2, -.2), (.1, .55, .9), (.2, .8, -.5), 24, 7, (12, 4)); a.stand().done(); wr = a.p.P["wrist.R"]
     b = Act(actor("warrior"), .9, -6.4, 0).sink(1., -2.); b.torso(0, 1.0 + .5 * gr, .4 + 1.0 * gr - 1.2 * r2, (6, 0, 0), (34 + 6 * gr - 16 * r2, 0, 0), (4 + 6 * (1 - gr), -4, 0)); b.foot("L", .4).foot("R", .4); tg = lerp(b.shoulder("R") + np.array([-.6, -2.6, 2.6]), wr + np.array([.15, .25, -1.0]), gr); b.hand("R", (0, 0, 0), (.9, .2, -.2), (-1.0 * 0 + .35, -.25, 1), (.35, .9, .2), 12 + 38 * gr, 7 * (1 - gr), (16 + 18 * gr, 8 + 10 * gr), w=tg); b.hand("L", (.22, -.62, .62), (1, -.2, -.3), (0, -.6, 1), (0, 1, .4), 14, 8); b.done()
     it = [Sunk("wanjiru_mud", a, dict(pop=(.15, .15), lid=.24, brow=.07, knit=-.6, look=(.1, .6), open=.2), soil=.9, grade=WET), sinkhole(cen, 3.9, .55 * ease(t, .2, 1.2), tilt=-.5 * ease(t, 0, .4) - .3 * q, wet=True, seed=5, t=t, heave=.9 * ease(t, 0, .25) * (1 - .6 * r2) + .3 * q, grade=WET), ground_lid(cen, 3.9), Fig("warrior", b, dict(open=.18 + .22 * gr, teeth=.3, knit=-.7, brow=.07, pop=(.12 * up, .12 * up), lid=.34 - .10 * up, look=(-.1, -.7), smile=-.2 + .5 * r2, **wet_face(t)), grade=WET, sdir=(.3, 1, .8))]
@@ -244,9 +244,9 @@ def splash_mud(im, cam, t, hits, col="#6d5560"):
 # ---------------------------------------------------------------- 15 "Wanjiru climbs out, alive."
 @shot(15)
 def s15(t, c):
-    p1, p2 = ease(t, .08, .50), ease(t, .58, 1.06); out = ease(t, 1.0, 1.35); q = spring(t - 1.06, 2.6, 6); lift = -10.6 + 5.0 * p1 + 4.0 * p2 + 1.2 * out; k = t / dur(15); D = 1.5 * (1 - .4 * out); pull = p1 * (1 - ease(t, .5, .62)) + p2 * (1 - .7 * out); br = math.sin(t * 9) * ease(t, 1.1, 1.3)
+    p1, p2 = ease(t, .08, .50), ease(t, .58, 1.06); out = ease(t, 1.0, 1.35); q = spring(t - 1.06, 2.6, 6); lift = -9.0 + 3.9 * p1 + 3.5 * p2 + 1.2 * out; k = t / dur(15); D = 1.5 * (1 - .4 * out); pull = p1 * (1 - ease(t, .5, .62)) + p2 * (1 - .7 * out); br = math.sin(t * 9) * ease(t, 1.1, 1.3)
     a = Act(actor("wanjiru_mud"), 1.8, 0, -34, lift=lift); a.torso(-.3 * pull, 0, .2 * pull, (0, 0, 0), (16 * (1 - out) + 5 * q - 4 * out - 2 * br, -10 * (1 - out), -3), (-6 - 12 * out + 3 * br, 6 + 8 * out, 4)); b = Act(actor("warrior"), -4.6, -.4, 62); lo = 1 - p2; b.torso(0, .9 + 1.3 * lo + .4 * pull, .5 * lo - 1.4 * pull * p2 + .2 * out, (4 * lo - 6 * pull * p2, 0, 0), (6 + 34 * lo - 22 * pull * p2 - 6 * pull * lo, 0, 0), (12 - 4 * pull - 10 * lo, 4, 0)); b.foot("L", .5, 2.4, 10).foot("R", .6, -2.2, 30)
-    mid = np.array([-1.15 - .5 * lo, -2.8 + 2.1 * p1 + 1.9 * p2 + 1.0 * out, 1.5]) + np.array([-.9, .5, 0]) * pull
+    mid = np.array([-1.15 - .5 * lo, -3.6 + 2.9 * p1 + 1.9 * p2 + 1.0 * out, 1.5]) + np.array([-.9, .5, 0]) * pull
     for S, dz in (("L", .55), ("R", -.55)): b.hand(S, (0, 0, 0), (1, -.7, -.3), (-.1, .0, 1), (.4, 1, .1), 46, 1, (30, 14), w=mid + np.array([-1.0, .1, -dz]))
     for S, dz in (("L", -.55), ("R", .55)): a.hand(S, (0, 0, 0), (1, -.6, -.3), (-.05, .1, 1), (.4, -1, .1), 42, 1, (28, 12), w=mid + np.array([.85, .0, -dz]))
     a.stand(.1, .4 * out); a.done(); b.done(); glad = ease(t, 1.15, 1.5)
@@ -259,7 +259,7 @@ def s15(t, c):
 @shot(16)
 def s16(t, c):
     hd = ease(t, .36, .58); tr = ease(t, .44, .78); q = spring(t - .76, 3, 6); k = t / dur(16); a = Act(actor("warrior"), -.9, 0, 118 - 108 * tr); a.torso(0, .1, .3 * tr, (0, 0, 0), (2 + 4 * tr, -14 * (1 - tr) * hd, 0), (6 - 1 * tr + 3 * q, -52 * hd * (1 - tr) + 6 * tr, -4 + 4 * tr)); a.stand(.4, .3); a.fist("L", (.26, -.84, .18)).fist("R", lerp((.26, -.84, .18), (.34, -.50, .44), tr)); a.done()
-    w = Act(actor("wanjiru_mud"), 3.5, -4.4, -30); w.torso(0, 0, 0, (0, 0, 0), (6, 0, 0), (6, -6, -6)); w.stand().hand("L", (-.20, -.30, .44), (1, -.7, 0), (-.9, .5, .1), (.1, .2, 1), 22, 3).hand("R", (-.16, -.40, .48), (1, -.7, 0), (-.9, .5, .1), (.1, .2, 1), 22, 3).done(); gl = 1 - ease(t, .3, .5)
+    w = Act(actor("wanjiru_mud"), 4.1, -7.4, -30); w.torso(0, 0, 0, (0, 0, 0), (6, 0, 0), (6, -6, -6)); w.stand().hand("L", (-.20, -.30, .44), (1, -.7, 0), (-.9, .5, .1), (.1, .2, 1), 22, 3).hand("R", (-.16, -.40, .48), (1, -.7, 0), (-.9, .5, .1), (.1, .2, 1), 22, 3).done(); gl = 1 - ease(t, .3, .5)
     e = dict(knit=.15 + .85 * hd, brow=.02 - .05 * hd, lid=.34, look=(.35 * (1 - hd), 0), smile=.45 * gl - .65 * hd, teeth=.85 * ease(t, .95, 1.2), open=.16 * ease(t, .95, 1.2), wide=1 + .12 * hd, sneer=.35 * ease(t, .8, 1.), crease=.6 * hd, **wet_face(t))
     it = [Fig("warrior", a, e, grade=WET, shadow=False, sdir=(.5, 1, .7), sway=(-.55 * (tr * (1 - ease(t, .74, 1.05))), -.1)), Fig("wanjiru_mud", w, dict(lid=.36, knit=-.5, smile=-.05, look=(-.3, -.1), **wet_face(t + .4)), grade=WET, blur=1.6, shadow=False)]
     cam = Cam(np.array([1.2 - 1.2 * k, 8.0, 17.0 - 3.6 * ease(t, .3, 1.1)]) + jitter(t, [.78], .08), (-.35 + .2 * k, 8.0 + .1 * k, 0), 41, roll=-3 + 4 * ease(t, .3, .9)); return scene(cam, it, "storm", t, 14, 1.1, pre=lambda im, cam: im, post=lambda im, cam: rain(im, t, .85, .12, 6))
@@ -297,7 +297,7 @@ def s18(t, c):
 # ---------------------------------------------------------------- 19 "They sang to give her away."
 @shot(19)
 def s19(t, c):
-    k = t / dur(19); tr = ease(t, .25, .8); d = 3.2 * t; a = walk(actor("wanjiru"), d, .2, .4, 4, step=5.2, heavy=.6, head=(8 - 4 * tr, -4 - 58 * tr, 2)); a.done(); it = [Fig("wanjiru", a, dict(lid=.42, knit=-.9, brow=.03, look=(-.55 * tr, -.3 + .2 * tr), smile=-.4, tear=.9, st=t))] + crowd_dry(t + .4, .9, -7., [("aunt", -5.6, -3, 14, "raise"), ("elder", -9.8, -6, 18, "sway"), ("uncle", 5.6, -4, -12, "raise"), ("neighbour", 9.8, -6.4, -20, "clap"), ("youth", -1.6, -9, 2, "raise"), ("father", 3.0, -11, -4, "sway")])
+    k = t / dur(19); tr = ease(t, .25, .8); d = 3.2 * t; a = walk(actor("wanjiru"), d, .2, .4, 4, step=5.2, heavy=.6, head=(8 - 4 * tr, -4 - 58 * tr, 2)); a.done(); it = [Fig("wanjiru", a, dict(lid=.42, knit=-.9, brow=.03, look=(-.55 * tr, -.3 + .2 * tr), smile=-.4, tear=.9, st=t))] + crowd_dry(t + .4, .9, -7., [("aunt", -5.6, -3, 14, "raise"), ("elder", -9.8, -6, 18, "sway"), ("uncle", 5.6, -4, -12, "clap"), ("neighbour", 9.8, -6.4, -20, "clap"), ("youth", -2.4, -9, 2, "clap"), ("father", 3.0, -11, -4, "sway")])
     cam = Cam((-2.2 + 2.0 * k, 3.6 + .4 * k, 24.0 - 1.0 * k), (.2, 3.4 + .3 * k, 0), 44, roll=-1.5 + 1.5 * k); pf = [(2.0 * math.sin(i * 2.2), 1 + 3.2 * t - i * .8, (t + i * .21) % .9, i) for i in range(5)]
     def old(im, cam):                                           # a memory: colour drained towards dust, light round the edge
         g = im @ np.array([.114, .587, .299], np.float32); s_ = g[..., None] * np.array([.70, .90, 1.06], np.float32) + np.array([.05, .05, .05], np.float32); im = im * .60 + s_ * .40; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); v = np.clip(np.hypot((xx - W / 2) / (W * .62), (yy - H / 2) / (H * .60)) - .72, 0, 1)[..., None] * 1.1; return im * (1 - v) + np.array([.72, .86, .96], np.float32) * v

@@ -24,6 +24,7 @@ The rest of this page describes v2 unless it says otherwise. [v2's contact sheet
 | Eight fixed heads per character | Faces that move: tears that roll, blinks, glances, mouths that follow the narrator's words |
 | Wanjiru bobbed on two feet | A full walk, a last step that brings her feet together, then the ground opens under her |
 | She was masked behind a drawn hole | She really sinks: cloth, arms and shoulders go below the surface, broken plates of earth tip in around her |
+| Wanjiru in a loose wrap with a plain belt | A new design with her own face, hair puff, bead girdle and apron, so she can't be taken for the bride in Luanda Magere |
 | Costume partly invented | Sources read in full this time. Her beaded brow band turned out to be documented; the mother's green headwrap was not, and is gone. The list is in [`inked/README.md`](inked/README.md) |
 
 The script is untouched, "chants sacred words" included (see the fact check).
