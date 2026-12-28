@@ -131,7 +131,7 @@ def s7(t, c):
     cam = Cam((-1.8 + 2.6 * k, 5.2, 22.6 - 2.4 * k), (.05, 3.9 + .3 * k, 0), 40, roll=-1.5 + 2 * k); return scene(cam, it, "dry", t, 18, .95)
 
 # ---------------------------------------------------------------- 8 "So she walks out, and the earth opens."
-def crowd_dry(t, blur=0., z=0., spec=None): return [sing(l, x, q + z, y, t, h, blur=blur) for l, x, q, y, h in spec or [("father", -9.6, -4, 16, "sway"), ("aunt", -5.8, -7, 10, "clap"), ("elder", .6, -9, 0, "sway"), ("uncle", 5.0, -7, -8, "raise"), ("neighbour", 9.4, -4, -16, "clap"), ("youth", -2.8, -12, 4, "clap"), ("girl", 12.6, -9, -22, "clap"), ("elder2", -13.4, -9, 22, "sway")]]
+def crowd_dry(t, blur=0., z=0., spec=None): return [sing(l, x, q + z, y, t, h, blur=blur) for l, x, q, y, h in spec or [("father", -9.6, -4, 16, "sway"), ("aunt", -5.8, -7, 10, "clap"), ("elder", .6, -9, 0, "sway"), ("uncle", 6.0, -7, -8, "raise"), ("neighbour", 10.2, -4, -16, "clap"), ("youth", -2.8, -12, 4, "clap"), ("girl", 12.6, -9, -22, "clap"), ("elder2", -13.4, -9, 22, "sway")]]
 @shot(8)
 def s8(t, c):
     go = 1.42; d = 8.8 * (min(t, go) - .5 * max(0, min(t, go) - 1.05) ** 2 / .37 * .9); op = ease(t, 1.45, 2.0); fall = ease(t, 1.62, 2.27); wob = math.sin(t * 13) * ease(t, 1.5, 1.8); z0 = -13.; P = np.array([0, z0 + d])
@@ -148,7 +148,7 @@ def s8(t, c):
 # ---------------------------------------------------------------- 9 "Up to her knees. Her waist. Her shoulders."
 @shot(9)
 def s9(t, c):
-    s = keys(t, (0., 1.6), (.40, 1.9), (.80, 5.0), (1.22, 5.4), (1.62, 9.4), (2.05, 9.8), (2.45, 13.2), (2.82, 13.5)); D = 1.9; beat = [.64, 1.45, 2.24]; j = sum(spring(t - b, 3, 7) for b in beat); b1, b2, b3 = ease(t, .45, .85), ease(t, 1.25, 1.6), ease(t, 2.1, 2.5); q = math.sin(t * 5.5); calm = ease(t, 2.35, 2.7)
+    s = keys(t, (0., 1.6), (.40, 1.9), (.80, 4.0), (1.22, 4.4), (1.62, 8.2), (2.05, 8.6), (2.45, 11.5), (2.82, 11.8)); D = 1.9; beat = [.64, 1.45, 2.24]; j = sum(spring(t - b, 3, 7) for b in beat); b1, b2, b3 = ease(t, .45, .85), ease(t, 1.25, 1.6), ease(t, 2.1, 2.5); q = math.sin(t * 5.5); calm = ease(t, 2.35, 2.7)
     a = Act(actor("wanjiru"), 0, 0, 0, lift=-(s + D)); a.torso(.25 * q * (1 - b3), 0, .2 * j, (0, 0, 0), (6 * b1 - 10 * b2 - 2 * b3 + 5 * j, 8 * q * (1 - b3), 4 * q * (1 - b3)), (10 - 14 * b2 - 14 * calm, -8 * q * (1 - calm), -5 * q * (1 - calm)))
     for S, sg in (("L", 1), ("R", -1)): a.hand(S, lerp(lerp(lerp((.84, .02 + .12 * q * sg, .24), (.52, -.38 + .08 * q * sg, .62), b1), (.62, .10 + .10 * q * sg, .58), b2), (.20, .62 + .05 * q * sg, .52), b3), (1, -.3, -.4), lerp(lerp((.9, .2, .4), (.45, -.15, .9), b1), (.15, 1, .25), b3), lerp(lerp((0, 1, 0), (0, 1, .1), b1), (.3, .1, -1), b3), 10 + 6 * q * sg, 9, (12, 4))
     a.stand().done(); e = dict(pop=(.7 * (1 - calm), .7 * (1 - calm)), brow=.09, knit=-.9, lid=.08 + .50 * calm, look=(.2 * q * (1 - calm), -.5 * (1 - b1) + .1 * b2 + .7 * calm), open=(.18 + .22 * max(0, j) + .20 * b2) * (1 - .8 * calm), smile=-.45 + .3 * calm, tear=.8, st=t)
