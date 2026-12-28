@@ -3,12 +3,20 @@
 A 62-second "what if" short: what if someone had checked inside the Trojan Horse?
 Laocoön survives the serpents, axes the horse open, Troy never burns, Aeneas never sails to Italy, and Rome is never founded.
 
+- **V5** · [Watch the 30 fps animation](video/priest_v5_inked.mp4) · [34-shot contact sheet](docs/contact_sheet_v5.jpg) · [Rebuild V5](v5/README.md)
+- **v4 (3D):** [Watch the finished short](video/priest_v4_inked.mp4) · [34-shot contact sheet](docs/contact_sheet_v4.jpg) · [Rebuild V4](v4/README.md)
 - **v3 (inked):** [Watch the finished short](video/priest_v3_inked.mp4) · [Build instructions and shot notes](inked/README.md)
 - **v2:** [`video/how-one-priest-cancelled-the-roman-empire_v2.mp4`](video/how-one-priest-cancelled-the-roman-empire_v2.mp4)
 - **v1:** [`video/how-one-priest-cancelled-the-roman-empire_v1.mp4`](video/how-one-priest-cancelled-the-roman-empire_v1.mp4)
 
 V1 and V2 are 1080x1920, 30 fps, H.264 CRF 24 share encodes (~37 MB). The CRF 17 masters are ~424 MB, over GitHub's
 100 MB file limit, so they are not committed; `./build.sh` rebuilds one from source.
+
+## What changed in v4
+
+All 34 shots use 3D scenes. The wooden horse rolls on spoked wheels and its belly opens on a hinge. Two sea serpents rise and collide above the ducking priest. Odysseus tumbles onto the sand, and a ship with moving oars and a billowing sail carries the Greeks home. The voyage to Italy crosses a modeled coastline. The original narration, sound mix, caption timing and 62-second runtime carry over.
+
+Run `python3 v4/build.py` from this folder to rebuild the 1080 × 1920 movie. The V3 and V2 builders remain available.
 
 ## What changed in v3
 
