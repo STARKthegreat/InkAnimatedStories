@@ -3,15 +3,31 @@
 A 41-second short of a Kikuyu legend: during a drought the elders decide the gods want a sacrifice, Wanjiru sinks into the earth,
 the rain comes, and a young warrior who loves her chants her back out. He then turns on her people, tells them they treated her shamefully, and marries her, grudgingly paying her bride price.
 
-- **v2 (current):** [`video/how-one-song-brought-wanjiru-back-from-the-earth_v2.mp4`](video/how-one-song-brought-wanjiru-back-from-the-earth_v2.mp4), 41.3 s
+- **v3 (current), inked look:** [`video/how-one-song-brought-wanjiru-back-from-the-earth_v3_inked.mp4`](video/how-one-song-brought-wanjiru-back-from-the-earth_v3_inked.mp4), 41.3 s, every shot redrawn from posed 3D bodies with ink outlines; same narration, sound, caption words and cuts as v2. Code, costume sources and notes in [`inked/`](inked)
+- **v2:** [`video/how-one-song-brought-wanjiru-back-from-the-earth_v2.mp4`](video/how-one-song-brought-wanjiru-back-from-the-earth_v2.mp4), 41.3 s
 - **v1:** [`video/how-one-song-brought-wanjiru-back-from-the-earth_v1.mp4`](video/how-one-song-brought-wanjiru-back-from-the-earth_v1.mp4), 40.0 s
 - **Script, fact check, shot list, design sheets and the mix report:** [`docs/`](docs)
 
-1080x1920, 30 fps, H.264, AAC audio. Both are CRF 24 share encodes (~33 MB). The v2 CRF 17 master is ~311 MB, over GitHub's 100 MB file limit, so it is not committed; `./build.sh` rebuilds it from source in about 9.5 minutes on 4 cores.
+1080x1920, 30 fps, H.264, AAC audio. All are share encodes under GitHub's 100 MB file limit. The v2 CRF 17 master is ~311 MB, over GitHub's 100 MB file limit, so it is not committed; `./build.sh` rebuilds it from source in about 9.5 minutes on 4 cores.
 
 Everything on screen is drawn in code (Python writes SVG, `rsvg-convert` rasterises it, Pillow and numpy composite the frames, ffmpeg encodes). No image or video generators, no stock art, no photos.
 
-![Contact sheet: one finished, captioned still per shot](docs/contact_sheet.png)
+![v3 contact sheet: one finished, captioned still per shot](docs/contact_sheet_v3.jpg)
+
+The rest of this page describes v2 unless it says otherwise. [v2's contact sheet](docs/contact_sheet.png) is still here.
+
+## What changed in v3
+
+| v2 | v3 |
+|---|---|
+| Flat cut-out figures with blue, orange and lilac flats; heads that couldn't turn | Posed bodies seen from any side, inked, with natural skin tones and real expressions, in the look of [Luanda Magere v8](../luanda-magere/inked) |
+| Eight fixed heads per character | Faces that move: tears that roll, blinks, glances, mouths that follow the narrator's words |
+| Wanjiru bobbed on two feet | A full walk, a last step that brings her feet together, then the ground opens under her |
+| She was masked behind a drawn hole | She really sinks: cloth, arms and shoulders go below the surface, broken plates of earth tip in around her |
+| Wanjiru in a loose wrap with a plain belt | A new design with her own face, hair puff, bead girdle and apron, so she can't be taken for the bride in Luanda Magere |
+| Costume partly invented | Sources read in full this time. Her beaded brow band turned out to be documented; the mother's green headwrap was not, and is gone. The list is in [`inked/README.md`](inked/README.md) |
+
+The script is untouched, "chants sacred words" included (see the fact check).
 
 ## What changed in v2
 
@@ -60,7 +76,9 @@ The script opens in the middle of the strangest moment, in present tense. The cl
 
 ### Fact check
 
-This is an oral tradition, not history, and versions differ. I could only read it through search-result summaries: the pages themselves could not be fetched from this environment. The full notes are in [`docs/script.txt`](docs/script.txt). In short:
+**Update for v3:** two tellings could now be read in full. [Wikipedia's article](https://en.wikipedia.org/wiki/Wanjiru,_Sacrificed_by_Her_People) traces the story to W. S. and K. Routledge, *With a Prehistoric People* (1910): the warrior goes to the spot, sinks as she did, follows her trail under the earth and carries her home on his back; he says she was treated shamefully, and grudgingly pays the bride price. It has no chant. A 2024 retelling on the Irish Comboni Missionaries site has her sink in the same steps as the film (knees, waist, neck) and the same rescue. The notes below are v2's.
+
+This is an oral tradition, not history, and versions differ. For v2 I could only read it through search-result summaries: the pages themselves could not be fetched from this environment. The full notes are in [`docs/script.txt`](docs/script.txt). In short:
 
 - **The best-documented printed version** is [*Gikuyu Oral Literature*](http://www.bluegecko.org/kenya/tribes/kikuyu/stories-rugano.htm) (Kabira and Muthahi, 1988), "Rugano rwa Wanjiru", told by Nyokabi wa Maithori, also [reproduced here](https://subsaharanstories.com/stories/rugano-rwa-wanjiru-a-lake-sacrifice). It is a **lake** sacrifice during a famine, and Wanjiru wakes up back among her people with her livestock. There is no warrior.
 - **Sinking into the ground** comes from Paul Radin's *African Folktales* (she is placed in a circle and gradually sinks).

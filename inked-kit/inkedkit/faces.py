@@ -10,7 +10,7 @@ from .mh import Y, nrm
 from .ink3d import *
 from .people import *
 
-EX0 = dict(lid=.25, low=0., look=(0, 0), tilt=.0, brow=0., knit=0., sad=0., arch=0., open=0., teeth=0., smile=0., wide=1., round=0., squint=(0, 0), pop=(0, 0), pupil=1., jawx=0., stretch=0., sneer=0., puff=0., smirk=0., sweat=0., tear=0., crease=0., lower=1.)
+EX0 = dict(lid=.25, low=0., look=(0, 0), tilt=.0, brow=0., knit=0., sad=0., arch=0., open=0., teeth=0., smile=0., wide=1., round=0., squint=(0, 0), pop=(0, 0), pupil=1., jawx=0., stretch=0., sneer=0., puff=0., smirk=0., sweat=0., tear=0., trail=0., crease=0., lower=1.)
 def two(v): return tuple(v) if hasattr(v, "__len__") else (v, v)
 def soft(x, lim): return lim * math.tanh(x / lim)
 def expr(ex):
@@ -192,5 +192,9 @@ def drops(e, F, fill, line, spot):
     if e["sweat"] > 0:
         for j, (sx, sy, sz) in enumerate([(-.58, .62, 1.), (.60, .50, .9), (-.60, .22, .8), (.34, .86, .8)][:int(round(4 * min(1, e["sweat"])))]):
             sl = (e.get("st", 0) * .16 + j * .31) % 1.; spot((sx, sy + .05 - .22 * sl), .046 * sz * min(1, 6 * sl, 6 * (1 - sl)))
-    if e["tear"] > 0:
+    if e["tear"] > 0 and e["trail"]:                             # a wet track with a drop that rolls down it
+        for s in (-1, 1):
+            y1 = F["y"] - F["h"] * .60; n = .66 * min(1, e["tear"]); u = np.linspace(0, 1, 9); x = lambda q: (F["x"] + .035 + .045 * np.sin(q * 2.6)) * s; T = np.c_[x(u), y1 - n * u]; w = .010 + .005 * u; fill(np.r_[T + np.c_[w, 0 * w], (T - np.c_[w, 0 * w])[::-1]], "drop")
+            r = .034; q = .25 + .75 * ((e.get("st", 0) * .55 + .37 * (s > 0)) % 1.) if e["tear"] >= .9 else 1.; th = np.linspace(0, 2 * np.pi, 13)[:-1]; D = np.c_[np.sin(th) * r * (1 - .55 * (np.cos(th) > .6)), np.cos(th) * r * (1 + .7 * (np.cos(th) > .6))] + [x(q), y1 - n * q]; fill(D, "drop"); line(np.r_[D, D[:1]], .35, t=2)
+    elif e["tear"] > 0:
         for s in (-1, 1): y1 = F["y"] - F["h"] * .62; y2 = y1 - .70 * e["tear"]; x = (F["x"] + .02) * s; P = [(x - .018, y1), (x + .018, y1), (x + .02 + .01 * s, (y1 + y2) / 2), (x + .038 + .03 * s, y2 + .02), (x + .03 * s, y2 - .035), (x - .032 + .03 * s, y2 + .02), (x - .014 + .01 * s, (y1 + y2) / 2)]; fill(P, "drop"); line(P + [P[0]], .4, t=2)

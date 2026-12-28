@@ -116,12 +116,23 @@ class Actor:
         m.A = np.column_stack([D["R0"], P["head"], P["neck"], P["armL"], P["armR"], P["legL"], P["legR"], P["handL"], P["handR"], D["dep"], D["up"]]); fm = faces.face_map(s.kind, ex, not (PEOPLE[s.kind]["style"] == "old" and s.L.get("tufts"))); m.paint = lambda a: faces.paint_face(D, a, (PEOPLE[s.kind]["paint"] or paint_person)(D, a), ex, fm); out = [m] + faces.mouth_meshes(D, p, ex)
         if skirt is not None:
             skirt.V = V; sm = Mesh(skirt.step(p), skirt.T, np.full(len(skirt.T), ID[skirt.col]), "skirt"); out.append(sm)
+            if s.L.get("coat"):                                 # goat or calf skin: patches of a second colour, see hide()
+                f = np.repeat(np.linspace(0, 1, skirt.rows), skirt.nth); th = np.tile(skirt.th, skirt.rows); sm.A = np.c_[np.sin(th) * 2.2, skirt.top - f * skirt.len, np.cos(th) * 2.2]; sm.paint = hide(ID[skirt.col], s.L["coat"]); sm.spots = [ID[s.L["coat"][0]]]
+            if s.L.get("apron"):                                # a painted panel: apron = dict(paint=fn(angle, metres below the belt, skirt length) -> ids or -1, edges=[...])
+                f = np.repeat(np.linspace(0, 1, skirt.rows), skirt.nth); th = np.tile(skirt.th, skirt.rows); sm.A = np.c_[np.sin(th) * 2.2, skirt.top - f * skirt.len, np.cos(th) * 2.2]; under = getattr(sm, "paint", None) or (lambda a, b=ID[skirt.col]: np.full(len(a), b)); ap = s.L["apron"]
+                def pt(a): i = ap["paint"](np.arctan2(a[:, 0], a[:, 2]), skirt.top - a[:, 1], skirt.len); return np.where(i >= 0, i, under(a))
+                sm.paint = pt; sm.spots = list(getattr(sm, "spots", [])) + [ID[c] for c in ap["edges"]]
             if skirt.stripe:
                 f = np.repeat(np.linspace(0, 1, skirt.rows), skirt.nth); sm.A = np.c_[np.sin(skirt.th)[np.arange(len(f)) % skirt.nth], np.cos(skirt.th)[np.arange(len(f)) % skirt.nth], f]; base = ID[skirt.col]
                 def pt(a, base=base): th = np.arctan2(a[:, 0], a[:, 1]) + .62 - .10 * a[:, 2] + .012 * np.sin(a[:, 2] * 40); return stripe_id(th * 2.1, base)
                 sm.paint = pt
         out += cloth(s, p); [out.extend(e if isinstance(e, list) else [e]) for e in extra]; return out
 
+def hide(base, coat):
+    """Paint for an animal skin. coat = (colour of the patches, how much of them 0..1, seed)."""
+    col, amt, seed = coat; r = np.random.default_rng(seed); K = r.normal(0, .85, (6, 3)); ph = r.uniform(0, 6.3, 6)
+    def pt(a): n = sum(np.sin(a @ K[i] + ph[i]) for i in range(6)) / 6 + .05 * np.sin(a[:, 0] * 6 + a[:, 2] * 5) * np.sin(a[:, 1] * 7); return np.where(n > .62 - amt, ID[col], base)
+    return pt
 def stripe_id(d, base):
     id = np.full(len(d), base); r, w = (ID["red"], ID["white"]) if base != ID["red"] else (ID["blue_d"], ID["white"]); a = np.abs(d); id[a < .34] = r; id[a < .15] = w; return id
 
@@ -164,6 +175,7 @@ def cloth(act, p):
             continue
         if name == "wrap" and L.get("stripe"):
             m.A = R[used]; sh = h["upperarm01.L"]; m.paint = lambda a, sh=sh, base=ID[mat]: stripe_id((a[:, 0] - sh[0] * .52) * .86 - (a[:, 1] - sh[1]) * .50 * np.where(a[:, 2] > -.2, 1, -9), base)
+        if name == "wrap" and L.get("coat"): m.A = R[used]; m.paint = hide(ID[mat], L["coat"]); m.spots = [ID[L["coat"][0]]]
         if name == "cap": m.A = R[used]; m.paint = lambda a: np.where(np.sin(a[:, 0] * 3.4 + 1.9) * np.sin(a[:, 2] * 2.4 + a[:, 1] * 3.1 + 1.4) + .22 * np.sin(a[:, 0] * 7 + a[:, 2] * 5) > .42, ID["patch"], ID["cream"])
     if L.get("rings"):
         k = L["rings"]; cols = ["red", "white", "blue", "gold", "white", "red", "blue"][:7 if k == 1 else 3]; nn = len(cols); a0 = h["neck01"] + [0, -.10, .20]; a1 = h["neck01"] + [0, (h["head"][1] - h["neck01"][1]) * (.50 if k == 1 else .1), .34]
@@ -212,7 +224,7 @@ def render(actor, pose, cam, expr=None, skirt=None, extra=(), boil=0., lw=1.0, s
     for j, m in enumerate(ms):
         if j and getattr(m, "paint", None) is not None:
             mk = (sc.ib >= sc.off[j]) & (sc.ib < sc.off[j + 1])
-            for i, q in region_lines(idm, m.edges if hasattr(m, "spec") else [ID["white"], ID["patch"]] + ([ID["red"]] if m.mat[0] != ID["red"] else [ID["blue_d"]]), mk, k): cv.line(q, W0 * .45, seed=i, sm=3, boil=boil, taper=8)
+            for i, q in region_lines(idm, m.edges if hasattr(m, "spec") else m.spots if hasattr(m, "spots") else [ID["white"], ID["patch"]] + ([ID["red"]] if m.mat[0] != ID["red"] else [ID["blue_d"]]), mk, k): cv.line(q, W0 * .45, seed=i, sm=3, boil=boil, taper=8)
     marks(actor, pose, cam, cv, W0, ppu, boil, ex, facing)
     ink_contours(cv, L, W0, ppu, boil, fleece)
     if cracks: draw_cracks(actor, cam, cv, W0, boil, **cracks)
@@ -244,13 +256,16 @@ def set_tone(cv, tone=None, grade=None, colours=None):
         return memo[c]
     cv.tone = t
 
+def _outward(q):
+    """Whether the left of a path, the side tufts(..., -1) uses, points away from its middle."""
+    q = np.asarray(q)[:, :2]; d = np.gradient(q, axis=0); n = np.c_[-d[:, 1], d[:, 0]]; return float((n * (q - q.mean(0))).sum()) * -1 > 0
 def ink_contours(cv, L, W0, ppu, boil, fleece=1.2):
     for l in L:
         nm = l["mesh"].name; w = W0 * ORDER.get(nm, 1) * l["mesh"].lw * (.72 if l["kind"] == "mat" else 1); q = l["p"]
         if nm == "skirt" and l["kind"] == "border" and getattr(l["mesh"], "noseam", 0): continue
         if nm == "fleece":
             if l["len"] < fleece * ppu: continue            # in a close-up a chin or an arm can leave only a short piece of the edge
-            w3 = tufts(q, .13 * ppu, .24 * ppu, np.random.default_rng(5), -1); cv.poly(np.vstack([w3, np.asarray(q)[::-1, :2]]), C["cream"]); cv.line(w3, w * .8, sm=1, seed=1, boil=boil, taper=8); continue
+            own = hasattr(l["mesh"], "spec"); w3 = tufts(q, (.07 if own else .13) * ppu, (.17 if own else .24) * ppu, np.random.default_rng(5), -1 if not own or _outward(q) else 1); cv.poly(np.vstack([w3, np.asarray(q)[::-1, :2]]), C[next(n for n, i in ID.items() if i == l["mesh"].mat[0])]); cv.line(w3, w * .8, sm=1, seed=1, boil=boil, taper=8); continue
         cv.line(q, w, sm=3, seed=int(l["len"]) % 7, boil=boil, taper=min(26, .3 * ppu))
 
 def shade(sc, cv, idm, ms, cam, L, amt=1., soft=None):
@@ -272,7 +287,7 @@ def shade(sc, cv, idm, ms, cam, L, amt=1., soft=None):
 
 
 FOLDS = {}
-def _area(m): V = m.rest; a = np.linalg.norm(np.cross(V[m.T[:, 1]] - V[m.T[:, 0]], V[m.T[:, 2]] - V[m.T[:, 0]]), axis=1); return a / a.sum()      # on the resting body, so the marks don't depend on which frame came first
+def _area(m): V, T = m.rest, getattr(m, 'T0', m.T); a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); return a / a.sum()      # on the resting body, so the marks don't depend on which frame came first
 def cloth_marks(actor, pose, cam, cv, W0, ppu, boil, sk, ms):
     """Belt, fold lines, stitched hem and pen ticks on the skirt; curls on the fleece; pulls on the wrap."""
     sc = cv.sc
@@ -303,7 +318,7 @@ def cloth_marks(actor, pose, cam, cv, W0, ppu, boil, sk, ms):
             for t in range(0, sk.nth, 2): sline(np.array([g(sk.rows - 2, t), g(sk.rows - 2, t + 1)]), W0 * .7, col=C["cream"], t=3, sm=0)
         else:
             for t in range(0, sk.nth, 1): a, b = g(sk.rows - 1, t) * .72 + g(sk.rows - 2, t) * .28, g(sk.rows - 1, t + 1) * .72 + g(sk.rows - 2, t + 1) * .28; sline(np.array([a, a * .35 + b * .65]), W0 * 1.9, col=C["cream"] if t % 2 else C["red"] if sk.col != "red" else C["gold"], t=1, sm=0, t0=0, t1=0, press=.1)
-        if bc: band(0, bw, bc)
+        for i, c in enumerate(bc if isinstance(bc, list) else [bc] if bc else []): n = len(bc) if isinstance(bc, list) else 1; band(bw * i / n, bw * (i + 1) / n, c)      # a list is a girdle of several strings
         if sk.style == "hide":
             for t in range(0, sk.nth, 6):
                 c = (g(0, t) * .2 + g(1, t) * .8); q = cam.proj(np.array([c, g(0, t), g(1, t + 1)])); n = nrm(c - (pose.P["root"] + pose.Rg["root"] @ np.array([0, 1.0, .5]))); vs = np.dot(n * [1, 0, 1], nrm(cam.pos - c))
@@ -314,10 +329,11 @@ def cloth_marks(actor, pose, cam, cv, W0, ppu, boil, sk, ms):
         key = m.key if g else (actor.kind, m.name)
         if key not in FOLDS: rng = np.random.default_rng(9); FOLDS[key] = [(int(t), rng.uniform(0, 6.28)) for t in rng.choice(len(m.T), g["folds"] if g else {"fleece": 90, "cap": 26}.get(m.name, 60), p=_area(m))]
         for t, a in FOLDS[key]:
+            if m.T[t, 0] == m.T[t, 1]: continue              # a part that a story has cut away
             A, B, Cc = m.V[m.T[t]]; c = (A + B + Cc) / 3; n = nrm(np.cross(B - A, Cc - A))
             if np.dot(n, cam.pos - c) < 0: continue
             e1 = nrm(Y - n * n[1]); e2 = np.cross(n, e1)
-            if m.name == "fleece": th = np.linspace(a, a + 3.9, 8); sline(c + n * .02 + (np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2) * .095, W0 * .5, col=bgr("#5d4436"), t=5, sm=0)
+            if m.name == "fleece": th = np.linspace(a, a + 3.9, 8); sline(c + n * .02 + (np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2) * .095, W0 * .5, col=bgr(g["tick"] if g else "#5d4436"), t=5, sm=0)
             else: sline(np.array([c, c + e1 * .14 + e2 * .03, c + e1 * .28]) + n * .02, W0 * .5, col=bgr(g["tick"] if g else {"red": "#4c0d14", "blue": "#14244c", "cloth": "#7a6a58"}.get(actor.L["wrap"], "#4a2412") if m.name == "wrap" else "#5d4436"), t=6, sm=0, eps=.2 if m.name == "wrap" or g else .03)
 
 # ---------------------------------------------------------------- drawn marks: faces, muscles, ticks
@@ -415,16 +431,19 @@ def _headpt(actor, d, i):
     if k not in _hp:
         D = actor.D; u_ = np.unique(D["T"]); u_ = u_[D["parts"]["head"][u_] > .5]; q = D["R0"][u_] - D["hc"]; q = q[np.abs(q[:, 1] - d[1]) < .05]; u = np.array([d[0], d[2]]) / math.hypot(d[0], d[2]); v = q[:, [0, 2]] - [0, .05]; c = v @ u; o = np.abs(v @ [-u[1], u[0]]) < .14; r = c[o].max() - .03; _hp[k] = (u[0] * r, d[1], u[1] * r + .05)
     return _hp[k]
+def plumes(spec):
+    """1 for the usual fan of seven, or your own list: (angle, length, 0 white / 1 black / a colour name[, width])."""
+    q = spec if isinstance(spec, (list, tuple)) else [(-52, 1.7, 0), (-34, 2.15, 1), (-17, 2.45, 0), (0, 2.65, 0), (17, 2.45, 1), (34, 2.15, 0), (52, 1.7, 1)]; return [(p + (.30,))[:4] for p in map(tuple, q)]
 def crown(actor, pose, cam, cv, W0, ppu, facing, boil, behind, ex=None):
     """Plumes, cowries and the mane: drawn flat at 3D anchor points, in front of or behind the head by depth."""
     D = actor.D; hc = D["hc"]; hz = cam.proj(pose.at("head", (0, .6, 0))[None])[0, 2]; hs = D["hs"]; L = lambda x, y, z: pose.at("head", (x * hs, y * hs, z * hs)); it = []
     LK = actor.L; h = D["b"].head
     if LK.get("plumes"):
         rng = np.random.default_rng(3)
-        for i, (a, l, dark) in enumerate([(-52, 1.7, 0), (-34, 2.15, 1), (-17, 2.45, 0), (0, 2.65, 0), (17, 2.45, 1), (34, 2.15, 0), (52, 1.7, 1)]):
+        for i, (a, l, dark, wide) in enumerate(plumes(LK["plumes"])):
             r = math.radians(a); base = (math.sin(r) * .50, .98, -.18 - .14 * math.cos(r)); pts = []
             for t in np.linspace(0, 1, 9): bend = t * t; pts.append(L(base[0] + math.sin(r) * l * t * (.55 + .25 * t) + SWAY[0] * bend, base[1] + l * t * math.cos(r * .8) - .16 * bend * l * .4, base[2] - .10 * bend * l + SWAY[1] * bend))
-            it.append(("plume", np.array(pts), dark, .30, i))
+            it.append(("plume", np.array(pts), dark, wide, i))
     if LK.get("cowries"):
         for i in range(-5, 6):
             a = i * .30; it.append(("cowrie", np.array([L(math.sin(a) * .735, .885 + .05 * math.cos(a), math.cos(a) * .93 - .0 + .02)]), a, .075, i))
@@ -434,10 +453,14 @@ def crown(actor, pose, cam, cv, W0, ppu, facing, boil, behind, ex=None):
             for i in range(n):
                 a = math.radians(-138 + 276 * i / (n - 1) + rng.uniform(-3, 3)); l = l0 * rng.uniform(.8, 1.15); b = np.array([math.sin(a) * r0, .52 + math.cos(a) * (r0 + .32), zz - .1]); d = np.array([math.sin(a), math.cos(a) * 1.05, -.12 - .1 * layer]); g = np.array([0, -.16, 0])
                 pts = [L(*(b + d * l * t + (g + [SWAY[0], 0, SWAY[1]]) * t * t)) for t in np.linspace(0, 1, 6)]; it.append(("tuft", np.array(pts), layer, .13 * rng.uniform(.8, 1.2), layer * 100 + i))
-    if LK.get("beads"):
-        for i in range(-6, 7): a = i * .225; b = _headpt(actor, (math.sin(a), 1.20 - .10 * (1 - math.cos(a)), math.cos(a)), i); it.append(("bead", np.array([L(*b)]), a, .062, i))
+    if LK.get("beads"):                                         # 1, or a dict: y height, n beads to each side, step between them (radians), r size, cols
+        B_ = dict(dict(y=1.20, n=6, step=.225, r=.062, cols=("gold", "red", "white")), **(LK["beads"] if isinstance(LK["beads"], dict) else {}))
+        for i in range(-B_["n"], B_["n"] + 1): a = i * B_["step"]; b = _headpt(actor, (math.sin(a), B_["y"] - .10 * (1 - math.cos(a)), math.cos(a)), i); it.append(("bead", np.array([L(*b)]), a, B_["r"], i))
     if LK.get("hoops"):
-        for sd in (-1, 1): c = np.array([1.0 * sd, -.30, .02]); it.append(("hoop", np.array([L(*(c + [.05 * sd * math.sin(t), .24 * math.cos(t), .24 * math.sin(t)])) for t in np.linspace(0, 2 * np.pi, 20)]), sd, .02, sd + 5))
+        H_ = LK["hoops"] if isinstance(LK["hoops"], (list, tuple)) else [{}]      # 1, or a list of rings: at (out, up, forward) on the head, r size, col, lean outwards, fat
+        for j, q_ in enumerate(H_):
+            q_ = dict(dict(at=(1.0, -.30, .02), r=.24, col="gold", lean=.05, fat=1.), **q_); r_ = q_["r"]
+            for sd in (-1, 1): c = np.array(q_["at"]) * [sd, 1, 1]; it.append(("hoop", np.array([L(*(c + [q_["lean"] * sd * math.sin(t), r_ * math.cos(t), r_ * math.sin(t)])) for t in np.linspace(0, 2 * np.pi, 20)]), sd, (q_["col"], q_["fat"]), sd + 5 + 10 * j))
     if LK.get("tufts"):                                         # an old man's white brows and goatee, rooted in the skin
         rng = np.random.default_rng(4); F = PEOPLE[actor.kind]["face"]; e = expr(ex); an, V, hs = D["an"], actor.V, D["hs"]; hR = pose.Rg["head"]
         root = lambda P: an.at(V, an.cast(np.array(P, float) * hs + hc[:2], "z", 1, D["headtri"]))
@@ -446,7 +469,7 @@ def crown(actor, pose, cam, cv, W0, ppu, facing, boil, behind, ex=None):
         for sd in (-1, 1):
             c = faces.brow(F, e, 0 if sd < 0 else 1)[1]; c = c[np.linspace(0, len(c) - 1, 8).astype(int)]; B = root(c * [sd, 1])
             for j in range(8): f = j / 7; l = rng.uniform(.20, .30) * (1 - .25 * f); d_ = np.array([(.38 + .22 * f) * sd, .66 - .46 * f, .28 - .85 * f]); it.append(("browt", np.array([B[j] + hR @ (d_ * l * t + np.array([.05 * sd * t * t, -.10 * t * t, -.05 * t * t])) for t in np.linspace(-.12, 1, 5)]), 0, .055, 330 + j + 20 * (sd > 0)))
-    out = []; p3s = {i: p for k_, p, _, _, i in it if k_ in ("goat", "browt")}
+    out = []; p3s = {i: p for k_, p, _, _, i in it if k_ in ("goat", "browt")}; bead_cols = LK["beads"].get("cols", ("gold", "red", "white")) if isinstance(LK.get("beads"), dict) else ("gold", "red", "white")
     for kind, p3, a, w, i in it:
         q = cam.proj(p3); zc = q[:, 2].mean(); bh = zc > hz + (.0 if kind != "cowrie" else 9)
         if kind == "plume": bh = facing > -.1 if abs(facing) > .25 else True
@@ -459,9 +482,9 @@ def crown(actor, pose, cam, cv, W0, ppu, facing, boil, behind, ex=None):
     for zc, kind, q, a, w, i, vis in sorted(out, key=lambda t: -t[0]):
         zt = None if behind else zc; rng = np.random.default_rng(i + 40)
         if kind == "bead":
-            th = np.linspace(0, 2 * np.pi, 14); P = np.c_[w * ppu * max(vis, .4) * np.cos(th), w * ppu * np.sin(th)] + q[0, :2]; cv.poly(P, C[["gold", "red", "white"][i % 3]], z=zc, bias=.35); cv.line(P, W0 * .5, z=zc, bias=.35, sm=0, t0=0, t1=0, seed=i); continue
+            th = np.linspace(0, 2 * np.pi, 14); P = np.c_[w * ppu * max(vis, .4) * np.cos(th), w * ppu * np.sin(th)] + q[0, :2]; cv.poly(P, C[bead_cols[i % len(bead_cols)]], z=zc, bias=.35); cv.line(P, W0 * .5, z=zc, bias=.35, sm=0, t0=0, t1=0, seed=i); continue
         if kind == "hoop":
-            hz_ = None if behind else zc; cv.line(q, max(W0 * 1.9, .07 * ppu), z=hz_, bias=.5, sm=0, t0=0, t1=0, press=.1); cv.line(q, max(W0 * .9, .035 * ppu), col=C["gold"], z=hz_, bias=.5, sm=0, t0=0, t1=0, press=.1); continue
+            hz_ = None if behind else zc; hc_, hf = w; cv.line(q, max(W0 * 1.9, .07 * ppu) * hf, z=hz_, bias=.5, sm=0, t0=0, t1=0, press=.1); cv.line(q, max(W0 * .9, .035 * ppu) * (hf * 1.5 - .5), col=C[hc_], z=hz_, bias=.5, sm=0, t0=0, t1=0, press=.1); continue
         if kind in ("goat", "browt"):
             if behind: lock(cv, cam, W0, ppu, boil, p3s[i], w, "cream", seed=i)
             else: lock(cv, cam, W0, ppu, boil, p3s[i], w, "cream", z=zc - .25, seed=i, inner=kind == "goat")
@@ -472,7 +495,7 @@ def crown(actor, pose, cam, cv, W0, ppu, facing, boil, behind, ex=None):
         s = catmull(q[:, :2], 5); n = len(s); d = np.gradient(s, axis=0); u = d / (np.hypot(*d.T)[:, None] + 1e-9); nn = np.stack([-u[:, 1], u[:, 0]], 1); t = np.linspace(0, 1, n)
         if kind == "tuft":
             wd = w * ppu * (1 - t) ** .7 * (.75 + .5 * t); P = np.r_[s + nn * wd[:, None], (s - nn * wd[:, None])[::-1]]; cv.poly(P, C["gold"] if a else C["gold_d"], z=zt); cv.line(s + nn * wd[:, None], W0 * .62, z=zt, seed=i, boil=boil, taper=8); cv.line(s - nn * wd[:, None], W0 * .62, z=zt, seed=i + 1, boil=boil, taper=8); cv.line(s[int(n * .1):int(n * .6)] + nn[int(n * .1):int(n * .6)] * wd[int(n * .1):int(n * .6), None] * .2, W0 * .4, z=zt, seed=i + 2, taper=8); continue
-        wd = w * ppu * (.55 + .75 * t) * np.clip((1 - t) / .16, 0, 1) ** .5 * np.clip(t / .06 + .3, 0, 1); col, lc = (C["black"], bgr("#8d7c82")) if a else (C["cream"], INKC); L_, R_ = [], []
+        wd = w * ppu * (.55 + .75 * t) * np.clip((1 - t) / .16, 0, 1) ** .5 * np.clip(t / .06 + .3, 0, 1); col, lc = (C[a], bgr("#8d7c82") if sum(C[a]) < 240 else INKC) if isinstance(a, str) else (C["black"], bgr("#8d7c82")) if a else (C["cream"], INKC); L_, R_ = [], []
         for sd, O in ((1, L_), (-1, R_)):                      # soft barbs: rounded lobes that droop along the quill
             j = 0
             while j < n - 1:

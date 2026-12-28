@@ -34,10 +34,10 @@ def span(n): return f0(n), f0(n + 1) if n + 1 < len(STORY.cuts) else end()
 
 @functools.lru_cache(None)
 def actor(look): return Actor(look)
-def plume_fan(p):
+def plume_fan(p, spec=1):
     """The plumes as plain shapes, for shadows only."""
     o = []
-    for a, l in ((-52, 1.7), (-34, 2.15), (-17, 2.45), (0, 2.65), (17, 2.45), (34, 2.15), (52, 1.7)):
+    for a, l, *_ in draw.plumes(spec):
         d = np.array([math.sin(math.radians(a)), math.cos(math.radians(a)), 0]); n = np.array([d[1], -d[0], 0]); b = np.array([.75 * math.sin(math.radians(a)), 1.25, -.1]); V = [b] + [b + d * l * u + n * w * sg for sg, us in ((1, (.35, .7, .92)), (-1, (.92, .7, .35))) for u, w in ((u, {.35: .26, .7: .36, .92: .22}[u]) for u in us)]; o.append(Mesh(np.array([p.at("head", v) for v in V]), np.array([[0, i, i + 1] for i in range(1, 6)]), np.zeros(5, int), "ear"))
     return o
 class Fig:
@@ -45,7 +45,7 @@ class Fig:
     def __init__(s, look, act, ex=None, sk=None, extra=(), lw=1., blur=0., sway=None, tone=None, grade=None, cracks=None, group=None, shadow=True, sdir=None, after=None, locks=(), z=None, bare=False, sprites=True, shade=1., fleece=1.2):
         s.look, s.p, s.ex, s.sk, s.extra, s.lw, s.blur, s.sway, s.tone, s.grade, s.cracks, s.group, s.shadow, s.sdir, s.after, s.locks, s.z, s.bare, s.sprites, s.shade, s.fleece = look, act.p if isinstance(act, Act) else act, ex or {}, sk or look, extra, lw, blur, sway, tone, grade, cracks, group, shadow, sdir, after, locks, z, bare, sprites, shade, fleece
         if not hasattr(s.p, "Rg"): s.p.solve()
-    def prep(s, skirts): s.actor = actor(s.look); s.skirt = None if s.bare else skirts.setdefault(s.sk, garment(s.look, seed=sum(map(ord, s.sk)) % 17)); s.ms = s.actor.meshes(s.p, s.skirt, s.extra, s.ex); s.V = s.actor.V; s.sm = s.ms + (plume_fan(s.p) if s.actor.L.get("plumes") else []); return s
+    def prep(s, skirts): s.actor = actor(s.look); s.skirt = None if s.bare else skirts.setdefault(s.sk, garment(s.look, seed=sum(map(ord, s.sk)) % 17)); s.ms = s.actor.meshes(s.p, s.skirt, s.extra, s.ex); s.V = s.actor.V; s.sm = s.ms + (plume_fan(s.p, s.actor.L["plumes"]) if s.actor.L.get("plumes") else []); return s
     def pos(s): return s.p.P["root"]
     def head(s): return s.p.at("head", (0, .6, 0)) + np.array([[-2.6, -1, 0], [2.6, -1, 0], [0, 3.9, 0], [0, 1, -3], [0, 1, 3]])
     def draw(s, cam, boil, k, sc=None, others=()):
