@@ -26,6 +26,9 @@ def paint_girl(D, A):
 def paint_wife(D, A):
     """Married women shaved their heads; a leather band over the crown carried the ear rings."""
     R, n, hd, hy, zz, x = _head(D, A); id = np.full(len(R), ID["skin"]); m = hd & (np.abs(zz + .02) < .10 + .006 * n) & (hy > .28); id[m] = ID["bead"]; id[m & (np.abs(zz + .02) > .062)] = ID["white"]; bands(D, A, id, n, COILS + ANKLE); return id
+def paint_child(D, A):
+    """A small child: shaved head, no band."""
+    R, n, *_ = _head(D, A); id = np.full(len(R), ID["skin"]); bands(D, A, id, n, COILS + ANKLE); return id
 def paint_warrior(D, A):
     R, n, hd, hy, zz, x = _head(D, A); id = np.full(len(R), ID["skin"]); cropped(id, hd, hy, zz, x, n, 1.02); t = hy - .10 * zz; m = hd & (t > .80 + .008 * n) & (t < 1.0 + .008 * n); id[m] = ID["ochred"]
     bands(D, A, id, n, [(5, "upperarm01", "lowerarm01", a, a + .04, c) for a, c in ((.50, "steel"), (.56, "steel_d"), (.62, "steel"), (.68, "steel_d"))] + [(5, "lowerarm01", "wrist", .84, .90, "white"), (7, "lowerleg01", "foot", .30, .36, "ochred"), (7, "lowerleg01", "foot", .38, .42, "white")]); return id
@@ -96,7 +99,7 @@ man("youth", {"macrodetails/universal-male-young-averagemuscle-averageweight": .
 def woman(name, extra, col, **k): person(name, {**MOUTH, "macrodetails/african-female-young": 1, **extra}, **dict(dict(style="woman", colours=col, paint=paint_wife, edges=["white", "bead", "gold"], prop=dict(hand=1.2, foot=1.1, head=(1.18, 1.12, 1.16), neck=.3), skirt=dict(clear=1.9, folds=8, rows=20, style="hidecut")), **k))
 woman("aunt", {"macrodetails/universal-female-young-averagemuscle-minweight": .7, "head/head-diamond": .6, "head/head-oval": .3, **lr("cheek/*-cheek-bones-incr", 1), **lr("cheek/*-cheek-inner-decr", .5), "nose/nose-hump-incr": .3, "chin/chin-height-incr": .2}, skin("#74402b", "#a66444"), face=dict(x=.33, y=.50, w=.43, h=.14, iris=.112, cant=.08, bg=.125, bt=.045, ny=.02, nw=.17))
 woman("neighbour", {"macrodetails/universal-female-young-averagemuscle-averageweight": 1., "head/head-square": .7, "head/head-round": .3, "nose/nose-scale-horiz-incr": .6, "mouth/mouth-scale-horiz-incr": .5, "chin/chin-width-incr": .3, "hip/hip-scale-horiz-incr": .4}, skin("#9a5a38", "#c4855a"), face=dict(x=.345, y=.475, w=.42, h=.145, iris=.112, cant=.03, bg=.115, bt=.05, ny=.01, nw=.20))
-woman("girl", {"macrodetails/african-female-young": .15, "macrodetails/african-female-child": .85, "head/head-round": .6, **lr("cheek/*-cheek-volume-incr", .5)}, skin("#84472c", "#b06f48"), paint=paint_girl, edges=["white", "bead", "hair", "gold"], prop=dict(hand=1.18, foot=1.15, head=(1.20, 1.16, 1.18)), face=dict(x=.335, y=.43, w=.46, h=.175, iris=.135, cant=.04, bg=.115, bt=.042, ny=.02, nw=.15, top=.80), skirt=dict(clear=2.2, folds=7, rows=18, style="girl"))
+woman("girl", {"macrodetails/african-female-young": 0, "macrodetails/african-female-child": 1., "head/head-round": .8, **lr("cheek/*-cheek-volume-incr", .8)}, skin("#84472c", "#b06f48"), paint=paint_child, edges=["white", "gold"], prop=dict(hand=1.15, foot=1.15, head=(1.36, 1.28, 1.32), neck=.12, legs=.92), face=dict(x=.335, y=.43, w=.50, h=.195, iris=.150, cant=.03, bg=.115, bt=.042, ny=.02, nw=.15, top=.80), skirt=dict(clear=3.0, folds=7, rows=18, style="hidecut"))
 
 # ---------------------------------------------------------------- what they wear
 HANGI = [dict(at=(1.0, -.02, .0), r=.17, col="pinkb", fat=.8), dict(at=(1.04, -.08, .02), r=.21, col="pinkb", fat=.8), dict(at=(1.08, -.15, .04), r=.25, col="pinkb", fat=.8), dict(at=(1.02, -.34, .05), r=.20, col="gold", fat=1.)]      # stacks of fine bead rings, and a copper ring in the lobe
@@ -112,4 +115,4 @@ look("elder", "elder", wrap="ash", coat=("ash_s", .18, 5), tufts=1, hoops=[dict(
 look("elder2", "elder", wrap="tan", coat=("tan_s", .16, 9), tufts=1, colours=dict(skin="#5f3222", skin_l="#8d5338", lip="#5c2a22"))
 look("father", "father", wrap="rust", coat=("rust_s", .12, 2)); look("uncle", "uncle", wrap="sand", coat=("sand_s", .16, 6)); look("youth", "youth", wrap="tan", coat=("tan_s", .14, 8))
 look("aunt", "aunt", wrap="rust", coat=("rust_s", .10, 11), hoops=HANGI, clothes=[collar(["white", "bead", "red"], 1.45)]); look("neighbour", "neighbour", wrap="ash", coat=("ash_s", .14, 12), hoops=HANGI, clothes=[collar(["red", "bead", "red"], 1.4)])
-look("girl", "girl", wrap="tan", coat=("tan_s", .14, 13), beads=dict(SHELLS, y=.98), clothes=[crown(.76, .42), collar(["white", "red", "white"], 1.35)])
+look("girl", "girl", wrap="sand", coat=("umber", .16, 13), clothes=[collar(["white"], 1.0)])
