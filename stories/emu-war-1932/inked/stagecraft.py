@@ -7,6 +7,10 @@ def said(i, n): """Seconds into shot n at which word i is spoken."""; return _S.
 def cam_(pos, look, fov, t, roll=0., hand=.35, name="INVESTIGATION"):
     """A camera held by a person."""
     l, _ = shake(name, t); return Cam(np.asarray(pos, float) + l * hand, np.asarray(look, float) + l * hand * .4, fov, roll=roll)
+def swing(f0, n0, f1, n1, s):
+    """A hand turning from one way of holding itself to another: finger direction and back of the hand, always the short way round."""
+    from inkedkit.mh import frame, slerp
+    A, B = (frame(nrm(np.asarray(f, float)), nrm(np.asarray(n, float))) for f, n in ((f0, n0), (f1, n1))); R = A @ slerp(A.T @ B, float(s)) @ A.T; return tuple(R @ nrm(np.asarray(v, float)) for v in (f0, n0))
 def scene(cam, place, items, t, focus=26., blur=1., **k): return dict(cam=cam, bg=lambda c: place.render(c, focus=focus, blur=blur, t=t), items=items, **k)
 def clearing(*cs):
     """Trampled patches: (x, z, radius across, radius in depth, how flat)."""

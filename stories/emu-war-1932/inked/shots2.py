@@ -125,8 +125,8 @@ def s22(t, c):
 def s23(t, c):
     hits = [.55, 1.15, 1.75]; k = t / dur(23); a = Act(actor("farmer"), -3.6, 0, 52); u = 0.
     for h in hits: u = max(u, ease(t, h - .42, h - .14) * (1 - ease(t, h - .10, h)))
-    rest = ease(t, 2.0, 2.5); a.torso(0, .1, .3 * (1 - u), (0, 0, 0), (8 + 6 * (1 - u) * (1 - rest) + 8 * rest, 8 - 18 * u, 0), (4 + 14 * rest, 6, 0)); a.stand(.4, .8); top = np.array([2.2, .9 - .28 * sum(t > h for h in hits), 2.2]); hp = lerp(top + [-3.2, .35, -.6], top + [-5.6, 5.2, -1.4], u); hp = lerp(hp, a.shoulder("R") + a.L2W("R", (.25, -.85, .15)) * a.La, rest); hd = nrm(lerp((1., .05, .2), (.1, 1., .1), u)); hd = nrm(lerp(hd, (.15, -1, .2), rest))
-    a.fist("R", (0, 0, 0), (1, -.5, -.6), a.F.T @ hd * [-1, 1, 1] * 0 + np.array([0, .1, 1]), (1, .1, 0), w=hp).fist("L", (0, 0, 0), (.8, -.7, -.2), (0, .0, 1), (1, .2, 0), w=lerp(top + [-1.0, -3.2, -.9], a.shoulder("L") + a.L2W("L", (.25, -.88, .1)) * a.La, rest)); a.done(); hn = a.p.P["wrist.R"] + a.p.Rg["wrist.R"] @ np.array([0, 0, 0]); hh = hn + (hp - hn) + nrm(hd) * .2
+    rest = ease(t, 2.0, 2.5); a.torso(0, .1, .3 * (1 - u), (0, 0, 0), (8 + 6 * (1 - u) * (1 - rest) + 8 * rest, 8 - 18 * u, 0), (4 + 14 * rest, 6, 0)); a.stand(.4, .8); top = np.array([2.2, .9 - .28 * sum(t > h for h in hits), 2.2]); hp = lerp(top + [-3.2, .35, -.6], top + [-4.9, 7.6, .8], u); hp = lerp(hp, a.shoulder("R") + a.L2W("R", (.25, -.85, .15)) * a.La, rest); hd = nrm(lerp((1., .05, .2), (.1, 1., .1), u)); hd = nrm(lerp(hd, (.15, -1, .2), rest))
+    a.fist("R", (0, 0, 0), (1, -1.2, .1), a.F.T @ hd * [-1, 1, 1] * 0 + np.array([0, .1, 1]), (1, .1, 0), w=hp).fist("L", (0, 0, 0), (.8, -.7, -.2), (0, .0, 1), (1, .2, 0), w=lerp(top + [-1.0, -3.2, -.9], a.shoulder("L") + a.L2W("L", (.25, -.88, .1)) * a.La, rest)); a.done(); hn = a.p.P["wrist.R"] + a.p.Rg["wrist.R"] @ np.array([0, 0, 0]); hh = hn + (hp - hn) + nrm(hd) * .2
     ham = [tube([hh - hd * 1.0 + [0, 0, .5], hh + hd * 3.2 + [0, 0, .5]], .15, "wood", "spear", 9)]; e = hh + hd * 3.2 + [0, 0, .5]; q = nrm(np.cross(hd, Z)); ham.append(tube([e - q * .9, e + q * .9], .42, "gunmetal", n=14)); J = jitter(t, hits, .14)
     sg = sign((2.4, GROUND - .28 * sum(t > h for h in hits), 1.4), "FOR\nSALE", -14, 4 * spring(t - max([h for h in hits if t > h], default=-9), 4, 7) - 2, w=7.4, h=5.0, size=176, post=10.6)
     cam = cam_(np.array([1.6 - 1.6 * k, 4.4, 31.5 - 4 * k]) + J, np.array([.4, 2.6 + .8 * k, 0]) + J, 42, t, -1)
@@ -139,7 +139,7 @@ def s24(t, c):
     it = []
     for i, (z, o) in enumerate(((3.5, 0.5), (-6, 3.5), (-14, 1.0))): d = .5 + .5 * math.sin(t * 5 + i * 2); it.append(Emu(emu_walk(2.7 * t, 8.0 + 1.5 * math.sin(z * .9) + 5.6 + o, z, -90 + 4 * i, t, i, down=.55 + .4 * d, beak=.8 * (1 - d)), i, n=150))
     a = Act(actor("farmer"), -4.6, -2.5, 24); s = ease(t, 1.8, 2.3); a.torso(0, .3 * s, 0, (0, 0, 0), (2 + 10 * s, 6, 0), (10 * s, 14 - 10 * s + 3 * math.sin(t * 9) * s, 0)); a.stand(.4)
-    for S, q in (("L", 1), ("R", -1)): a.hand(S, (0, 0, 0), (1, .2, .1), lerp((0, -1, .2), (-.55, .55, -.45), s), lerp((1, 0, .1), (.6, .5, .6), s), 22, 7, w=lerp(a.shoulder(S) + a.L2W(S, (.28, -.84, .15)) * a.La, a.sh["head"] + a.F @ np.array([q * 1.75, .75, .75]), s))
+    for S, q in (("L", 1), ("R", -1)): a.hand(S, (0, 0, 0), (1, .2, .1), *swing((0, -1, .2), (1, 0, .1), (-.55, .55, -.45), (.6, .5, .6), s), 22, 7, w=lerp(a.shoulder(S) + a.L2W(S, (.28, -.84, .15)) * a.La, a.sh["head"] + a.F @ np.array([q * 1.75, .75, .75]), s))
     a.done(); cam = cam_((1.0 - 2.2 * k, 5.2, 29 - 3 * k), (-.6, 1.6 + .8 * k, 0), 44, t, 1.5 - 3 * k)
     return scene(cam, dayfarm(DIRT, 14, -90, "f24"), it + [who("farmer", a, dict(WOE, open=.25 + .4 * s, pop=(.4 * s, .3 * s), look=(.5 * (1 - s), 0), teeth=.3))] + field(t, 6.5, -75, cam=cam, focus=27, tall=fall), t, 27, 1., light=(-.4, .6, .5))
 

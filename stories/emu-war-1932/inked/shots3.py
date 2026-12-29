@@ -12,8 +12,8 @@ def desk(y=-1.6, z=4.2, w=11.): return [box((w, .45, 6.2), "wood", (0, y - .22, 
 def s26(t, c):
     k = t / dur(26); n = int(t * 11); a = Act(actor("major"), 0, 0, 0); hit = burst_at(t, 11); L_ = n % 2 == 0; bell = said(186, 26); push = pop(t, bell, bell + .3); y = -1.6
     a.torso(0, 4.2, 0, (0, 0, 0), (15, 0, 0), (4 - 8 * push, 4 * math.sin(t * 2.2), 0)); a.stand(.6, 0)
-    for S, s, on in (("L", 1, L_), ("R", -1, not L_)): d = .55 * hit * on; r = np.random.default_rng(n + s * 50 + 100); a.hand(S, (0, 0, 0), (1, -.4, -.4), (-.15 * s * 1, -.55, 1), (0, 1, .4), (30 + 18 * hit * on, 24, 26, 34), 6, (12, 8), w=np.array([s * (1.5 + .5 * r.random()), y + 2.55 - d + .3, 1.5]) + (np.array([-1.2, .9, 1.2]) * push if S == "R" else 0))
-    a.done(); T_ = typewriter((0, y, 3.9), 180, n % 9, (.9 - 1.9 * ((t * .8) % 1)) * (1 - push) - .9 * push, .74, .22 + .16 * k)
+    for S, s, on in (("L", 1, L_), ("R", -1, not L_)): d = .55 * hit * on; r = np.random.default_rng(n + s * 50 + 100); a.hand(S, (0, 0, 0), (1, -.4, -.4), (-.15 * s * 1, -.55, 1), (0, 1, .4), (30 + 18 * hit * on, 24, 26, 34), 6, (12, 8), w=np.array([s * (1.5 + .5 * r.random()), y + 1.9 - d + .3, 3.3]) + (np.array([-1.2, .9, 1.2]) * push if S == "R" else 0))
+    a.done(); T_ = typewriter((0, y, 5.0), 180, n % 9, (.9 - 1.9 * ((t * .8) % 1)) * (1 - push) - .9 * push, .74, .22 + .16 * k)
     cam = cam_((6.6 - 2.4 * k, 8.4, 22 - 2.4 * k), (.1, 1.7, 1.5), 37, t, -2 + 2 * k); lp = np.array([-4.2, y, 3.2])
     return scene(cam, night(), [who("major", a, dict(lid=.42, look=(0, -.75), knit=.25, smile=.1 + .5 * push, smirk=.4 * push), hatted=False, group="d", grade=LAMP, sdir=np.array([-.8, .5, .9])), Obj(T_, group="d", grade=LAMP, shade=.5), Obj(desk(y), group="d", grade=LAMP, shade=.5), Obj(lantern(lp), group="d", shade=0.), Obj(hat(None, "slouch", at=(4.0, y + .1, 4.6), R=euler(0, 40, 0), k=1.5), group="d", grade=LAMP)], t, 22, 1.2, light=(.5, .6, -.5), shadow=dict(dark=.4, col="#0a0c1c"), post=lampglow(lp + [0, 1.6, 0], 9, .44, t))
 
@@ -69,7 +69,7 @@ def s32(t, c):
     k = t / dur(32); sh = pop(t, .35, .75) * (1 - ease(t, 1.35, 1.7)) + pop(t, 2.0, 2.35) * (1 - ease(t, 3.1, 3.5)); it = []
     for i, (n, x, z, yw, dl) in enumerate((("major", -.2, 1.5, 2, 0), ("gunner", 4.4, -4.5, -14, .12), ("sergeant", -5.0, -4.5, 14, .2))):
         q = pop(t - dl, .35, .75) * (1 - ease(t - dl, 1.35, 1.7)) + pop(t - dl, 2.0, 2.35) * (1 - ease(t - dl, 3.1, 3.5)); a = Act(actor(n), x, z, yw); a.torso(0, -.12 * q, 0, (0, 0, 0), (2 - 4 * q, 0, 0), (2 + 3 * q, (14 if i == 1 else -10 if i == 2 else 0) * (1 - q), 9 * q * (-1 if t > 1.8 else 1))); a.stand(.35)
-        for S in "LR": a.p.clav(S, euler(0, 0, (10 if S == "L" else -10) * q)); a.hand(S, lerp((.24, -.88, .08), (.52, -.34, .40), q), lerp((.6, -.2, -1), (.3, -1, -.3), q), lerp((0, -1, .1), (.75, .25, .6), q), lerp((1, 0, 0), (.1, -1, .15), q), 26 - 14 * q, 8 * q, (14, 8))
+        for S in "LR": a.p.clav(S, euler(0, 0, (10 if S == "L" else -10) * q)); a.hand(S, lerp((.24, -.88, .08), (.52, -.34, .40), q), lerp((.6, -.2, -1), (.3, -1, -.3), q), *swing((0, -1, .1), (1, 0, 0), (.75, .25, .6), (.1, -1, .15), q), 26 - 14 * q, 8 * q, (14, 8))
         a.done(); it.append(who(n, a, [dict(brow=.09 * q, lid=.28, smile=-.55 * q, look=(0, .3 * q), low=.4 * q), dict(brow=.07 * q, smile=-.4, look=(-.4 * (1 - q), 0), lid=.2), dict(brow=.06 * q, smile=-.5, look=(.4 * (1 - q), 0), lid=.34)][i], blur=0 if i == 0 else .6))
     cam = cam_((-.8 + 1.6 * k, 5.6, 26.5 - 3.0 * k), (-.1, 5.0, 0), 42, t, 1 - 2 * k)
     return scene(cam, day(), it + field(t, -10, cam=cam, focus=24), t, 24, 1.2, light=(-.3, .6, -.9))
