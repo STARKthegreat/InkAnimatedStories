@@ -2,14 +2,16 @@
 
 A 90-second short about the 1932 Australian Emu War: a Depression wheat crop, a flock of emus, a major with two Lewis guns and ten thousand rounds, and the birds that were not stopped.
 
-- **v3 (in progress, video not finished yet), inked look:** 90.0 s, every shot redrawn from posed 3D bodies with ink outlines; same narration, script and sound as v2. Code and notes in [`inked/`](inked)
-- **v2 (current):** [`video/the-emu-war-1932_v2_share.mp4`](video/the-emu-war-1932_v2_share.mp4), 90.0 s
+- **v3 (current), inked look:** [`video/the-emu-war-1932_v3_inked_share.mp4`](video/the-emu-war-1932_v3_inked_share.mp4), 90.0 s, every shot redrawn from posed 3D bodies with ink outlines; same narration, script and sound as v2. Code and notes in [`inked/`](inked)
+- **v2:** [`video/the-emu-war-1932_v2_share.mp4`](video/the-emu-war-1932_v2_share.mp4), 90.0 s
 - **v1:** [`video/the-emu-war-1932_share.mp4`](video/the-emu-war-1932_share.mp4), 90.0 s
 - **Script, design sheet and mix report:** [`docs/`](docs)
 
-1080x1920, 30 fps, H.264, AAC audio. The share copies are CRF 24 encodes (about 36 MB). The CRF 17 master is about 700 MB, over GitHub's 100 MB limit, so it is not committed; `./build.sh` rebuilds it from source.
+1080x1920, 30 fps, H.264, AAC audio. The share copies are CRF 24 encodes (about 36 MB for v1 and v2, 67 MB for v3). The CRF 17 master is about 700 MB, over GitHub's 100 MB limit, so it is not committed; `./build.sh` rebuilds it from source.
 
 Everything on screen is drawn in code (Python writes the frames, Pillow and numpy composite them, ffmpeg encodes). No image or video generators, no stock art, no photos. The soldiers and farmers are unnamed caricatures; no real person is drawn.
+
+![v3 contact sheet: one finished, captioned still per shot](docs/contact_sheet_v3.jpg)
 
 The sections below describe v2 unless they say otherwise. The script, fact check and audio are the same in v3.
 
@@ -142,7 +144,7 @@ src/        ink, rig, cast, props, sets, comp, finish, shots, render, walk, mix,
 audio/      vo.wav (narration), words.json (word times), music.mp3, sfx/, final_mix.wav
 docs/       script, design sheet, mix report
 fonts/      caption font
-video/     v1 and v2 share encodes
+video/     v1, v2 and v3 share encodes
 inked/      v3: the whole film staged with the inked kit, and its own build.sh
 build.sh    rebuild v2 from source
 ```

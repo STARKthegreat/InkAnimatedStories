@@ -4,6 +4,8 @@ The whole film staged again with the [inked film kit](../../../inked-kit). The n
 
 1080x1920, 30 fps, 90.0 s, 37 shots. Everything is drawn in Python: no image or video generators, photos or stock art. The people are invented; none is a likeness of a real person.
 
+![One finished, captioned still per shot](../docs/contact_sheet_v3.jpg)
+
 ## Rebuild
 
 ```bash
@@ -80,7 +82,14 @@ python3 inked-kit/inked.py stories/emu-war-1932/inked shot 8 look --at 4,14,38
 
 ## Checks
 
-Test frames from all 37 shots were viewed and corrected. The full render, and the checks for flicker, hands and motion, are still in progress.
+| Check | Result |
+|---|---|
+| Length | 2,700 frames, 90.0 s, sound the same length |
+| Motion | 99.8% of frames differ from the one before (mean change over 0.6 of 255 at 135x240); 5 near-still frames, in shots 3 and 4 |
+| Flicker | 31 brief blinks flagged in the first full render, the largest 1.8% of the picture. The six strongest were viewed and were fast movement. After nine shots were redrawn, six smaller ones (0.6% or less) were flagged in those shots |
+| Hands | No bent wrists. Some tightly folded arms and quick elbow moves remain in shots 6, 23 and 24 |
+| Captions | One still per shot viewed; raised in shot 18 and lowered in shot 27 to clear the sign and the report |
+| Loudness of the share copy | -15.3 LUFS, peak -1.0 dBFS |
 
 ## Known weak spots
 

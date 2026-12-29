@@ -108,7 +108,7 @@ def s21(t, c):
         else: r.uniform(0, 2) if False else None
     J = np.array([math.sin(t * 57), math.cos(t * 43), 0]) * .05; cam = cam_(np.array([1.5 - 3 * k, -.6 + 1.0 * k, 17.5 - .5 * k]) + J, np.array([0, -6.2, 0]) + J, 40, t, -2 + 3 * k)
     D_ = [(r2 * 1.0, -6 - 2 * (j % 3), ((t * 1.1 + j * .23) % 1) * .88, j + 17 * int(t * 1.1 + j * .23)) for j, r2 in enumerate(np.linspace(-11, 11, 12))]
-    return scene(cam, dirt(False), [Obj([m], lw=.9, sdir=np.array([-.5, 1, .5]), group="heap") for m in M] + ([Obj(F_, lw=.9, shade=0., z=12.)] if F_ else []) + field(t, -15, cam=cam, focus=18, soft=2.2), t, 17, 1.3, light=(-.5, .55, -.6), post=lambda im, cam: dust(im, cam, D_, "#eec294"))
+    return scene(cam, dirt(False), [Obj([m], lw=.9, sdir=np.array([-.5, 1, .5])) for m in M] + ([Obj(F_, lw=.9, shade=0., z=12.)] if F_ else []) + field(t, -15, cam=cam, focus=18, soft=2.2), t, 17, 1.3, light=(-.5, .55, -.6), post=lambda im, cam: dust(im, cam, D_, "#eec294"))
 
 # 22 "And the emus keep moving from field to field, feeding as they go."
 @shot(22)
