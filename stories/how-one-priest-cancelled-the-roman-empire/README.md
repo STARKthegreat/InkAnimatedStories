@@ -3,6 +3,7 @@
 A 62-second "what if" short: what if someone had checked inside the Trojan Horse?
 Laocoön survives the serpents, axes the horse open, Troy never burns, Aeneas never sails to Italy, and Rome is never founded.
 
+- **V6 (inked, current)** · [Watch the 30 fps animation](video/priest_v6_inked.mp4) · [34-shot contact sheet](docs/contact_sheet_v6.jpg) · [Rebuild V6](v6/README.md)
 - **V5** · [Watch the 30 fps animation](video/priest_v5_inked.mp4) · [34-shot contact sheet](docs/contact_sheet_v5.jpg) · [Rebuild V5](v5/README.md)
 - **v4 (3D):** [Watch the finished short](video/priest_v4_inked.mp4) · [34-shot contact sheet](docs/contact_sheet_v4.jpg) · [Rebuild V4](v4/README.md)
 - **v3 (inked):** [Watch the finished short](video/priest_v3_inked.mp4) · [Build instructions and shot notes](inked/README.md)
@@ -11,6 +12,10 @@ Laocoön survives the serpents, axes the horse open, Troy never burns, Aeneas ne
 
 V1 and V2 are 1080x1920, 30 fps, H.264 CRF 24 share encodes (~37 MB). The CRF 17 masters are ~424 MB, over GitHub's
 100 MB file limit, so they are not committed; `./build.sh` rebuilds one from source.
+
+## What changed in v6
+
+All 34 shots are redrawn with the [inked film kit](../../inked-kit), to match Luanda Magere v8 and Wanjiru v3: posed bodies traced in ink, new faces, and painted places that recede. What the legend tells now happens at sunset and by fire, and the "what if" on a clear morning. The narration, sound mix, caption words, cuts and 62-second runtime are V5's.
 
 ## What changed in v4
 

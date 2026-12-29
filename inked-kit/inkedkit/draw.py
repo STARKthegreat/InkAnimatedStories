@@ -84,12 +84,13 @@ def garment(look, seed=0):
     b = body(k); w = q.pop("top", waist(k)); ln = q.pop("length"); c = q.pop("clear", None); return Skirt(b, w, ln if c is None else w - GROUND - c, q.pop("col", L["wrap"]), seed=seed, **q)
 
 # ---------------------------------------------------------------- clothes grown out of the body
-def grown(select, colour, off=.12, paint=None, edges=(), smooth=False, folds=60, tick="#4a2412", drape=8, name="cloth"):
+def grown(select, colour, off=.12, paint=None, edges=(), smooth=False, folds=60, tick="#4a2412", drape=8, name="cloth", pull=None, bone="head", tl=.28):
     """A garment that is the body's own surface pushed out by `off`. select(r) says which part, in rest-pose terms:
     r.x, r.y, r.z, r.hy (height above the head joint), r.hz, r.noise, r.arm, r.leg, r.head, r.neck (0..1), r.along(boneA, boneB) and r.b (the body).
     paint(a) -> palette ids from rest positions a; edges: colours in the paint that get an ink line.
-    folds, tick: how many pen ticks and their colour. drape: how far the cloth smooths over the body's small shapes, 0 for a tight fit."""
-    return dict(select=select, col=colour, off=off, paint=paint, edges=list(edges), smooth=smooth, folds=folds, tick=tick, drape=drape, name=name)
+    folds, tick, tl: how many pen ticks, their colour and length. drape: how far the cloth smooths over the body's small shapes, 0 for a tight fit.
+    pull(r) -> (n, 3): an extra push in rest-pose directions that turns with `bone`, for a long beard or hair down the back."""
+    return dict(select=select, col=colour, off=off, paint=paint, edges=list(edges), smooth=smooth, folds=folds, tick=tick, drape=drape, name=name, pull=pull, bone=bone, tl=tl)
 class Rest:
     def __init__(s, D):
         P = D["parts"]; s.b, s.R = D["b"], D["R0"]; s.x, s.y, s.z = s.R.T; s.hy, s.hz = s.y - D["hc"][1], s.z - D["hc"][2]; s.noise = ring_noise(s.R, .6); s.arm, s.leg, s.head, s.neck = np.maximum(P["armL"], P["armR"]), np.maximum(P["legL"], P["legR"]), P["head"], P["neck"]
@@ -159,13 +160,14 @@ def cloth(act, p):
             else: sel = torso & (y - (ny - .75 + .75 * x) < .05 * n) & (y < uy + .75)
             sets.append((sel, np.full(len(R), .10), L["wrap"], "wrap", None))
         if L.get("cap"): hy = y - hc[1]; sel = (P["head"] > .5) & (hy > 1.02 + .02 * n - .10 * (z - hc[2])) ; sets.append((sel, .13 + .10 * np.clip((hy - 1.0) / .25, 0, 1), "cream", "cap", None))
-        for g in L.get("clothes", ()): r = Rest(D); o = g["off"](r) if callable(g["off"]) else g["off"]; sets.append((g["select"](r), np.broadcast_to(np.asarray(o, float), (len(R),)), g["col"], g["name"], g))
+        for g in L.get("clothes", ()): r = Rest(D); o = g["off"](r) if callable(g["off"]) else g["off"]; sets.append((g["select"](r), np.broadcast_to(np.asarray(o, float), (len(R),)), g["col"], g["name"], dict(g, pulled=np.asarray(g["pull"](r), float)) if g.get("pull") else g))
         _cl[key] = []
         for sel, off, mat, name, g in sets: ts = T[sel[T].all(1)]; used, inv = np.unique(ts, return_inverse=True); _cl[key].append((used, inv.reshape(-1, 3), off[used], mat, name, dict(g, rim=_rim(inv.reshape(-1, 3)), avg=_avg(inv.reshape(-1, 3), len(used))) if g else None))
     N0 = vnormals(act.V, T)
     for used, t, off, mat, name, g in _cl[key]:
         N = N0[used]; m = Mesh(act.V[used] + N * off[:, None], t, np.full(len(t), ID[mat]), name, quiet=np.ones(len(used), bool) if name in ("fleece", "cap") or g and g["smooth"] else None); m.rest = R[used]; out.append(m)
         if g:
+            if g.get("pull"): m.V = m.V + g["pulled"][used] @ p.Rg[g["bone"]].T
             for _ in range(g["drape"]): m.V = .5 * m.V + .5 * (g["avg"] @ m.V)
             if g["rim"] is not None:                              # smooth hems: the cut follows the mesh, so let its edge relax
                 i, a, b = g["rim"]
@@ -334,7 +336,7 @@ def cloth_marks(actor, pose, cam, cv, W0, ppu, boil, sk, ms):
             if np.dot(n, cam.pos - c) < 0: continue
             e1 = nrm(Y - n * n[1]); e2 = np.cross(n, e1)
             if m.name == "fleece": th = np.linspace(a, a + 3.9, 8); sline(c + n * .02 + (np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2) * .095, W0 * .5, col=bgr(g["tick"] if g else "#5d4436"), t=5, sm=0)
-            else: sline(np.array([c, c + e1 * .14 + e2 * .03, c + e1 * .28]) + n * .02, W0 * .5, col=bgr(g["tick"] if g else {"red": "#4c0d14", "blue": "#14244c", "cloth": "#7a6a58"}.get(actor.L["wrap"], "#4a2412") if m.name == "wrap" else "#5d4436"), t=6, sm=0, eps=.2 if m.name == "wrap" or g else .03)
+            else: sline(np.array([c, c + e1 * (g["tl"] / 2 if g else .14) + e2 * .03, c + e1 * (g["tl"] if g else .28)]) + n * .02, W0 * .5, col=bgr(g["tick"] if g else {"red": "#4c0d14", "blue": "#14244c", "cloth": "#7a6a58"}.get(actor.L["wrap"], "#4a2412") if m.name == "wrap" else "#5d4436"), t=6, sm=0, eps=.2 if m.name == "wrap" or g else .03)
 
 # ---------------------------------------------------------------- drawn marks: faces, muscles, ticks
 def marks(actor, pose, cam, cv, W0, ppu, boil, ex, facing):
