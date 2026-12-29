@@ -29,6 +29,7 @@ for wd in raw:
     if tag:
         if t.endswith("]"): tag = False
         continue
-    W.append(dict(w=FIX.get(t, t).strip('"').strip("“”"), s=round(m(wd["start"]), 3), e=round(m(wd["end"]), 3)))
+    raw = FIX.get(t, t).strip("\"“”"); W.append(dict(w=raw, raw="St.\u00a0" if raw == "St." else raw, s=round(m(wd["start"]), 3), e=round(m(wd["end"]), 3)))
+k = [w["w"] for w in W].index("St."); W[k - 2]["raw"] += ","  # captions break here, so "in St. Louis" stays together (the comma is not printed)
 json.dump(W, open(os.path.join(A, "words.json"), "w"), indent=0)
 print(len(W), "words, last ends %.2f" % W[-1]["e"])

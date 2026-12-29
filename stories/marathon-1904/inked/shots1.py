@@ -28,7 +28,7 @@ def s2(t, c):
 @shot(3)
 def s3(t, c):
     u = pop(t, .35, .85); br, dr = breathe(t, 0, 2); a = Act(actor("hicks"), 0, 0, 14); a.torso(br, .4 + .1 * dr, 0, (6 * (1 - u), 0, 0), (24 - 20 * u + dr, 0, 0), (22 - 26 * u, -10 * u, 5 * (1 - u))); a.stand(.5, .4)
-    for S, s in (("L", 1), ("R", -1)): a.hand(S, (0, 0, 0), (1, -.2, -.6), lerp((-.2 * s, -1, .2), (-.9 * s, -.45, .1), u), lerp((.2 * s, -.1, 1), (.3 * s, .3, -.8), u) if False else lerp((.9 * s, 0, .4), (.55 * s, .2, .8), u), (26, 32, 38, 44), 5, (20, 10), w=lerp(a.p.root + a.F @ V3(s * 1.7, -2.6, 2.1), a.p.root + a.F @ V3(s * 2.15, .85, .9), u))
+    for S, s in (("L", 1), ("R", -1)): a.hand(S, (0, 0, 0), (1, -.2, -.6), lerp((.05, -1, .15), (.35, -.75, .55), u), lerp((1, .1, .2), (.8, .5, .2), u), (16 - 6 * u, 24 - 8 * u, 30 - 10 * u, 38 - 12 * u), 4 + 6 * u, (18, 8), w=lerp(a.p.root + a.F @ V3(s * 1.7, -2.6, 2.1), a.p.root + a.F @ V3(s * 2.15, .85, .9), u))
     a.done(); cam = cam_((1.5 - 1.5 * t, 5.2, 27.5 - 3.2 * t), (0, 4.4, 0), 42, t); return scene(cam, stadium(), [Who("hicks", a, dict(SPENT, lid=.55 - .33 * u, open=.12, smile=-.25, look=(-.1, .1 * u)), t, wind=.2)], t, 24, 1., "calm")
 
 def bust(name, t, yaw=0., lean=4., head=(0, 0, 0), deep=1.5, x=0., z=0.):
