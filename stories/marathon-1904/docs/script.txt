@@ -1,6 +1,6 @@
 TITLE: He Drank Rat Poison for Gold
 LENGTH: about 88 s, about 309 words, read at about 3.5 words per second
-STATUS: script approved by the user. Facts below were NOT live-confirmed (search returned a 503) and must be checked before publishing.
+STATUS: script approved and recorded. The film runs 99.0 s. Facts were compared with web-search summaries only (see README.md, Fact check).
 
 Two trainers drag a half-dead runner across the Olympic finish line.
 This is Thomas Hicks, and this is the nineteen-oh-four marathon in St. Louis.
@@ -29,9 +29,8 @@ They lift his dead weight as his shoes pedal thin air across the tape.
 Doctors rush in to save his life, while judges hand him the trophy.
 Hicks lost eight pounds in one afternoon, and won Olympic gold by surviving his own corner.
 
-UNCONFIRMED (check before publishing):
-- starter count (32)
-- weight loss (8 pounds)
-- Len Tau: wild vs stray dogs, and spelling (Len Tau / Len Taunyane)
-- Lorz: car broke down vs left the race by choice before the stadium
-- order and timing of Hicks's strychnine, egg white and brandy doses
+FACT CHECK SUMMARY (search summaries, pages not opened; details and sources in README.md)
+Two lines do not match the sources:
+- "Another runner grabs scissors": the sources say a fellow Olympian who was a discus thrower, before the race. The picture shows a field athlete with a discus.
+- "Far behind": Len Tau (Len Taunyane) finished ninth of fourteen; the sources only say dogs chased him about a mile off course.
+Not specifically confirmed: Hicks seeing ghosts, judges handing over a trophy while doctors worked, Hicks turning grey at that point.

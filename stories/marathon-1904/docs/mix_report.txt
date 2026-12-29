@@ -1,0 +1,7 @@
+MIX REPORT (objective levels; not judged by ear)
+
+voice while speaking:    -15.6 dB
+music while speaking:    -31.9 dB (voice 16.3 dB above)
+music between words:     -27.6 dB
+effects: cheer@0.0s, pistol@15.0s, cheer@15.2s, car@16.8s, dogs@27.5s, scissors@37.1s, scissors@37.8s, scissors@39.1s, car@48.7s, backfire@52.9s, cheer@54.7s, boo@58.5s, vial@68.6s, vial@78.3s, vial@80.3s, cheer@85.4s, cheer@88.8s, cheer@91.7s, cheer@95.1s
+final mix: 99.00 s, integrated -14.5 LUFS, true peak -1.5 dBFS

@@ -103,7 +103,7 @@ def s53(t, c):
 # 54 "so his trainers grab him under both arms,"
 @shot(54)
 def s54(t, c):
-    g = said(261, 54); u = ease(t, g - .30, g + .06); h, a, b = haul(t, -4, 3.2, gap=lerp(8.4, 4.4, u), sag=lerp(1.6, 2.6, u)); z = -4 + 3.2 * t
+    g = said(261, 54); u = ease(t, g - .30, g + .06); h, a, b = haul(t, -4, 3.2, gap=lerp(8.4, 4.7, u), sag=lerp(1.6, 2.6, u)); z = -4 + 3.2 * t
     if u < 1:
         w = math.sin(t * 7); S_ = [snap(q) for q in (h, a, b)]
         for S, s in (("L", 1), ("R", -1)): h.hand(S, (.35, -.75 + .1 * w * s, .25), (.6, .5, -.6), (.6, -.5, .5), (.3, .6, .7), 26, 5)

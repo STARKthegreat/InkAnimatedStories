@@ -1,14 +1,14 @@
 """Shots 1 to 20: the finish, the start, the dust, the dogs."""
 from stagecraft import *
 
-def haul(t, z, sp=6.5, names=("lucas", "train2"), gap=4.4, sag=2.7, up=0., feet="drag", loll=12, d0=0., pedal=0.):
+def haul(t, z, sp=6.5, names=("lucas", "train2"), gap=4.7, sag=2.7, up=0., feet="drag", loll=12, d0=0., pedal=0.):
     """Two trainers carrying Hicks towards us. Returns the three acts, Hicks first."""
     d = d0 + sp * t; h = held_up("hicks_grey" if up else "hicks", 0, z + d, 0, t, d, sag=sag - up, loll=loll); T = []
     for s, n, S in ((-1, names[0], "L"), (1, names[1], "R")):
-        a = walk(actor(n), d + z, s * gap, 0, 0, 6.2, arms="R" if S == "L" else "L", lean=4, head=(4, s * -16, 0), cadence=.0 if s < 0 else .5); T.append(a); a.hand(S, (0, 0, 0), (.5, -.9, -.3), (s * -.6, .55, .5), (s * .5, -.1, -.85), (40, 46, 50, 54), 2, (24, 10), w=h.p.root + h.F @ V3(s * 2.0, 2.6, 1.5) if False else (h.shoulder("L") + h.shoulder("R")) / 2 + V3(s * 1.95, -2.5, 1.15))
+        a = walk(actor(n), d + z, s * gap, 0, 0, 6.2, arms="R" if S == "L" else "L", lean=4, head=(4, s * -16, 0), cadence=.0 if s < 0 else .5); T.append(a); a.hand(S, (0, 0, 0), (.5, -.9, -.3), (s * -.6, .55, .5), (s * .5, -.1, -.85), (36, 40, 44, 48), 2, (18, 8), w=(h.shoulder("L") + h.shoulder("R")) / 2 + V3(s * 2.25, -2.5, 1.45))
     for S, a, s in (("R", T[0], -1), ("L", T[1], 1)):              # his arms over their shoulders
-        q = (a.shoulder("L") + a.shoulder("R")) / 2 + V3(s * 1.35, .95 if s < 0 else .85, 1.75); h.hand(S, (0, 0, 0), (.6, .7, -.6), (.25, -1, .3), (.1, .3, 1), (22, 28, 32, 36), 4, (18, 6), w=q)
-    if feet == "drag": h.foot("L", .1, -4.3 + .3 * math.sin(t * 8), 16, pitch=72).foot("R", .1, -5.0 + .3 * math.cos(t * 8), 22, pitch=76)
+        q = (a.shoulder("L") + a.shoulder("R")) / 2 + lerp(V3(s * 1.35, .95 if s < 0 else .85, 1.75), V3(-s * 1.75, .55, 1.9), min(1., max(0., up) / 1.6) * (s > 0)); h.hand(S, (0, 0, 0), (.6, .7, -.6), (.25, -1, .3), (.1, .3, 1), (22, 28, 32, 36), 4, (18, 6), w=q)
+    if feet == "drag": h.foot("L", .1, -4.3 + .3 * math.sin(t * 8), 6, pitch=72, pole=(.02, -.55, 1)).foot("R", .1, -5.0 + .3 * math.cos(t * 8), 8, pitch=76, pole=(.02, -.55, 1))
     return h, T[0], T[1]
 
 # 1 "Two trainers drag a half-dead runner"
