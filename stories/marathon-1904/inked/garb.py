@@ -125,7 +125,7 @@ def _boot(kind):
         a = h["foot." + S]; f = used & (D["parts"]["leg" + S] > .5) & (R[:, 1] < a[1] + .55); low = R[:, 1] - GROUND
         for sel in (f & (low < (a[1] - GROUND) * .80), f & (R[:, 2] < a[2] + .75)): i = np.where(sel)[0]; q = ConvexHull(R[i]); T = i[q.simplices]; c = R[i].mean(0); n = np.cross(R[T[:, 1]] - R[T[:, 0]], R[T[:, 2]] - R[T[:, 0]]); fl = np.einsum("ij,ij->i", n, R[T].mean(1) - c) < 0; T[fl] = T[fl][:, ::-1]; u, inv = np.unique(T, return_inverse=True); inv = inv.reshape(-1, 3); o.append((S, u, inv, vnormals(R[u], inv)))
     return o
-def shoes3(p, col): V = p.verts(); return [Mesh(V[u] + N @ p.Rg["foot." + S].T * .13, T, np.full(len(T), ID[col]), "ring") for S, u, T, N in _boot(p.b.kind)]
+def shoes3(p, col): V = p.verts(); return [Mesh(V[u] + N @ p.Rg["foot." + S].T * .23, T, np.full(len(T), ID[col]), "ring") for S, u, T, N in _boot(p.b.kind)]
 
 # ---------------------------------------------------------------- building things
 def V3(*a): return np.array(a, float)

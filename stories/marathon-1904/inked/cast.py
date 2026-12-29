@@ -67,6 +67,7 @@ def street(name, leg):
     fray = lambda r: (r.arm < .3) & (r.y < r.b.head["root"][1] + .5) & ((r.leg < .5) | (r.along("upperleg01", "foot") < leg + (.012 if leg < .9 else .01) * r.noise))
     look(name, "carvajal", skirt=False, top=None, clothes=[grown(fray, "slacks", off=.24, tick="#22160f", folds=50), grown(lambda r: (r.leg > .5) & (r.along("upperleg01", "foot") > .86), "sock", off=.05, folds=0), shoes("shoe_d", top=.92, off=.12), shirt("plaid", sleeve=.94, hem=-.25, neck=.40, paint=plaid, edges=["plaid_b", "plaid_c"], tick="#5d1216", off=.24)]); SHOE[name] = "shoe_d"
 street("carvajal", .955); street("carvajal_cut", .47)
+look("thrower", "run3", skirt=False, top=None, clothes=[trousers("linen", leg=.955, off=.24, tick="#8a7a5c"), shoes("shoe_d", top=.92, off=.12), singlet("run3", "cobalt", "vest_c", "band", .42)]); SHOE["thrower"] = "shoe_d"      # a field athlete, not one of the marathon men
 def outfit(name, kind, col, *extra, legs=None, boot="ink_b", neckwear=True, **k):
     look(name, kind, skirt=False, wrap=col, top=None, clothes=[pants(legs or col), shoes(boot, top=.90, off=.12), suit(kind, col, **k)] + ([collar()] if neckwear else []) + list(extra)); SHOE[name] = boot
 outfit("lucas", "lucas", "cobalt", vest="mustard", tie="wine", lapel="cobalt_d", legs="camel")
@@ -94,13 +95,13 @@ def quiff(p):
     for j in range(6): Q += [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for i in range(n)]
     V = np.vstack(V) * [sx * .90, 1, sz * .98] + [0, y0 + .98, zo]; m = Mesh(np.array([p.at("head", v) for v in V]), tris(Q), np.full(2 * len(Q), ID["hairlorz"]), "hat"); m.A = V; m.paint = lambda a: np.where(np.abs(((np.abs(a[:, 0]) * 1.9 + .18 * a[:, 2]) % 1) - .5) < .06, ID["hairlorz_l"], ID["hairlorz"]); return [m]
 colour("hairlorz", "#4a2416"); colour("hairlorz_l", "#7a4630")
-def beret(p=None, at=(0, 0, 0), R=np.eye(3), k=1.2, slip=0.):
+def beret(p=None, at=(0, 0, 0), R=np.eye(3), k=1.2, slip=0., up=0., tilt=0.):
     """A soft blue beret pulled over to one side."""
     n = 44; th = np.linspace(0, 2 * np.pi, n, endpoint=False); prof = [(.86, .00), (.92, .06), (1.18, .16), (1.34, .32), (1.26, .50), (.92, .62), (.45, .67), (.01, .68)]; V, Q = [], []
     for r, h in prof: f = np.clip(h / .4, 0, 1); V.append(np.c_[np.sin(th) * .97 * r + .30 * f, h - .20 * f * np.sin(th) * r + .02 * np.sin(3 * th), np.cos(th) * 1.08 * r - .06 * f])
     for j in range(len(prof) - 1): Q += [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for i in range(n)]
     V = np.vstack(V); stem = np.array([(.30, .66, -.06), (.32, .80, -.05), (.38, .92, -.02)])
-    if p is not None: sx, need, sz, zo, y0 = _skull(p.b.kind); Rh = p.Rg["head"] @ euler(-7, 0, 5 + slip); f = lambda q: (np.asarray(q) * [sx * .87, 1.15, sz * .87] + [0, y0 + 1.0, zo]) @ Rh.T + p.P["head"]
+    if p is not None: sx, need, sz, zo, y0 = _skull(p.b.kind); Rh = p.Rg["head"] @ euler(-7 + tilt, 0, 5 + slip); f = lambda q: (np.asarray(q) * [sx * .87, 1.15, sz * .87] + [0, y0 + 1.0 + up, zo]) @ Rh.T + p.P["head"]
     else: f = lambda q: k * np.asarray(q) @ np.asarray(R).T + np.asarray(at, float)
     m = Mesh(f(V), tris(Q), np.full(2 * len(Q), ID["beretb"]), "hat"); m.A = V; m.paint = lambda a: np.where(a[:, 1] < .075, ID["beretd"], ID["beretb"]); m.edges = [ID["beretd"]]; return [m, tube(f(stem), .07, "beretd", "ring", 8)]
 def headband(p, col="bandr"):
