@@ -16,7 +16,7 @@ def s44(t, c):
     o = pop(t, said(209, 44) - .1, said(209, 44) + .25); fc = said(215, 44); u = ease(t, .75, 1.05); a = bust("lucas", t, 0, 8, (10 - 4 * u, 0, -4), .8); V_ = V3(-.9, 2.0 + .10 * math.sin(t * 3), 5.6); held(a, "R", V_ + V3(0, .5, -.35), Y, (0, 0, -1), (40, 48, 54, 60), (10, 24)); k = V_ + V3(0, 2.5, .3); cork = k + V3(2.6 * o, 1.6 * o + .5 * math.sin(math.pi * o), .3); a.hand("L", (0, 0, 0), (1, -.4, -.3), (-.75, -.35, .2), (.1, .9, .5), (30, 44, 56, 64), 2, (36, 26), w=cork + V3(2.0, .65, -.35)); a.done(); h = a.p.P["head"]
     vm = vial(V_ - V3(0, 1.0, -.3), V3(.10 * math.sin(t * 4), 1, .05), Z, .92, False, .8); cam = cam_(V3(1.6 - 1.2 * t, 4.0, 22.5 - 3.6 * u), lerp((.2, 4.4, 2), (-.1, 4.5, 3), u), 41, t, -3 + 3 * t)
     gl = Obj(star(V_ + V3(.7, 2.0, 1.4), cam, .95 * pop(t, fc - .05, fc + .12) * (1 - ease(t, fc + .3, fc + .55)) + .001, 5, ("sun_",) * 3), lw=.5, shadow=False, shade=0)
-    return scene(cam, road(), [Who("lucas", a, dict(KNOW, smile=.7, teeth=.75, lid=.40, look=(-.15, -.55), arch=(.1, .9)), t, group="v"), Obj(vm, group="v"), Obj([lathe([(0, -.35), (.36, -.35), (.42, .35), (0, .35)], "bark_d", cork, "ring", 14)], group="v")] + [Obj([blob(k + V3(.3 * math.sin(5 * t + i), .6 + 2.6 * ((t * .9 + i / 4) % 1), 0), .16 + .5 * ((t * .9 + i / 4) % 1) * (1 - ((t * .9 + i / 4) % 1)) * 1.0, "sickg", i)], lw=.5, shadow=False, shade=.3) for i in range(4) if o > .5] + [gl], t, 17, 1.2)
+    return scene(cam, road(), [Who("lucas", a, dict(KNOW, smile=.7, teeth=.75, lid=.40, look=(-.15, -.55), arch=(.1, .9)), t, group="v"), Obj(vm, group="v"), Obj([lathe([(0, -.35), (.36, -.35), (.42, .35), (0, .35)], "bark_d", cork, "ring", 14)], group="v")] + [Obj([blob(k + V3(.3 * math.sin(5 * t + i) - 1.9 * ((t * .9 + i / 4) % 1), .6 + 2.6 * ((t * .9 + i / 4) % 1), 0), .16 + .5 * ((t * .9 + i / 4) % 1) * (1 - ((t * .9 + i / 4) % 1)) * 1.0, "sickg", i)], lw=.5, shadow=False, shade=.3) for i in range(4) if o > .5] + [gl], t, 17, 1.2)
 colour("sickg", "#b9d65a")
 
 # 45 "wash it down"
@@ -104,10 +104,11 @@ def s53(t, c):
 @shot(54)
 def s54(t, c):
     g = said(261, 54); u = ease(t, g - .30, g + .06); h, a, b = haul(t, -4, 3.2, gap=lerp(8.4, 4.4, u), sag=lerp(1.6, 2.6, u)); z = -4 + 3.2 * t
-    if u < .97:
-        w = math.sin(t * 7)
-        for S, s in (("L", 1), ("R", -1)): h.hand(S, lerp((.35, -.75 + .1 * w * s, .25), (.9, .45, .1), u), (.6, .5, -.6), (.6, -.5, .5), (.3, .6, .7), 26, 5)
+    if u < 1:
+        w = math.sin(t * 7); S_ = [snap(q) for q in (h, a, b)]
+        for S, s in (("L", 1), ("R", -1)): h.hand(S, (.35, -.75 + .1 * w * s, .25), (.6, .5, -.6), (.6, -.5, .5), (.3, .6, .7), 26, 5)
         for q, S, s in ((a, "L", 1), (b, "R", -1)): q.hand(S, (.55, -.12, .72), (.6, -.7, -.3), (.1, .3, 1), (.1, 1, -.1), (12, 16, 20, 26), 9, (6, 0))
+        for q, s0 in zip((h, a, b), S_): blend(q, s0, 1 - ease(t, g - .26, g + .06))
     cam = cam_((3.6 - 2 * t, 2.6, z + 33 - 2.2 * t), (0, 1.4, z), 43, t, 3 - 3 * t); return scene(cam, road_z(), [Who("hicks_grey", h, dict(SPENT, lid=.6), t, group="g"), Who("lucas", a, dict(RAGE, look=(.4, -.2)), t, group="g"), Who("train2", b, dict(RAGE, look=(-.4, -.2)), t, group="g")] + clouds_of_dust(t, lambda q: V3(0, G + .2, -4 + 3.2 * q - 3), 6, (0, 2, -1), .8, .8, 191, spread=3.), t, 32, .9)
 
 # 55 "and lift his dead weight as his shoes pedal thin air"
@@ -133,7 +134,7 @@ def s56(t, c):
     H_ = []
     for i in range(46): r = np.random.default_rng(i); q = max(0, t - sn); H_.append(box(V3(r.uniform(-11, 11), 17 * q * r.uniform(.4, 1.5) - 9 * q * q + r.uniform(1, 9), zt + r.uniform(-7, 9)), (.5, .34, .06), ("scarlet", "tapec", "navy", "sash")[i % 4], rot(nrm(r.normal(0, 1, 3)), 500 * t + 50 * i)))
     if t > sn: it.append(Obj(H_, lw=.35, shadow=False))
-    cam = cam_((-3.6 + 3 * t, .6, zt + 29 + .0 * t), (0, 1.0, lerp(z, zt, .5)), 43, t, -4 + 4 * t); return scene(cam, lanes_z(zt), it + [Who("hicks_grey", h, dict(SPENT, lid=.6), t, group="g"), Who("lucas", a, dict(JOY, knit=.4), t, group="g"), Who("train2", b, dict(JOY, knit=.5), t, group="g")], t, 29, .9, "cheer", 1.3)
+    cam = cam_((-3.6 + 3 * t, .6, zt + 31.5 + .0 * t), (0, 1.0, lerp(z, zt, .5)), 43, t, -4 + 4 * t); return scene(cam, lanes_z(zt), it + [Who("hicks_grey", h, dict(SPENT, lid=.6), t, group="g"), Who("lucas", a, dict(JOY, knit=.4), t, group="g"), Who("train2", b, dict(JOY, knit=.5), t, group="g")], t, 29, .9, "cheer", 1.3)
 
 def patient(t, x=0., z=0., yaw=-90.):
     """Hicks laid out on the grass, head to the right."""
@@ -166,7 +167,7 @@ def s59(t, c):
 def s60(t, c):
     sw = math.sin(t * 3.4); a = Act(actor("hicks_grey"), 0, 0, 6 + 5 * sw); a.torso(.3 * sw, .5, 0, (0, 0, 4 * sw), (11 + 3 * math.sin(t * 6.8), 0, 4 * sw), (4, 10 * math.sin(t * 2), 9 * sw)); a.stand(.25); g = pop(t, .45, .8); pl = .5 + .5 * math.sin(max(0, t - .8) * 7); hp = a.p.root + a.F @ V3(-2.0, .1, .9)
     a.hand("R", (0, 0, 0), (1, .1, -.7), (-.25, -.6, .8), (-.9, .1, .3) if 0 else (.9, .3, .2), (40, 48, 52, 56), 3, (26, 14), w=lerp(a.shoulder("R") + a.F @ V3(-1.4, -4.8, .5), hp + a.F @ V3(-1.2 - .9 * pl, 0, .9 * pl), g)); a.hand("L", (.26, -.92, .10), (.9, -.2, -1), (.05, -1, .15), (1, .1, .2), (14, 20, 26, 32), 3, (18, 8)); a.done(); fr = a.p.P["wrist.R"] + a.F @ V3(.35, -.6, .8)
-    cam = cam_((1.4 - 1.1 * t, 2.0, 32 - 5.2 * ease(t, 0, 2.3)), (0, 1.5, 0), 42, t, 2 - 2 * t); return scene(cam, stadium(), [Who("hicks_grey", a, dict(SPENT, lid=.38 + .55 * (abs(t - 1.2) < .06), look=(-.3 * g, -.6 * g), open=.12, puff=-.4), t, group="b")], t, 30, 1.)
+    cam = cam_((1.4 - 1.1 * t, 2.0, 32 - 3.4 * ease(t, 0, 2.3)), (0, 1.5, 0), 42, t, 2 - 2 * t); return scene(cam, stadium(), [Who("hicks_grey", a, dict(SPENT, lid=.38 + .55 * (abs(t - 1.2) < .06), look=(-.3 * g, -.6 * g), open=.12, puff=-.4), t, group="b")], t, 30, 1.)
 
 # 61 "won Olympic gold,"
 @shot(61)
@@ -182,7 +183,7 @@ def s62(t, c):
     for S, s in (("L", 1), ("R", -1)): a.hand(S, (0, 0, 0), (1, -.5, -.3), (-.55, .5, .55), (.9, -.2, .35), (28, 34, 38, 42), 4, (18, 10), w=C_ + V3(1.6 * s, .8, .1))
     a.done(); T = []; P = []
     for n, x, S, s in (("lucas", -4.2, "L", 1), ("train2", 4.2, "R", -1)):
-        b = Act(actor(n), x, -1.6, 14 * s); b.torso(.1 * j, .1, 0, (0, 0, -3 * s), (3, 0, -3 * s), (0, 14 * s, -4 * s)); b.stand(.45); o = "R" if S == "L" else "L"; sh = a.shoulder("R" if S == "L" else "L"); b.hand(S, (0, 0, 0), (.7, .4, -.6), b.F.T @ nrm(V3(s * .7, -.25, .5)) * V3(1 if S == "L" else -1, 1, 1), b.F.T @ V3(0, 1, .25) * V3(1 if S == "L" else -1, 1, 1), (18, 24, 28, 34), 5, (10, 4), w=sh + (V3(-.8, 1.05, .1) if s > 0 else V3(1.2, -1.5, 1.3))); W_ = lerp(b.shoulder(o) + V3(-1.0 * s, -4.0, 2.4), b.shoulder(o) + V3(.9 * s, -.2 + .25 * j, 3.2), up); held(b, o, W_, V3(-.12 * s, 1, 0), (0, -.1, 1) if 0 else (-s * .5, 0, -1), (40, 46, 50, 54), (18, 16)); b.done(); T.append(Who(n, b, dict(KNOW, smile=.75, teeth=.9 * up, lid=.38, arch=(.8, .1) if s > 0 else (.1, .8), look=(.5 * s, 0)), t, group="z")); P += (bottle(W_ - V3(0, 1.5, -.1), V3(-.12 * s, 1, 0), Z, .92) if n == "train2" else vial(W_ - V3(0, .9, -.1), V3(-.12 * s, 1, 0), Z, .95, True, .7))
+        b = Act(actor(n), x, -1.6, 14 * s); b.torso(.1 * j, .1, 0, (0, 0, -3 * s), (3, 0, -3 * s), (0, 14 * s, -4 * s)); b.stand(.45); o = "R" if S == "L" else "L"; sh = a.shoulder("R" if S == "L" else "L"); b.hand(S, (0, 0, 0), (.7, .4, -.6), b.F.T @ nrm(V3(s * .7, -.25, .5)) * V3(1 if S == "L" else -1, 1, 1), b.F.T @ V3(0, 1, .25) * V3(1 if S == "L" else -1, 1, 1), (18, 24, 28, 34), 5, (10, 4), w=sh + (V3(-.8, 1.05, .1) if s > 0 else V3(1.2, -1.5, 1.3))); W_ = lerp(b.shoulder(o) + V3(-1.0 * s, -4.0, 2.4), b.shoulder(o) + V3(.9 * s, -1.3 + .25 * j, 3.2), up); held(b, o, W_, V3(-.12 * s, 1, 0), (0, -.1, 1) if 0 else (-s * .5, 0, -1), (40, 46, 50, 54), (18, 16)); b.done(); T.append(Who(n, b, dict(KNOW, smile=.75, teeth=.9 * up, lid=.38, arch=(.8, .1) if s > 0 else (.1, .8), look=(.5 * s, 0)), t, group="z")); P += (bottle(W_ - V3(0, 1.5, -.1), V3(-.12 * s, 1, 0), Z, .92) if n == "train2" else vial(W_ - V3(0, .9, -.1), V3(-.12 * s, 1, 0), Z, .95, True, .7))
     cam = cam_((1.2 - .9 * t, 3.4 + .3 * t, 34 - 3.0 * ease(t, 0, 2.8)), (0, 2.5, 0), 43, t, 2 - 1.2 * t); C2 = []
     for i in range(34): r = np.random.default_rng(i); y = (r.uniform(0, 26) - 7 * t) % 26 - 7; C2.append(box(V3(r.uniform(-12, 12) + math.sin(2 * t + i), y, r.uniform(-9, 6)), (.5, .34, .06), ("scarlet", "tapec", "navy", "sash")[i % 4], rot(nrm(r.normal(0, 1, 3)), 300 * t + 50 * i)))
     return scene(cam, stadium(), [Obj(C2, lw=.35, shadow=False)] + T + [Who("hicks_grey", a, dict(pop=(.45, .4), lid=.12 + .8 * (abs(t - 1.22) < .05), brow=.05, knit=-.8, smile=-.5, teeth=.4, open=.08, look=(float(lk), .05), sweat=1., low=.7), t, group="z"), Obj(P + cup(C_ - V3(0, 1.2, 0), .8), group="z")], t, 32, 1., "cheer", 1.1)

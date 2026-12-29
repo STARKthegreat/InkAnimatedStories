@@ -103,3 +103,19 @@ def kneel(name, x, z, yaw, t, k=1., torso=(0, 0, 0), chest=(0, 0, 0), head=(0, 0
 def held(a, S, P, axis, back=(0, 0, 1), curl=(48, 54, 58, 62), thumb=(28, 18), pole=(1, -.5, -.3)):
     """A fist round something whose long side runs along `axis` (both in the world)."""
     s = 1 if S == "L" else -1; ax = nrm(np.asarray(axis, float)); bk = np.asarray(back, float); f = nrm(np.cross(ax, bk) * s); n = nrm(np.cross(f, ax) * s); n = n if np.dot(n, bk) > 0 else -n; m = V3(s, 1, 1); a.hand(S, (0, 0, 0), pole, a.F.T @ f * m, a.F.T @ n * m, curl, 3, thumb, w=np.asarray(P, float) - f * 1.75 - n * .15); return a
+
+def snap(a): """What a figure is doing, before it is solved."""; p = a.p; return dict(root=p.root.copy(), G=dict(p.G), arms=dict(p.arms), legs=dict(p.legs), fing=dict(p.fing), hc=(p.hips, p.chest))
+def blend(a, old, u):
+    """Ease a figure out of an earlier pose (a snap) and into the one it has now. u: 0 old, 1 new."""
+    from inkedkit.mh import slerp
+    if u >= 1: return a
+    p = a.p; mix = lambda A, B: A @ slerp(A.T @ B, float(u)); p.root = lerp(old["root"], p.root, u); p.hips, p.chest = mix(old["hc"][0], p.hips), mix(old["hc"][1], p.chest)
+    for k in p.G:
+        if k in old["G"]: p.G[k] = mix(old["G"][k], p.G[k])
+    for d in ("arms", "legs"):
+        for S, (t, pole, R) in list(getattr(p, d).items()):
+            if S in old[d]: t0, q0, R0 = old[d][S]; getattr(p, d)[S] = (lerp(t0, t, u), lerp(nrm(q0), nrm(pole), u), mix(R0, R) if R is not None and R0 is not None else R)
+    for S, (c, sp, th) in list(p.fing.items()):
+        if S in old["fing"]:
+            c0, s0, t0 = old["fing"][S]; f4 = lambda v: np.asarray(v if hasattr(v, "__len__") else (v,) * 4, float); p.fing[S] = (tuple(lerp(f4(c0), f4(c), u)), lerp(s0, sp, u), tuple(lerp(np.asarray(t0, float), np.asarray(th, float), u)))
+    return a

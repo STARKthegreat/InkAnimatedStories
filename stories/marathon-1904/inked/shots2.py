@@ -76,6 +76,7 @@ def s29(t, c):
     else:
         q = ease(t, st_, st_ + .35); h_ = abs(math.sin((t - st_) * 9)); a = Act(actor("lorz"), 0, d, 4); a.o[1] = .7 * h_; a.torso(-.4, .4 + 1.0 * q, 0, (10 * q, 0, 4), (16 + 26 * q, 0, -6 * q), (-4 - 10 * q, 0, 6)); a.foot("R", .2, 0, 12); a.foot("L", .3, lerp(0, 1.6, q), 10, 3.3 * q, 24 * q); a.done(); k_ = a.p.P["lowerleg01.L"]; cf = lerp(k_, a.p.P["foot.L"], .32)
         for S, s in (("L", 1), ("R", -1)): a.hand(S, (0, 0, 0), (1, .1, -.5), (-.5 * s if S == "L" else .8, -.8, .2), (.9, .1, .3), (40, 46, 50, 54), 4, (24, 12), w=lerp(a.shoulder(S) + V3(s, -3, 2), cf + V3(1.55 * s, 1.6, .8), q))
+        blend(a, snap(run(actor("lorz"), v * st_, 0, 0, 4, 12.2, 15)), ease(t, st_ - .04, st_ + .26))
     a.done(); e = dict(PUFF, knit=.4) if t < st_ - .05 else dict(PAIN, pop=(.3, .3), squint=(.1, .5)); return scene(cam, road_z(), [Who("lorz", a, e, t)] + clouds_of_dust(t, lambda q: V3(0, G + .2, v * min(q, st_) - 3) if q < st_ + .2 else V3(0, -99, 0), 9, (0, 2, -2), .9, .7, 121, spread=1.4), t, 27, 1.)
 # 30 "cramps up and quits."
 @shot(30)
@@ -107,13 +108,13 @@ def s33(t, c):
 # 34 "When the car breaks down, Lorz hops out,"
 @shot(34)
 def s34(t, c):
-    b = said(161, 34) - .08; go = 26 * (min(t, b) + .16 * ease(t, b, b + .5)) - 26 * b; k_ = t - b; rk = 3.5 * spring(k_, 3.2, 4) + 1.2 * math.sin(t * 13) * (t < b); pt = 4 * spring(k_, 2.2, 4); y = -.8 * ease(t, b, b + .3) + .5 * spring(k_, 4, 4); hop = ease(t, said(164, 34) - .10, said(164, 34) + .46); yw = 42; bon = pop(t, b + .15, b + .4) * .55; X_, Z_ = go * math.sin(math.radians(yw)), go * math.cos(math.radians(yw))
+    b = said(161, 34) - .08; go = 17 * (min(t, b) + .16 * ease(t, b, b + .5)) - 17 * b; k_ = t - b; rk = 3.5 * spring(k_, 3.2, 4) + 1.2 * math.sin(t * 13) * (t < b); pt = 4 * spring(k_, 2.2, 4); y = -.8 * ease(t, b, b + .3) + .5 * spring(k_, 4, 4); hop = ease(t, said(164, 34) - .10, said(164, 34) + .46); yw = 42; bon = pop(t, b + .15, b + .4) * .55; X_, Z_ = go * math.sin(math.radians(yw)), go * math.cos(math.radians(yw))
     d = drive_in("driver", X_, Z_, yw, t, rk, y, pt, turn=(8 * (t > b), 0, 0)); d.done(); it = [Obj(car(X_, Z_, yw, go, rk, pt, bon, 0, y), group="car"), Who("driver", d, dict(FEAR, open=.3) if t > b else KNOW, t, group="car")]
     if hop < .02: a = rider(t, X_, Z_, yw, rk, y, 1., look_=(0, -30, 0)); a.done(); it.append(Who("lorz", a, JOY if t < b else dict(FEAR, sweat=0), t, group="car"))
     else:
-        P0 = car_at(BACK, X_, Z_, yw); P1 = V3(-7.0, 0, 13.0); P = lerp(P0, P1, hop); a = Act(actor("lorz"), P[0], P[2], lerp(yw, 14, hop)); a.o[1] = (P0[1] - a.hipy + 1.2) * (1 - hop) ** 1.6 + 4.2 * math.sin(math.pi * hop); land_ = spring(t - said(164, 34) - .46, 2.5, 6) * (hop >= 1); tk = math.sin(math.pi * hop); a.torso(0, .3 + 1.2 * abs(land_) + .8 * hop * (1 - ease(t, 2.05, 2.2)), 0, (6, 0, 0), (12, 0, 0), (-6, 0, 0)); a.foot("L", .4, .5, 12, .0 + 1.6 * tk, 20 * tk).foot("R", .4, -.6, 12, .4 * tk, 34 * tk)
+        P0 = car_at(BACK, X_, Z_, yw); P1 = V3(-2.6, 0, 14.0); P = lerp(P0, P1, hop); a = Act(actor("lorz"), P[0], P[2], lerp(yw, 14, hop)); a.o[1] = (P0[1] - a.hipy + 1.2) * (1 - hop) ** 1.6 + 4.2 * math.sin(math.pi * hop); land_ = spring(t - said(164, 34) - .46, 2.5, 6) * (hop >= 1); tk = math.sin(math.pi * hop); a.torso(0, .3 + 1.2 * abs(land_) + .8 * hop * (1 - ease(t, 2.05, 2.2)), 0, (6, 0, 0), (12, 0, 0), (-6, 0, 0)); a.foot("L", .4, .5, 12, .0 + 1.6 * tk, 20 * tk).foot("R", .4, -.6, 12, .4 * tk, 34 * tk)
         for S, s in (("L", 1), ("R", -1)): a.hand(S, (.75, -.1 + .5 * tk, .25), (.6, -.6, -.6), (.8, .5, .3), (.1, .3, -1), 10, 9, (4, 0))
-        a.done(); it.append(Who("lorz", a, dict(JOY, open=.1), t))
+        blend(a, snap(rider(t, X_, Z_, yw, rk, y, 1., look_=(0, -30, 0))), ease(hop, 0, .45)); a.done(); it.append(Who("lorz", a, dict(JOY, open=.1), t, group="car"))
     if t > b: bp = car_at((0, 13, 12), X_, Z_, yw); it += clouds_of_dust(min(t - b, 9), lambda q: bp + V3(0, 0, .5) if q > 0 else V3(0, -300, 0), 12, (1.5, 11, 0), 1.7, 1.2, 141, spread=1.3, col="#d9d2cc", dark="#6d6470", a=.9)
     cam = cam_((1 + 1 * t, 6.2, 57 - 3 * t), (2.2, 3.6, 3), 43, t, 2 - 2 * t); return scene(cam, road(), it, t, 50, .8)
 # 35 "jogs into the stadium,"
@@ -162,6 +163,7 @@ def s40(t, c):
     else: a = kneel("hicks", 0, d, 5, t, k, (4 * k, 0, 0), (18 + 14 * k + 6 * bn, 0, 5), (8 + 14 * k - 10 * ease(t, 1.62, 1.8), 0, 7))
     if k > 0:
         for S, s in (("L", 1), ("R", -1)): a.hand(S, lerp((.5, -.3, .3), (.36, -.80, .42), k), (1, .1, -.5), (.15, -1, .5), (.8, .3, .2), 18, 6)
+        o_ = walk(actor("hicks"), 5.5 * g, 0, 0, 5, 5.0, drop=1.2, lean=12, head=(6, 0, 0)); blend(a, snap(o_), ease(t, g - .06, g + .24))
     a.done(); it = [Who("hicks", a, dict(FEAR, open=.35, sweat=1.) if t < g + .3 else dict(PAIN), t, wind=.6 * k)]
     if t > g + .2: it += clouds_of_dust(t - g - .2, lambda q: V3(0, G + .2, d - 1) if 0 <= q < .15 else V3(0, -300, 0), 40, (0, 2.6, 1.5), 1.2, .8, 161, spread=2.6)
     cam = cam_((4.8 - 2.4 * t, .4 - 1.4 * k, d + 28 - 2 * t), (0, 1.2 - 1.6 * k, d), 43, t, -4 + 3 * t); return scene(cam, road_z(), it, t, 27, 1.)

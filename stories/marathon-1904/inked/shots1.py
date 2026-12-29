@@ -132,7 +132,7 @@ def s15(t, c):
     else:
         u = t - fall; y = lip[1] - .5 - 32 * u * u; q = max(0, u - math.sqrt((lip[1] - .5 - G) / 32))
         if q <= 0: it.append(Obj([drop((lip[0], y, lip[2]), .38)], lw=.7, shadow=False))
-        else: it += smoke((lip[0], G + .2, lip[2]), q, rate=10, v=(0, 5.0, .4), r=.55, col="smokew", seed=2, life=.9, grow=1.8)
+        else: it += clouds_of_dust(q, lambda s: V3(lip[0], G + .2, lip[2]) if s > 0 else V3(0, -300, 0), 16, (0, 5.0, .3), .42, .9, 2, spread=.25, a=.85, col="#fffaf0", dark="#d9c3a8")
     cam = cam_((3.4 - 2.4 * k, -1.6 - 2.6 * ease(t, .8, 1.3), 15.5 - 1.2 * k), (.1, -2.0 - 3.6 * ease(t, .8, 1.25), 1.5), 42, t, 3 - 3 * k)
     def post(im, cam_v):                                          # shimmer
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); a = np.clip(yy / H * 1.3 - .1, .15, 1) * (2.5 + 9 * k); return np.clip(cv2.remap(im.astype(np.float32), xx + a * np.sin(yy / 34 + t * 11) * np.sin(yy / 121 + t * 5), yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * (1 + k * V3(-.10, .0, .10)), 0, 1).astype(np.float32)
@@ -173,11 +173,11 @@ def s18(t, c):
 @shot(19)
 def s19(t, c):
     v = 14.; d = v * t; lb = keys(t, (0, 0), (.15, 1), (1.05, 1), (1.3, 0), (2.2, 0)); a = run(actor("lentau"), d, 0, 0, 6, 12.8, 14, head=(-2, float(-46 * lb), 0)); a.done(); h = a.p.P["head"]
-    it = [Dog(dog_run(d - 17 + 2.5 * t + 2 * i, x, 0, 0, i, 15, .5 + .4 * abs(math.sin(t * 9 + i)), 0, 1.15), co, i, blur=.4) for i, (x, co) in enumerate(((-6.4, 0), (5.4, 1), (-.8, 0)))]
-    cam = cam_((2.6 - 1.4 * t, h[1] - 1.0, d + 24 - 1.2 * t), (0, h[1] - 3.2, d), 42, t, -3 + 2 * t, .6); return scene(cam, road_z(), it + [Who("lentau", a, dict(FEAR, open=.15 + .25 * float(lb), look=(-.6 * float(lb), 0)), t)] + clouds_of_dust(t, lambda q: V3(0, G + .4, v * q - 6), 9, (0, 2.4, -2), 1.3, .8, 95, spread=3.), t, 23, 1.)
+    it = [Dog(dog_run(d - 18 + 1.2 * t + 2 * i, x, 0, 0, i, 15, .5 + .4 * abs(math.sin(t * 9 + i)), 0, 1.15), co, i, blur=.4) for i, (x, co) in enumerate(((-6.4, 0), (5.4, 1), (-.8, 0)))]
+    cam = cam_((h[0] + 2.4 - 1.4 * t, h[1] - 1.0, d + 25 - 1.0 * t), (h[0] - .3, h[1] - 3.2, d), 42, t, -3 + 2 * t, .6); return scene(cam, road_z(), it + [Who("lentau", a, dict(FEAR, open=.15 + .25 * float(lb), look=(-.6 * float(lb), 0)), t)] + clouds_of_dust(t, lambda q: V3(0, G + .4, v * q - 6), 9, (0, 2.4, -2), 1.3, .8, 95, spread=3.), t, 23, 1.)
 # 20 "chase him off the road."
 @shot(20)
 def s20(t, c):
     v = 14.; d = v * t; a = run(actor("lentau"), d + 7.6, 0, 0, 90, 12.8, 16, phase=.1); a.done(); sn = abs(math.sin(t * 8.5)); g = DogPose; it = [Dog(dog_run(d - 6.6 + .9 * sn, 0, 1.5, 90, 0, 15, .15 + .85 * sn, 0, 1.25, 4), 0, 1), Dog(dog_run(d - 13.5, 0, -5, 90, 2, 15, .6, 0, 1.15), 1, 2, blur=.4)]
-    cam = cam_((d + 4.4, -1.2, 33), (d + 4.2, -1.2, 0), 42, t, -5 + 5 * t, .7); w = [(x, z) for x in range(-6, 60, 7) for z in (9 + (x * 3) % 4,)]
+    cam = cam_((d + 5.6, -1.2, 34), (d + 5.4, -1.2, 0), 43, t, -5 + 5 * t, .7); w = [(x, z) for x in range(-6, 60, 7) for z in (9 + (x * 3) % 4,)]
     return scene(cam, road(), it + [Who("lentau", a, FEAR, t)] + weeds([(x, z) for x, z in w if abs(x - d) < 12], t, 3.0, 0, .8) + clouds_of_dust(t, lambda q: V3(v * q + 1, G + .3, 0), 11, (-3, 2.6, 0), 1.0, .7, 99, spread=2.5), t, 24, 1.)
