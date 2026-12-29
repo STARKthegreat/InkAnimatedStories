@@ -65,9 +65,9 @@ def s5(t, c):
 # 6 "settled on marginal land by the government."
 @shot(6)
 def s6(t, c):
-    k = t / dur(6); a = Act(actor("farmer"), -2.0, 3, 66); w = math.sin(2 * math.pi * (t / 1.15)); dig = .5 + .5 * w; a.torso(0, .8 + .5 * (1 - dig), .3, (4, 0, 0), (18 + 22 * (1 - dig), 10, 0), (4, 0, 0)); a.stand(.7, 1.1); hs = a.sh["neck01"]; top = lerp(hs + a.F @ np.array([.3, -3.0, 4.2]), hs + a.F @ np.array([.5, 2.4, 2.6]), dig); d = nrm(lerp(a.F @ np.array([0, -.75, .66]), a.F @ np.array([.1, .75, -.1]), dig))
-    a.fist("L", (0, 0, 0), (.8, -.6, -.2), (0, -.2, 1), (1, .2, 0), w=top - d * .9).fist("R", (0, 0, 0), (.8, -.6, -.4), (0, .25, 1), (1, .5, 0), w=top - d * 3.1); a.done(); u = nrm(np.cross(d, X)); hoe = tube([top - d * 4.6, top + d * 4.4], .17, "wood", "spear", 10); tip = top + d * 4.3; pk = tube([tip + u * 2.0 - d * .55, tip + u * .9, tip, tip - u * .9, tip - u * 2.0 - d * .55], [.05, .2, .28, .2, .05], "gunmetal", "blade", 10)
-    cam = cam_((-3.4 + 5 * k, 7 + 3.5 * k, 33 + 7 * k), (2.6, -.2, -8), 42, t, 1); P = [(1.2 + .5 * i, 1.6, (t / 1.15 - .25 + i * 0) % 1.0 * 1.15 - .1, i + int(t / 1.15 - .25) * 7) for i in range(2)]
+    k = t / dur(6); a = Act(actor("farmer"), -2.0, 3, 66); w = math.sin(2 * math.pi * (t / 1.15)); dig = .5 + .5 * w; a.torso(0, .8 + .5 * (1 - dig), .3, (4, 0, 0), (18 + 22 * (1 - dig), 10, 0), (4, 0, 0)); a.stand(.7, 1.1); hs = a.sh["neck01"]; top = lerp(hs + a.F @ np.array([.3, -5.2, 5.0]), hs + a.F @ np.array([.5, 2.4, 2.6]), dig); d = nrm(lerp(a.F @ np.array([0, -.75, .66]), a.F @ np.array([.1, .75, -.1]), dig))
+    a.grip("L", top - d * .9, d, (1, .1, 0), (.8, -.6, -.2), flip=1, world=True); a.grip("R", top - d * 3.1, d, (1, .1, 0), (.5, -1, -.5), flip=-1, world=True); a.done(); u = nrm(np.cross(d, X)); hoe = tube([top - d * 4.6, top + d * 4.4], .17, "wood", "spear", 10); tip = top + d * 4.3; pk = tube([tip + u * 2.0 - d * .55, tip + u * .9, tip, tip - u * .9, tip - u * 2.0 - d * .55], [.05, .2, .28, .2, .05], "gunmetal", "blade", 10)
+    cam = cam_((-3.4 + 5 * k, 7 + 3.5 * k, 33 + 7 * k), (4.6, -.2, -8), 42, t, 1); P = [(1.2 + .5 * i, 1.6, (t / 1.15 - .25 + i * 0) % 1.0 * 1.15 - .1, i + int(t / 1.15 - .25) * 7) for i in range(2)]
     return scene(cam, dirt(), [who("farmer", a, group="d"), Obj([hoe, pk], group="d"), Obj(fence(-32, 34, -13, broken=(4, 7)), blur=.6), Obj(windmill(-31, -48, t), blur=1.2, lw=.8)], t, 34, .9, light=(-.5, .55, -.75), post=lambda im, cam: dust(im, cam, [(x - 1.5, z - 3, a_, s_) for x, z, a_, s_ in P], "#d9a27a"))
 
 # 7 "Now thousands of emus"
@@ -107,7 +107,7 @@ def s9(t, c):
     k = t / dur(9); p = pop(t, .30, .55); sh = math.sin(t * 15) * p; a = Act(actor("farmer"), -.5, 0, 6); a.torso(0, 0, .3 * p, (0, 0, 0), (6 + 8 * p, -10 + 14 * p, 0), (2 + 3 * sh * .5, 4, 3 * sh * .4)); a.stand(.5, .6)
     a.fist("R", lerp((.35, -.6, .4), (.12, .36 + .07 * sh, .62), p), (1, -.7, 0), *swing((0, -.2, 1), (1, .2, 0), (.05, 1, .1), (.35, 0, 1), p)).hand("L", (.42, -.45, .55), (1, -.5, -.3), (.3, .2, 1), (0, -1, .2), 22, 8); a.done()
     b = Act(actor("farmer2"), 5.6, -5.5, -22); b.torso(0, 0, 0, (0, 0, 0), (8, 0, 0), (0, 6, 4 * math.sin(t * 6))); b.stand(.4); q = math.sin(t * 9 + 1); b.hand("L", (.35, .50 + .08 * q, .35), (1, -.2, 0), (.2, 1, .1), (0, .1, -1), 14, 10).hand("R", (.35, .42 - .08 * q, .4), (1, -.2, 0), (.2, 1, .1), (0, .1, -1), 14, 10); b.done(); y = .5 + .5 * math.sin(t * 11 + .5)
-    cam = cam_((.4 - .8 * k, 6.6, 20.5 - 3.4 * ease(t, .2, dur(9))), (-.5, 6.3, 0), 42, t, -2, .7)
+    z_ = ease(t, .45, 1.05); hd = a.p.P["head"]; cam = cam_(lerp((.4, 6.6, 20.5), hd + [.2, .3, 10.6 - 1.2 * k], z_), lerp((-.5, 6.3, 0), hd + [-.5, .1, 0], z_), 42, t, -2 - 2 * z_, .7)     # push in on the anger
     return scene(cam, dirt(), [who("farmer", a, dict(RAGE, open=.30 + .45 * y * p, look=(0, 0), sweat=.5, st=t)), who("farmer2", b, dict(knit=-.8, brow=.08, open=.2 + .4 * (1 - y), smile=-.4, look=(-.3, 0)), blur=.7)], t, 16, 1.4)
 
 # 10 "so the government sends an army."
@@ -117,7 +117,7 @@ def s10(t, c):
     for S, q in (("L", 1), ("R", -1)): a.fist(S, (0, 0, 0), (1, -.5, -.3), (-.55, .75, .25), (.15, .1, 1), w=ch + a.F @ np.array([q * 1.35, -2.35 + .06 * math.sin(t * 6), 2.0]))
     a.done(); it = [who("farmer", a, dict(KNOW, look=(-.35 + .3 * math.sin(t * 1.4), 0), lid=.40 + .6 * (abs(t - 1.2) < .05)))]
     for n, x, z, ph in (("major", -3.6, -21, 0), ("gunner", -7.4, -28, .02), ("sergeant", -.6, -30, .5)): w = walk(actor(n), 11.5 * t, x, z, 9, cadence=ph, heavy=1.2, head=(-4, 0, 0)); w.done(); it.append(who(n, w, dict(knit=.5, lid=.3, smile=-.2), blur=.5))
-    cam = cam_((.2, 5.2, 27.5 - 1.5 * k), (-.1, 5.0 - .4 * k, 0), 42, t, 1.5)
+    z_ = ease(t, .55, 1.25); hd = a.p.P["head"]; cam = cam_(lerp((.2, 5.2, 27.5), hd + [-1.6, .2, 11.2 - 1.0 * k], z_), lerp((-.1, 5.0, 0), hd + [-1.0, -.1, 0], z_), 42, t, 1.5 + 1.5 * z_)     # push in on the smugness
     return scene(cam, dayfarm(), it + field(t, -44, cam=cam, focus=24), t, 24, 1.1, light=(-.3, .6, -.9), post=lambda im, cam: dust(im, cam, [(-3.6 + j * 3 - 3, -21 + 11.5 * (t - ((t * 1.6 + j * .3) % 1) * .6), ((t * 1.6 + j * .3) % 1) * .7, j + int(t * 1.6 + j * .3) * 5) for j in range(3)], "#e8c08a"))
 
 # 11 "Its orders are simple: help the farmers."

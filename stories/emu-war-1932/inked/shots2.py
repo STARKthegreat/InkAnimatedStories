@@ -44,7 +44,7 @@ def s15(t, c):
 @shot(16)
 def s16(t, c):
     it = []; k = t / dur(16)
-    for i, (x, z, yw, v, tn) in enumerate(((-.6, -9, -34, 17, 30), (2.6, -13, 52, 19, -30), (-1.0, -17, -100, 17, 40), (1.0, -26, 8, 20, -50), (2.0, -22, 104, 18, -40), (-3, -33, -46, 20, 40), (3, -40, 40, 21, 0), (12, -46, -80, 22, 0), (-14, -50, 80, 22, 0), (0, -56, 10, 22, 0))): it.append(Emu(emu_run(v * t + 3 * i, x, z, yw, t, i, turn=tn * math.sin(t * 7 + i), beak=.9), i, lid=.04, look=(.2, .1), n=150 if z > -15 else 60, wind=1.2, blur=0 if z > -22 else .7, lw=1. if z > -20 else .8))
+    for i, (x, z, yw, v, tn) in enumerate(((-.6, -9, -34, 17, 30), (2.6, -13, 52, 19, -30), (-1.0, -17, -100, 17, 40), (1.0, -26, 8, 20, -50), (2.0, -22, 104, 18, -40), (-3, -33, -46, 20, 40), (3, -40, 40, 21, 0), (12, -46, -80, 22, 0), (-14, -50, 80, 22, 0), (0, -56, 10, 22, 0))): q = math.radians(yw); x, z = x - .62 * v * dur(16) * math.sin(q), z - .35 * v * dur(16) * math.cos(q); it.append(Emu(emu_run(v * t + 3 * i, x, z, yw, t, i, turn=tn * math.sin(t * 7 + i), beak=.9), i, lid=.04, look=(.2, .1), n=150 if z > -15 else 60, wind=1.2, blur=0 if z > -22 else .7, lw=1. if z > -20 else .8))
     J = jitter(t, [0, .25, .5], .15); cam = cam_(np.array([0, .4 + 1.5 * k, 33]) + J, (0, .8, -8), 46, t, -3 + 5 * k, .8); r = np.random.default_rng(1)
     return scene(cam, hot(), it + field(t, -26, cam=cam, focus=30, hcol="#f0b860", wind=1.8), t, 28, 1., light=(.2, .5, 1.), shadow=dict(dark=.5, col="#4a2030"), post=lambda im, cam: dust(im, cam, [(-8 + 2.1 * j, 4 - 3.1 * j % 17, ((t * 1.9 + j * .37) % 1) * .8, j + 11 * int(t * 1.9 + j * .37)) for j in range(9)], "#f4cc92"))
 
@@ -108,7 +108,7 @@ def s21(t, c):
         else: r.uniform(0, 2) if False else None
     J = np.array([math.sin(t * 57), math.cos(t * 43), 0]) * .05; cam = cam_(np.array([1.5 - 3 * k, -.6 + 1.0 * k, 17.5 - .5 * k]) + J, np.array([0, -6.2, 0]) + J, 40, t, -2 + 3 * k)
     D_ = [(r2 * 1.0, -6 - 2 * (j % 3), ((t * 1.1 + j * .23) % 1) * .88, j + 17 * int(t * 1.1 + j * .23)) for j, r2 in enumerate(np.linspace(-11, 11, 12))]
-    return scene(cam, dirt(False), [Obj(M, lw=.8, sdir=np.array([-.5, 1, .5]))] + ([Obj(F_, lw=.8, shade=0., z=12.)] if F_ else []) + field(t, -15, cam=cam, focus=18, soft=2.2), t, 17, 1.3, light=(-.5, .55, -.6), post=lambda im, cam: dust(im, cam, D_, "#eec294"))
+    return scene(cam, dirt(False), [Obj([m], lw=.9, sdir=np.array([-.5, 1, .5]), group="heap") for m in M] + ([Obj(F_, lw=.9, shade=0., z=12.)] if F_ else []) + field(t, -15, cam=cam, focus=18, soft=2.2), t, 17, 1.3, light=(-.5, .55, -.6), post=lambda im, cam: dust(im, cam, D_, "#eec294"))
 
 # 22 "And the emus keep moving from field to field, feeding as they go."
 @shot(22)
@@ -125,9 +125,9 @@ def s22(t, c):
 def s23(t, c):
     hits = [.55, 1.15, 1.75]; k = t / dur(23); a = Act(actor("farmer"), -3.6, 0, 52); u = 0.
     for h in hits: u = max(u, ease(t, h - .42, h - .14) * (1 - ease(t, h - .10, h)))
-    rest = ease(t, 2.0, 2.5); a.torso(0, .1, .3 * (1 - u), (0, 0, 0), (8 + 6 * (1 - u) * (1 - rest) + 8 * rest, 8 - 18 * u, 0), (4 + 14 * rest, 6, 0)); a.stand(.4, .8); top = np.array([2.2, .9 - .28 * sum(t > h for h in hits), 2.2]); hp = lerp(top + [-3.2, .35, -.6], top + [-4.9, 7.6, .8], u); hp = lerp(hp, a.shoulder("R") + a.L2W("R", (.25, -.85, .15)) * a.La, rest); hd = nrm(lerp((1., .05, .2), (.1, 1., .1), u)); hd = nrm(lerp(hd, (.15, -1, .2), rest))
-    a.fist("R", (0, 0, 0), (1, -1.2, .1), a.F.T @ hd * [-1, 1, 1] * 0 + np.array([0, .1, 1]), (1, .1, 0), w=hp).fist("L", (0, 0, 0), (.8, -.7, -.2), (0, .0, 1), (1, .2, 0), w=lerp(top + [-1.0, -3.2, -.9], a.shoulder("L") + a.L2W("L", (.25, -.88, .1)) * a.La, rest)); a.done(); hn = a.p.P["wrist.R"] + a.p.Rg["wrist.R"] @ np.array([0, 0, 0]); hh = hn + (hp - hn) + nrm(hd) * .2
-    ham = [tube([hh - hd * 1.0 + [0, 0, .5], hh + hd * 3.2 + [0, 0, .5]], .15, "wood", "spear", 9)]; e = hh + hd * 3.2 + [0, 0, .5]; q = nrm(np.cross(hd, Z)); ham.append(tube([e - q * .9, e + q * .9], .42, "gunmetal", n=14)); J = jitter(t, hits, .14)
+    rest = ease(t, 2.0, 2.5); a.torso(0, .1, .3 * (1 - u), (0, 0, 0), (8 + 6 * (1 - u) * (1 - rest) + 8 * rest, 8 - 18 * u, 0), (4 + 14 * rest, 6, 0)); a.stand(.4, .8); top = np.array([2.2, .9 - .28 * sum(t > h for h in hits), 2.2]); hp = lerp(top + [-3.2, 2.0, -1.3], top + [-4.9, 7.6, .8], u); hp = lerp(hp, a.shoulder("R") + a.L2W("R", (.25, -.85, .15)) * a.La, rest); hd = nrm(lerp((1., .05, .2), (.1, 1., .1), u)); hd = nrm(lerp(hd, (.15, -1, .2), rest))
+    a.grip("R", hp, hd, (1, .1, 0), (1, -1.2, .1), flip=-1, world=True); a.fist("L", (0, 0, 0), (.8, -.7, -.2), (0, .0, 1), (1, .2, 0), w=lerp(top + [-1.0, -3.2, -.9], a.shoulder("L") + a.L2W("L", (.25, -.88, .1)) * a.La, rest)); a.done(); hh = hp
+    ham = [tube([hh - hd * 1.0, hh + hd * 3.2], .15, "wood", "spear", 9)]; e = hh + hd * 3.2; q = nrm(np.cross(hd, Z)); ham.append(tube([e - q * .9, e + q * .9], .42, "gunmetal", n=14)); J = jitter(t, hits, .14)
     sg = sign((2.4, GROUND - .28 * sum(t > h for h in hits), 1.4), "FOR\nSALE", -14, 4 * spring(t - max([h for h in hits if t > h], default=-9), 4, 7) - 2, w=7.4, h=5.0, size=176, post=10.6)
     cam = cam_(np.array([1.6 - 1.6 * k, 4.4, 31.5 - 4 * k]) + J, np.array([.4, 2.6 + .8 * k, 0]) + J, 42, t, -1)
     return scene(cam, dirt(), [who("farmer", a, dict(WOE, knit=-.9 + 1.2 * u, teeth=.8 * u, look=(.4 * (1 - rest), -.2 - .4 * rest), tear=1. * (t > 2.4), st=t), group="s"), Obj(ham, group="s"), Obj(sg, sdir=np.array([-.4, 1, .8])), Obj(fence(-32, 30, -14, broken=(5,)), blur=.7)], t, 25, 1.1, light=(-.4, .65, -.7))
