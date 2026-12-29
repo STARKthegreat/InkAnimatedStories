@@ -1,6 +1,60 @@
 # He Sold the Eiffel Tower for Scrap
 
-## Shot list
+## Shot list, v3
+
+One line for each of the 47 shots. The number is the first caption of the shot, as in v2.
+
+| Caption | On screen |
+|---|---|
+| 1 | The buyer signs a cheque, delighted, with the tower in the window |
+| 3 | Paris, evening: the whole tower |
+| 4 | The buyer, thumbs at his lapels, thinks he owns it |
+| 6 | Tiny, arms wide, he stands before it |
+| 7 | His grin falls |
+| 8 | A man in grey hides his face behind his card |
+| 11 | "FAUX" is stamped on the card. A fan of cards counts from 1 to 47 |
+| 14 | Blossom on a café table, then a newspaper lands |
+| 16 | Rust runs down the iron and flakes off |
+| 17 | The tower on a balance, and coins outweigh it |
+| 19 | A gloved hand slides a banknote to a forger |
+| 21 | Ministry paper |
+| 22 | A brass seal in red wax |
+| 23 | Five hats, five envelopes |
+| 25 | The buyer reads his letter and looks over his shoulder |
+| 26 | The five walk to the Hôtel de Crillon |
+| 27 | A ministry card held out to the five |
+| 29 | An empty purse: one coin, one moth |
+| 31 | The buyer looks up at seven thousand tonnes |
+| 32 | A model of the tower comes apart into scrap |
+| 33 | A finger to the lips, under the brim |
+| 34 | The five, seen past the seller's shoulder |
+| 35 | One of them leans closer |
+| 37 | A new ring, and the price still on the hat |
+| 38 | The buyer fixes his tie while the others look down on him |
+| 40 | The light stays on him alone |
+| 41 | A coin walks over a gloved hand |
+| 43 | An open palm under the table |
+| 45 | The buyer works it out |
+| 47 | He puts down two piles |
+| 49 | The deed of sale, Nº 1 |
+| 50 | An envelope goes into a jacket |
+| 51 | The night train to Vienna |
+| 52 | The suitcase opens |
+| 54 | A café, the seller's back, the Vienna papers |
+| 57 | A magnifying glass finds nothing |
+| 59 | The buyer at home, hat in his hands |
+| 62 | Paris by night: the seller walks back in |
+| 64 | A second deed, Nº 2, and a second buyer |
+| 66 | That buyer rings the police |
+| 69 | The seller runs, two policemen behind him |
+| 70 | Handcuffs, then bars |
+| 72 | A sheet of hundred-dollar notes |
+| 73 | A bed in a prison ward. A hand slips down |
+| 75 | March 1947 on the wall, the bed made |
+| 76 | The death certificate, down to "Occupation" |
+| 79 | A pen writes the last line |
+
+## Shot list, v2
 
 Each number is the first caption of a shot in [the timed script](../audio/captions.srt).
 
