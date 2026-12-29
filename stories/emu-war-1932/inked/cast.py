@@ -96,7 +96,7 @@ def _boot(kind):
     return o
 def boots(p, kind, col):
     V = p.verts(); o = []
-    for j, (u, T, N) in enumerate(_boot(kind)): R = p.Rg["foot." + "LLRR"[j]]; o.append(Mesh(V[u] + N @ R.T * .13, T, np.full(len(T), ID[col]), "ring"))
+    for j, (u, T, N) in enumerate(_boot(kind)): R = p.Rg["foot." + "LLRR"[j]]; o.append(Mesh(V[u] + N @ R.T * (.26 if kind.startswith("farmer") else .13), T, np.full(len(T), ID[col]), "ring"))
     return o
 BOOTS = dict(major="leather_d", gunner="leather_d", sergeant="leather_d", farmer="leather", farmer2="leather_d")
 class Person(Fig):
