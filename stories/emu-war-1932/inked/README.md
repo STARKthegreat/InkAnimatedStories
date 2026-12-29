@@ -85,7 +85,7 @@ python3 inked-kit/inked.py stories/emu-war-1932/inked shot 8 look --at 4,14,38
 | Check | Result |
 |---|---|
 | Length | 2,700 frames, 90.0 s, sound the same length |
-| Motion | 99.8% of frames differ from the one before (mean change over 0.6 of 255 at 135x240); 5 near-still frames, in shots 3 and 4 |
+| Motion | 99.8% of frames differ from the one before (mean change over 0.6 of 255 at 135x240); 5 near-still frames, in shot 4 |
 | Flicker | 31 brief blinks flagged in the first full render, the largest 1.8% of the picture. The six strongest were viewed and were fast movement. After nine shots were redrawn, six smaller ones (0.6% or less) were flagged in those shots |
 | Hands | No bent wrists. Some tightly folded arms and quick elbow moves remain in shots 6, 23 and 24 |
 | Captions | One still per shot viewed; raised in shot 18 and lowered in shot 27 to clear the sign and the report |
