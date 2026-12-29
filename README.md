@@ -6,6 +6,7 @@ No image or video generators, no stock art.
 
 | Story | Folder | Length |
 |---|---|---|
+| He Sold the Eiffel Tower for Scrap | [`stories/he-sold-the-eiffel-tower-for-scrap`](stories/he-sold-the-eiffel-tower-for-scrap) | 79 s, 1080x1920, 30 fps |
 | How One Priest Cancelled the Roman Empire | [`stories/how-one-priest-cancelled-the-roman-empire`](stories/how-one-priest-cancelled-the-roman-empire) | 62 s, 1080x1920, 30 fps |
 | How One Song Brought Wanjiru Back From the Earth (Kikuyu legend) | [`stories/wanjiru-and-the-rain`](stories/wanjiru-and-the-rain) | 41 s, 1080x1920, 30 fps |
 | The Emu War (1932) | [`stories/emu-war-1932`](stories/emu-war-1932) | 90 s, 1080x1920, 30 fps |
