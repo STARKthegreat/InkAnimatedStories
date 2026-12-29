@@ -2,6 +2,7 @@
 
 A 90-second short about the 1932 Australian Emu War: a Depression wheat crop, a flock of emus, a major with two Lewis guns and ten thousand rounds, and the birds that were not stopped.
 
+- **v3 (in progress, video not finished yet), inked look:** 90.0 s, every shot redrawn from posed 3D bodies with ink outlines; same narration, script and sound as v2. Code and notes in [`inked/`](inked)
 - **v2 (current):** [`video/the-emu-war-1932_v2_share.mp4`](video/the-emu-war-1932_v2_share.mp4), 90.0 s
 - **v1:** [`video/the-emu-war-1932_share.mp4`](video/the-emu-war-1932_share.mp4), 90.0 s
 - **Script, design sheet and mix report:** [`docs/`](docs)
@@ -9,6 +10,21 @@ A 90-second short about the 1932 Australian Emu War: a Depression wheat crop, a 
 1080x1920, 30 fps, H.264, AAC audio. The share copies are CRF 24 encodes (about 36 MB). The CRF 17 master is about 700 MB, over GitHub's 100 MB limit, so it is not committed; `./build.sh` rebuilds it from source.
 
 Everything on screen is drawn in code (Python writes the frames, Pillow and numpy composite them, ffmpeg encodes). No image or video generators, no stock art, no photos. The soldiers and farmers are unnamed caricatures; no real person is drawn.
+
+The sections below describe v2 unless they say otherwise. The script, fact check and audio are the same in v3.
+
+## What changed in v3
+
+| v2 | v3 |
+|---|---|
+| Flat cut-out figures; heads that could not turn | Posed bodies seen from any side, inked, with faces that move: blinks, glances, tears, a mouth that shouts |
+| 22 shots | 37 shots, each cut on the first word of its line |
+| Emus with one body shape and legs that swung from the hip | One smooth emu with a bending neck, two-joint legs whose feet stay planted, and up to 190 drawn feathers that form its outline |
+| Soldiers and farmers told apart by hats and colour | Five separate builds: a square-jawed major, a thin gunner with big ears, a heavy sergeant, an old farmer and a lean neighbour |
+| Flat wheat strips | Rows of inked wheat that stand in depth, sway, and lie trampled where people and birds have been |
+| Simple Lewis gun and crate | A modelled gun with cooling fins, pan magazine and bipod, stencilled crates, loose .303 rounds and spent cases |
+
+How to rebuild v3, what each file does and its known weak spots are in [`inked/README.md`](inked/README.md).
 
 ## What changed in v2
 
@@ -127,7 +143,8 @@ audio/      vo.wav (narration), words.json (word times), music.mp3, sfx/, final_
 docs/       script, design sheet, mix report
 fonts/      caption font
 video/     v1 and v2 share encodes
-build.sh    rebuild from source
+inked/      v3: the whole film staged with the inked kit, and its own build.sh
+build.sh    rebuild v2 from source
 ```
 
 ## Rebuild
@@ -139,6 +156,8 @@ Requires `python3` with numpy and Pillow, `rsvg-convert` (librsvg) and `ffmpeg`.
 ```
 
 It renders the 22 shots on 4 processes, builds the mix, joins the shots and muxes the audio into `video/emu-war-1932_master.mp4`. The v2 re-render took about 22 minutes on 4 processes. Set `CEL_CACHE=1` to reuse drawn parts from `src/cache/` between runs.
+
+For v3, run `inked/build.sh` instead.
 
 ## Known limitations
 
