@@ -68,7 +68,7 @@ def s17(t, c):
 @shot(18)
 def s18(t, c):
     k = t / dur(18); lk = ease(t, .75, 1.0) * (1 - ease(t, 1.55, 1.8)); it = [Emu(emu_walk(7.2 * t, 2.8, 4, 171, t, 1, turn=-150 * lk, head=6 * lk), 1, lid=.45 + .5 * (abs(t - 1.28) < .05), wind=.2), Emu(emu_walk(7.6 * t, -3.8, -3, 186, t, 2, size=1.05), 2, wind=.2), Emu(emu_walk(7 * t, 6.0, -13, 176, t, 3), 3, n=90), Emu(emu_walk(7.4 * t, -7.5, -17, 183, t, 4), 4, n=80), Emu(emu_walk(7.4 * t, .5, -25, 180, t, 5), 5, n=60, blur=.6)]
-    sg = sign((-5.0, GROUND, 9), "KILL\nZONE", 24, 5, w=6.4, size=150, post=8.8)
+    sg = sign((-1.9, GROUND, 9), "KILL\nZONE", 10, 4, w=4.8, h=3.2, size=170, post=5.6)
     cam = cam_((-1.0 + 1.5 * k, 3.4, 31), (0, .8, -6), 42, t, -1)
     return scene(cam, day(), it + [Obj(sg)] + field(t, -42, cam=cam, focus=30), t, 30, 1., light=(-.4, .6, .6), post=lambda im, cam: dust(im, cam, [(2.8, 4 - 7.2 * t + 4 * ((t * 1.5) % 1), ((t * 1.5) % 1) * .6, int(t * 1.5))], "#ecc48e"))
 

@@ -12,17 +12,17 @@ def desk(y=-1.6, z=4.2, w=11.): return [box((w, .45, 6.2), "wood", (0, y - .22, 
 def s26(t, c):
     k = t / dur(26); n = int(t * 11); a = Act(actor("major"), 0, 0, 0); hit = burst_at(t, 11); L_ = n % 2 == 0; bell = said(186, 26); push = pop(t, bell, bell + .3); y = -1.6
     a.torso(0, 4.2, 0, (0, 0, 0), (15, 0, 0), (4 - 8 * push, 4 * math.sin(t * 2.2), 0)); a.stand(.6, 0)
-    for S, s, on in (("L", 1, L_), ("R", -1, not L_)): d = .55 * hit * on; r = np.random.default_rng(n + s * 50); a.hand(S, (0, 0, 0), (1, -.4, -.4), (-.15 * s * 1, -.55, 1), (0, 1, .4), (30 + 18 * hit * on, 24, 26, 34), 6, (12, 8), w=np.array([s * (1.5 + .5 * r.random()), y + 2.55 - d + .3, 1.5]) + (np.array([-1.2, .9, 1.2]) * push if S == "R" else 0))
-    a.done(); T_ = typewriter((0, y, 3.9), 180, n % 9, (.9 - 1.9 * ((t * .8) % 1)) * (1 - push) - .9 * push, 1.05, .55 + .25 * k)
-    cam = cam_((3.6 - 2.0 * k, 5.6, 22 - 2.4 * k), (.2, 2.8, 1.5), 42, t, -2 + 2 * k); lp = np.array([-4.2, y, 3.2])
+    for S, s, on in (("L", 1, L_), ("R", -1, not L_)): d = .55 * hit * on; r = np.random.default_rng(n + s * 50 + 100); a.hand(S, (0, 0, 0), (1, -.4, -.4), (-.15 * s * 1, -.55, 1), (0, 1, .4), (30 + 18 * hit * on, 24, 26, 34), 6, (12, 8), w=np.array([s * (1.5 + .5 * r.random()), y + 2.55 - d + .3, 1.5]) + (np.array([-1.2, .9, 1.2]) * push if S == "R" else 0))
+    a.done(); T_ = typewriter((0, y, 3.9), 180, n % 9, (.9 - 1.9 * ((t * .8) % 1)) * (1 - push) - .9 * push, .74, .22 + .16 * k)
+    cam = cam_((6.6 - 2.4 * k, 8.4, 22 - 2.4 * k), (.1, 1.7, 1.5), 37, t, -2 + 2 * k); lp = np.array([-4.2, y, 3.2])
     return scene(cam, night(), [who("major", a, dict(lid=.42, look=(0, -.75), knit=.25, smile=.1 + .5 * push, smirk=.4 * push), hatted=False, group="d", grade=LAMP, sdir=np.array([-.8, .5, .9])), Obj(T_, group="d", grade=LAMP, shade=.5), Obj(desk(y), group="d", grade=LAMP, shade=.5), Obj(lantern(lp), group="d", shade=0.), Obj(hat(None, "slouch", at=(4.0, y + .1, 4.6), R=euler(0, 40, 0), k=1.5), group="d", grade=LAMP)], t, 22, 1.2, light=(.5, .6, -.5), shadow=dict(dark=.4, col="#0a0c1c"), post=lampglow(lp + [0, 1.6, 0], 9, .44, t))
 
 # 27 "Nine hundred and eighty-six birds dead, from nearly ten thousand rounds."
 @shot(27)
 def s27(t, c):
-    k = t / dur(27); a = Act(actor("major"), 0, 0, 6); up = pop(t, .1, .55); two = t > said(194, 27) - .1; a.torso(0, 0, 0, (0, 0, 0), (2, 0, 0), (-2 + 2 * math.sin(t * 3), 10, 0)); a.stand(.3); P = lerp((1.4, -1, 4.2), (2.0, 4.0, 4.4), up) + np.array([0, .10 * math.sin(t * 4), 0]); n_ = nrm(np.array([-.12, .06, 1.])); w, h = 4.6, 5.9
-    a.hand("L", (0, 0, 0), (1, -.7, 0), (-.7, .5, .3), (.3, .1, -1), 26, 3, (16, 10), w=P + np.array([w / 2 + .75, -2.2, -.6])).hand("R", (0, 0, 0), (1, -.8, -.2), (.25, .55, .75) if two or 1 else 0, (.6, .3, -.8), (4, 62, 66, 70), 0, (38, 26), w=P + np.array([-w / 2 - 1.55 + .35 * pop(t, .9, 1.2) - .10 * math.sin(t * 8), .10 - 2.0 * ease(t, said(193, 27) - .1, said(193, 27) + .25), .5])); a.done()
-    s = sheet_of(P, n_, Y, w, h, "REPORT\n\nBIRDS DEAD\n986\n\nROUNDS\n9,860", 92, curl=.12, tex=(560, 718)); M = [s]; cam = cam_((.8 - .6 * k, 5.4, 22 - 4.6 * ease(t, .2, dur(27))), (.5, 4.8, 0), 42, t, 1 - 2 * k)
+    k = t / dur(27); a = Act(actor("major"), 0, 0, 6); up = pop(t, .1, .55); two = t > said(194, 27) - .1; a.torso(0, 0, 0, (0, 0, 0), (2, 0, 0), (-2 + 2 * math.sin(t * 3), 10, 0)); a.stand(.3); P = lerp((1.0, -1, 4.2), (1.35, 3.3, 4.4), up) + np.array([0, .10 * math.sin(t * 4), 0]); n_ = nrm(np.array([-.12, .06, 1.])); w, h = 4.3, 5.5
+    a.hand("L", (0, 0, 0), (1, -.7, 0), (-.7, .5, .0), (.3, .1, -1), 14, 3, (6, 4), w=P + np.array([w / 2 + .62, -1.7, -2.0])).hand("R", (0, 0, 0), (1, -.8, -.2), (.25, .55, .75) if two or 1 else 0, (.6, .3, -.8), (4, 62, 66, 70), 0, (38, 26), w=P + np.array([-w / 2 - 1.55 + .35 * pop(t, .9, 1.2) - .10 * math.sin(t * 8), .10 - 2.0 * ease(t, said(193, 27) - .1, said(193, 27) + .25), .5])); a.done()
+    s = sheet_of(P, n_, Y, w, h, "REPORT\n\nBIRDS DEAD\n986\n\nROUNDS\n9,860", 92, curl=.12, tex=(560, 718)); M = [s]; cam = cam_((.8 - .6 * k, 5.4, 22 - 2.0 * ease(t, .2, dur(27))), (.4, 4.8, 0), 42, t, 1 - 2 * k)
     return scene(cam, day(), [who("major", a, dict(KNOW, smile=.5, look=(.45, -.1), open=.35 * max(0, math.sin(t * 13)) * (t > .2) * (t < dur(27) - .5)), group="r"), Obj(M, group="r", lw=.8, shade=.4)] + field(t, -6, cam=cam, focus=19), t, 19, 1.3)
 
 # 28 "Ten rounds for every bird."
@@ -40,10 +40,10 @@ def s28(t, c):
 @shot(29)
 def s29(t, c):
     k = t / dur(29); rd = said(210, 29) - .25; r = pop(t, rd, rd + .35); a = Act(actor("major"), .4, 0, -10); a.torso(0, .4 * r, 0, (0, 0, 0), (6 + 4 * r, 0, 0), (12 - 4 * r + 8 * ease(t, rd + .6, rd + 1.1), 4, 0)); a.stand(.3); P = a.sh["neck01"] + a.F @ np.array([0, -1.5 - .8 * r, 4.4]); n_ = nrm(a.F @ np.array([0, .55, -1.])); sh = .06 * math.sin(t * 34) * r
-    for S, s in (("L", 1), ("R", -1)): a.hand(S, (0, 0, 0), (1, -.7, 0), (-.45, .5, .7), (.5, -.3, .8), 34, 3, (20, 14), w=P + a.F @ np.array([s * 1.95, -.95 + sh, -.75]))
+    for S, s in (("L", 1), ("R", -1)): a.hand(S, (0, 0, 0), (1, -.7, 0), (-.62, .70, .10), (.1, 0, -1.), (26, 30, 34, 40), 3, (12, 8), w=P + a.F @ np.array([s * 2.35, -1.55 + sh, .55]))
     a.done(); sg_ = Act(actor("sergeant"), -4.6, -6, 24); sg_.torso(0, 0, 0, (0, 0, 0), (0, 0, 0), (2, 6 + 10 * r, 0)); sg_.stand(.4); sg_.hand("L", (.2, -.9, .05), (.6, -.2, -1), (0, -1, .1), (1, 0, 0), 34, 0).hand("R", (.2, -.9, .05), (.6, -.2, -1), (0, -1, .1), (1, 0, 0), 34, 0); sg_.done()
     cam = cam_((-.6 + .8 * k, 5.6, 21 - 4.0 * ease(t, 0, dur(29))), (.2, 5.4, 0), 42, t, -1 + 2 * k)
-    return scene(cam, eve(), [who("major", a, dict(lid=.34 - .24 * r + .2 * ease(t, rd + .6, rd + 1.1), look=(0, -.6), knit=.4 - 1.2 * r, brow=.06 * r, open=.30 * r * (1 - ease(t, rd + .7, rd + 1.1)), smile=-.2 - .6 * r), group="t", grade=(.96, .84, .84)), Obj([sheet_of(P, n_, Y, 4.2, 3.0, "TELEGRAM", 86, curl=.15, tex=(560, 400))], group="t", lw=.8, grade=(.96, .84, .84)), who("sergeant", sg_, dict(look=(.6, 0), brow=.05 * r, lid=.3, smile=-.2), blur=1., grade=(.92, .80, .82))] + field(t, -9, cam=cam, focus=19, hcol="#e08a50", grade=(.90, .74, .76)), t, 19, 1.4)
+    return scene(cam, eve(), [who("major", a, dict(lid=.34 - .24 * r + .2 * ease(t, rd + .6, rd + 1.1), look=(0, -.6), knit=.4 - 1.2 * r, brow=.06 * r, open=.30 * r * (1 - ease(t, rd + .7, rd + 1.1)), smile=-.2 - .6 * r), group="t", grade=(.96, .84, .84)), Obj([sheet_of(P, -n_, Y, 4.2, 3.0, "TELEGRAM", 86, curl=-.15, tex=(560, 400))], group="t", lw=.8, shade=0., grade=(.96, .84, .84)), who("sergeant", sg_, dict(look=(.6, 0), brow=.05 * r, lid=.3, smile=-.2), blur=1., grade=(.92, .80, .82))] + field(t, -9, cam=cam, focus=19, hcol="#e08a50", grade=(.90, .74, .76)), t, 19, 1.4)
 
 # 30 "The campaign is over. The farms are still wrecked."
 @shot(30)
@@ -77,8 +77,8 @@ def s32(t, c):
 # 33 "The official count is the major's own."
 @shot(33)
 def s33(t, c):
-    k = t / dur(33); gl = ease(t, 1.05, 1.2) * (1 - ease(t, 1.65, 1.8)); a = Act(actor("major"), 0, 0, -8); w = math.sin(t * 17) * (gl < .5) * (t < 1.9); a.torso(0, 0, 0, (0, 0, 0), (6, 0, 0), (13 - 9 * gl, -4 + 20 * gl, 0)); a.stand(.2); P = a.sh["neck01"] + a.F @ np.array([.55, -1.75, 4.0]); n_ = nrm(a.F @ np.array([-.10, .95, -.50])); upv = a.F @ np.array([0, .4, 1.])
-    a.hand("L", (0, 0, 0), (1, -.8, 0), (-.7, .1, .6), (.2, -1, .2), 22, 4, (16, 10), w=P + a.F @ np.array([1.6, -.65, -.7])).hand("R", (0, 0, 0), (1, -.5, -.2), (.45, -.35, .75), (.4, .8, -.2), (46, 52, 60, 66), 0, (30, 22), w=P + a.F @ np.array([-1.75 + .12 * w, .55 + .10 * w, -.7])); a.done(); r = nrm(np.cross(upv, n_)); u = nrm(upv - n_ * np.dot(upv, n_)); W_ = lambda x, y, z=.05: P + r * x + u * y + n_ * z
+    k = t / dur(33); gl = ease(t, 1.05, 1.2) * (1 - ease(t, 1.65, 1.8)); a = Act(actor("major"), 0, 0, -8); w = math.sin(t * 17) * (gl < .5) * (t < 1.9); a.torso(0, 0, 0, (0, 0, 0), (6, 0, 0), (13 - 9 * gl, -4 + 20 * gl, 0)); a.stand(.2); P = a.sh["neck01"] + a.F @ np.array([.55, -1.75, 4.0]); n_ = nrm(a.F @ np.array([-.05, .90, .55])); upv = a.F @ np.array([0, .5, -.9])
+    a.hand("L", (0, 0, 0), (1, -.8, 0), (-.7, .1, .6), (.2, -1, .2), 22, 4, (16, 10), w=P + a.F @ np.array([2.35, -2.2, -.9])).hand("R", (0, 0, 0), (1, -.5, -.2), (.45, -.35, .75), (.4, .8, -.2), (46, 52, 60, 66), 0, (30, 22), w=P + a.F @ np.array([-1.95 + .12 * w, 1.05 + .10 * w, -.6])); a.done(); r = nrm(np.cross(upv, n_)); u = nrm(upv - n_ * np.dot(upv, n_)); W_ = lambda x, y, z=.05: P + r * x + u * y + n_ * z
     tip = W_(-.55 + .10 * w, -.2 + .2 * w); pn = tube([tip, tip + nrm(a.p.P["finger2-1.R"] + [0, .3, 0] - tip) * 2.7], [.05, .13], "red", "spear", 8); T_ = []
     for g in range(4):                                            # five-bar gates, one more every glance
         x, y = -1.0 + (g % 2) * 1.35, .95 - (g // 2) * 1.0
@@ -99,9 +99,9 @@ def s34(t, c):
 # 35 "The army has its tally."
 @shot(35)
 def s35(t, c):
-    k = t / dur(35); s = pop(t, .15, .5); a = Act(actor("major"), 0, 0, 4); a.torso(0, 0, 0, (0, 0, 0), (-6 * s, 0, 0), (-7 * s, 0, 0)); a.stand(.3); P = lerp((2.0, -2, 3.6), (2.3, 5.0, 3.4), s); a.hand("L", (0, 0, 0), (1, -.4, 0), (-.5, .8, .2), (.3, .1, -1), 24, 3, (18, 12), w=P + np.array([1.5, -2.55, -.45])).fist("R", (.42, -.62, -.05), (1, 0, -.6), (-.7, -.3, .5), (.2, .9, .2)); a.done()
+    k = t / dur(35); s = pop(t, .15, .5); a = Act(actor("major"), 0, 0, 4); a.torso(0, 0, 0, (0, 0, 0), (-6 * s, 0, 0), (-7 * s, 0, 0)); a.stand(.3); P = lerp((1.3, -2, 3.6), (1.5, 3.7, 3.4), s); a.hand("L", (0, 0, 0), (1, -.4, 0), (-.6, .7, 0), (.3, .1, -1), 14, 3, (6, 4), w=P + np.array([2.45, -1.5, -2.0])).fist("R", (.42, -.62, -.05), (1, 0, -.6), (-.7, -.3, .5), (.2, .9, .2)); a.done()
     cam = cam_((-.6 + .8 * k, 4.6, 22 - 2.5 * k), (.5, 5.2, 0), 42, t, -2 + 2 * k)
-    return scene(cam, day(), [who("major", a, dict(KNOW, smile=.9, teeth=.85, lid=.5, look=(0, .1)), group="r"), Obj([sheet_of(P + np.array([0, .08 * math.sin(t * 5), 0]), nrm(np.array([-.1, .02, 1.])), rot(Z, -5) @ Y, 4.4, 4.6, "986", 230, curl=.12, tex=(560, 586), inkc="red_d", font=FONT)], group="r", lw=.8, shade=.4)] + field(t, -6, cam=cam, focus=20), t, 20, 1.3)
+    return scene(cam, day(), [who("major", a, dict(KNOW, smile=.9, teeth=.85, lid=.5, look=(0, .1)), group="r"), Obj([sheet_of(P + np.array([0, .08 * math.sin(t * 5), 0]), nrm(np.array([-.1, .02, 1.])), rot(Z, -5) @ Y, 4.1, 4.2, "986", 230, curl=.12, tex=(560, 586), inkc="red_d", font=FONT)], group="r", lw=.8, shade=.4)] + field(t, -6, cam=cam, focus=20), t, 20, 1.3)
 
 # 36 "The farmers have their ruined fields."
 @shot(36)
@@ -115,8 +115,8 @@ from shots1 import stalk
 # 37 "The emus have the wheat."
 @shot(37)
 def s37(t, c):
-    k = t / dur(37); ch = math.sin(t * 13); mu = .5 + .5 * ch; tr = ease(t, 1.5, 1.9); G_ = (1.0, .86, .80); e = emu_stand(-2.2, 0, 52 - 16 * tr, 0, t, 4, turn=-22 * tr, head=3 * mu - 3 * tr, beak=.10 + .30 * mu, tilt=-7 * tr); R = e.Rg["head"]; hb = e.at("head", (0, 16.52, 4.12)); bk = e.at("head", (0, 15.72, 5.85)); side = R @ np.array([1., 0, 0]); fw = R @ np.array([0, 0, 1.])
-    st_ = stalk(bk - side * .9 - fw * .1, bk + side * 2.7 + [0, .9 + .30 * ch, 0], bend=1.0); it = [Emu(e, 4, lid=.44 + .52 * (abs(t - 2.45) < .06 or abs(t - .7) < .05), look=(.2, .05), group="e", grade=G_, lw=1.05), Obj(hat(None, "slouch", at=hb + R @ np.array([0, .10, -.05]), R=R @ euler(-8, 8, -9), k=.92), group="e", grade=G_, shadow=False), Obj(st_, group="e", grade=G_, lw=.7, shade=0., shadow=False)]
+    k = t / dur(37); ch = math.sin(t * 13); mu = .5 + .5 * ch; tr = ease(t, 1.5, 1.9); G_ = (1.0, .86, .80); e = emu_stand(-2.2, 0, 60 - 8 * tr, 0, t, 4, turn=-8 * tr, head=3 * mu - 3 * tr, beak=.10 + .30 * mu, tilt=-7 * tr); R = e.Rg["head"]; hb = e.at("head", (0, 16.52, 4.12)); bk = e.at("head", (0, 15.48, 5.75)); side = R @ np.array([1., 0, 0]); fw = R @ np.array([0, 0, 1.])
+    st_ = stalk(bk + side * .05 - fw * .05, bk + side * 2.7 + [0, .9 + .30 * ch, 0], bend=1.0); it = [Emu(e, 4, lid=.44 + .52 * (abs(t - 2.45) < .06 or abs(t - .7) < .05), look=(.2, .05), group="e", grade=G_, lw=1.05), Obj(hat(None, "slouch", at=hb + R @ np.array([0, -.12, -.12]), R=R @ euler(5, 8, -9), k=.92), group="e", grade=G_, shadow=False), Obj(st_, group="e", grade=G_, lw=.7, shade=0., shadow=False)]
     for i, (x, z, yw) in enumerate(((6.8, -9, -60), (-8.6, -13, 70), (3.4, -22, 40), (-3.4, -30, -80), (10, -34, -40))): s = math.sin(t * 1.5 + i * 1.9); it.append(Emu(emu_walk(1.6 * t, x, z, yw, t, i, down=float(np.clip(.5 + s, 0, 1)), beak=.3), i, n=110 if z > -15 else 60, grade=G_, blur=.4 if z > -20 else .9))
     cam = cam_((1.2 - 1.0 * k, 5.6 + .8 * k, 20 + 7 * ease(t, 1.0, dur(37))), (.1, 6.0 - 1.0 * k, 0), 42, t, -1.5 + 1.5 * k)
     return scene(cam, eve(), it + field(t, 9, cam=cam, focus=21, hcol="#f0a050", grade=(1.0, .84, .74), wind=1.2), t, 21, 1.2)
