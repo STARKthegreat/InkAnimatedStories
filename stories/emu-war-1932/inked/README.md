@@ -48,8 +48,8 @@ python3 inked-kit/inked.py stories/emu-war-1932/inked shot 8 look --at 4,14,38
 | 6 | settled on marginal land by the government. | He hoes dry ground beside a broken fence |
 | 7 | Now thousands of emus | A wall of emus walks at the camera at sunrise |
 | 8 | are destroying their crops. | An emu tears up a beakful of wheat |
-| 9 | The farmers ask for help, | Close on the farmer's rage, fist shaking |
-| 10 | so the government sends an army. | Soldiers march past a smug farmer |
+| 9 | The farmers ask for help, | The farmer shakes his fist; push in on his rage |
+| 10 | so the government sends an army. | Soldiers march up behind the farmer; push in on his smug face |
 | 11 | Its orders are simple: help the farmers. | The major lifts one finger: simple |
 | 12 | Nobody has planned for birds. | The major and an emu, nose to beak |
 | 13 | One major, a handful of men, | The whole army, in one frame |
