@@ -1,0 +1,51 @@
+# STATUS: draft, waiting for approval. Nothing recorded. The opening is the user's.
+# Sources were read as web-search summaries; the pages are blocked from this environment. Open them before recording.
+TITLE: The Best Doctor on This Ship Isn't a Doctor
+
+1 ONLY US: Two faces on one man: calm for the crew, panic for us. He is the only one who knows, and we are the only ones he shows.
+2 FEELING: That happened to me when everyone at work thought I knew what I was doing.
+3 DO: You are the captain. A like keeps him aboard, a comment of "arrest" locks him up.
+4 CLASH: He is about to save a life as a surgeon / he has never been a doctor.
+5 LEFT OPEN: If a liar saved your life, would you turn him in?
+
+SCRIPT:
+This surgeon is about to save a soldier's life. He has never been a doctor [CLASH] a day in his life.
+
+His name is Ferdinand Demara. The ship thinks he's Doctor Joseph Cyr. The real Doctor Cyr is back in Canada, treating patients, with no idea he's also at war.
+
+You know that feeling, when everyone at work thinks you know what you're doing? His is worse. He never went to medical school. He took a friend's papers, walked into a navy office, and walked out an officer.
+
+Now it's the Korean War, and he's the only surgeon on board.
+
+First patient: the captain. Bad teeth. Demara doesn't know how much painkiller to give, so he guesses. And pulls. Next morning, the captain thanks him.
+
+Then the wounded arrive. Everyone looks at the doctor. The doctor looks for a book.
+
+He shuts himself in his cabin, opens a surgery textbook, and reads fast. Then he picks up the knife.
+
+They say not one patient died.
+
+He's so good, he makes the newspapers. And that's the problem. Because in Canada, the story reaches the real Doctor Cyr.
+
+A message comes to the ship. Your surgeon is a fake. The captain refuses to believe it.
+
+So you're the captain. Like this to keep him aboard. Comment "arrest" to lock him up. [DO]
+
+The navy throws him out. Canada walks him to the border.
+
+But put yourself on that table. He lied to you, and he saved you. Do you turn him in?
+
+FACTS:
+- he operated on wounded men aboard HMCS Cayuga; about 16 combat casualties | https://friends-amis.org/wp-content/uploads/2020/10/FS41_TheGreatImpostor.pdf and https://www.wearethemighty.com/articles/impostor-pretended-navy-surgeon-korean-war/
+- never went to medical school; he had passed a basic US Navy medical course years before | https://www.wearethemighty.com/articles/impostor-pretended-navy-surgeon-korean-war/ and https://phys.org/news/2019-08-great-impostor.pdf
+- posed as Dr Joseph Cyr, a real doctor he had befriended, using his credentials | https://content.time.com/time/subscriber/article/0,33009,889381,00.html
+- the real Cyr was practising in New Brunswick at the time | https://friends-amis.org/wp-content/uploads/2020/10/FS41_TheGreatImpostor.pdf
+- walked into the Saint John recruiting office in March 1951 and was commissioned surgeon-lieutenant | https://navalandmilitarymuseum.org/?p=1812
+- only surgeon aboard | https://www.wearethemighty.com/articles/impostor-pretended-navy-surgeon-korean-war/
+- pulled the captain's bad teeth without knowing the dose; thanked next morning | https://www.coffeeordie.com/ferdinand-demara-greatest-impostor
+- read a surgery textbook in his cabin after the casualties arrived | https://en.wikipedia.org/wiki/Ferdinand_Waldo_Demara
+- "they say" no patient died: repeated in popular accounts, not confirmed, so worded as a story | https://www.warhistoryonline.com/war-articles/imposter.html
+- newspapers reported his surgery, and that exposed him. Sources differ on who saw it first, Cyr or his mother; "reaches the real Doctor Cyr" fits both | https://friends-amis.org/wp-content/uploads/2020/10/FS41_TheGreatImpostor.pdf
+- a signal told the ship he was a fake and the captain at first refused to believe it | https://thecanadianencyclopedia.ca/en/article/mpsb-leonard-scotty-wells
+- thrown out by the navy, then escorted to the US border by Canadian immigration. Sources differ on whether there was a court, so the script does not say | https://content.time.com/time/subscriber/article/0,33009,889381,00.html
+# Our staging, not a claim: everyone looking at him, the panicked face.
