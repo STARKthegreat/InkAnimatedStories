@@ -8,7 +8,7 @@ A 75-second short in the inked look of [Luanda Magere v8](../luanda-magere/inked
 
 | Folder | What it holds |
 |---|---|
-| `inked/` | the 40 shots, the people, the places and the things in them |
+| `inked/` | the 40 shots, the people, the places and the things in them. `MOVES` in `shots.py` is what the camera does in each shot |
 | `audio/` | the narration take, the word times, the music, the effects and the final mix |
 | `src/` | `audio_prep.py` sets the pauses and word times, `mix.py` makes the final mix |
 | `docs/` | the script, the picture sheet and the mix report |
@@ -46,5 +46,7 @@ Read for this: Samuel Johnson's account (University of Utah), Yoruba Legends (Sa
 
 - **Voice:** Arkadius on ElevenLabs. One take, not sped up; only the pauses were set.
 - **Music:** one instrumental made on ElevenLabs for this film. Part of it is heard twice, to fit the length.
-- **Effects:** reused from the other stories here.
-- **Not listened to:** the levels were measured ([report](docs/mix_report.txt)), but nobody judged the sound by ear while it was made. The names Sango and Oyo are worth a check by a Yoruba speaker.
+- **Rain:** a rain and thunder recording Emmanuel supplied (`audio/sfx/rain_thunder.mp3`).
+- **Thunder:** three sounds made on ElevenLabs for this film. Each is left to roll out whole.
+- **Other effects:** reused from the other stories here.
+- **Mix:** effects dip slowly under the voice, never syllable by syllable: that chopped the storm into scratches in an early version. Levels are in the [report](docs/mix_report.txt). The names Sango and Oyo are worth a check by a Yoruba speaker.
