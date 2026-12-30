@@ -1,10 +1,19 @@
 # Shot list: The Best Doctor on This Ship Isn't a Doctor
 
-Draft, 46 shots, 89.9 s. Timed from the recorded voice; every cut lands just before the first word of its line.
+Approved, 46 shots, 89.9 s. Timed from the recorded voice; every cut lands just before the first word of its line.
 
 **The running joke.** Demara has two faces. The crew always see the calm one. When only we can see him, the panic comes out.
 
 **Beats.** The voice pauses after the outrageous lines (end of shots 4, 13, 16, 21, 27 and 40) so a shock sound and a big reaction can land. The longest pause ends shot 34, when everyone lives: warm music, cheering, and a held moment of joy.
+
+**Snap-zooms.** The user asked for abrupt zooms into a shocked face on the shock sounds. Each one jumps in within about 4 frames, overshoots, then shakes and settles; the face keeps moving. They differ so the joke does not wear out:
+
+| Sound at | End of shot | Face | How it lands |
+|---|---|---|---|
+| 0:06 | 4 | Demara, panic above the mask | one hard punch-in to the eyes |
+| 0:25 | 13 | the assistant, seeing the X-ray is upside down | three stepped jumps, closer each time |
+| 0:50 | 27 | the wounded soldier on the stretcher | punch-in with a tilt |
+| 1:12 | 40 | the captain | crash zoom, then a slow creep closer |
 
 **Cast**
 

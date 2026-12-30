@@ -1,4 +1,4 @@
-# STATUS: approved by the user. Voice, music and effects recorded; nothing drawn yet. The opening is the user's.
+# STATUS: script, soundtrack v2 and shot list approved by the user. Drawing has started. The opening is the user's.
 # Sources were read as web-search summaries; the pages are blocked from this environment. Open them before recording.
 TITLE: The Best Doctor on This Ship Isn't a Doctor
 
