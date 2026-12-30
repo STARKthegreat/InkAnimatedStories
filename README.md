@@ -13,6 +13,10 @@ No image or video generators, no stock art.
 | He Drank Rat Poison for Gold (1904 Olympic marathon) | [`stories/marathon-1904`](stories/marathon-1904) | 99 s, 1080x1920, 30 fps |
 | He Couldn't Be Killed Until He Got Married (Luanda Magere, Luo legend) | [`stories/luanda-magere`](stories/luanda-magere) | 68 s, 1080x1920, 30 fps |
 
+## Write the script first
+
+[`SCRIPTING.md`](SCRIPTING.md) is how every new script is written: five steps to answer before a word is recorded.
+
 ## Start a new story in the inked look
 
 [`inked-kit/`](inked-kit) holds the look of Luanda Magere as a kit: you bring the people, places and shots, and it draws them. It comes with a short guide and a small sample story to copy.

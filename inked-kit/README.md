@@ -16,7 +16,7 @@ Run every command from the top of the repo.
 
 ## Make a film
 
-**1. Start a story.** This copies the starter to `stories/my-story/inked`:
+**1. Start a story.** This copies the starter to `stories/my-story/inked`, and a blank script to `stories/my-story/docs/script.txt`. Write the script first: [`SCRIPTING.md`](../SCRIPTING.md) has the five steps, and `inked.py script stories/my-story/docs/script.txt` checks them.
 
 ```
 python3 inked-kit/inked.py new my-story

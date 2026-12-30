@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """inked.py: make a film in the inked look. README.md says how.
 
-  python3 inked-kit/inked.py new NAME                        copy the starter story to stories/NAME/inked
+  python3 inked-kit/inked.py new NAME                        copy the starter story to stories/NAME/inked, and a blank script to stories/NAME/docs
+  python3 inked-kit/inked.py script FILE [--voice]           is the script ready to record? --voice prints only the words to read
   python3 inked-kit/inked.py shapes [WORD]                   body and head shapes a person can use
   python3 inked-kit/inked.py STORY person LOOK OUT.png       one character from four sides, with six faces
   python3 inked-kit/inked.py STORY shot N OUT [--every 6 | --at 0,10,30] [--fine]   test frames of one shot
@@ -38,7 +39,13 @@ def spread(a, jobs):
 def new(a):
     to = os.path.join(HERE, "..", "stories", a.name)
     if os.path.exists(os.path.join(to, "inked")): sys.exit(f"stories/{a.name}/inked is already there")
-    shutil.copytree(os.path.join(HERE, "starter"), os.path.join(to, "inked"), ignore=shutil.ignore_patterns("__pycache__", "sample*")); print(f"stories/{a.name}/inked is ready. Start with story.py.")
+    shutil.copytree(os.path.join(HERE, "starter"), os.path.join(to, "inked"), ignore=shutil.ignore_patterns("__pycache__", "sample*")); doc = os.path.join(to, "docs", "script.txt"); os.makedirs(os.path.dirname(doc), exist_ok=True)
+    if not os.path.exists(doc): shutil.copy(os.path.join(HERE, "script-template.txt"), doc)
+    print(f"stories/{a.name}/inked is ready. Write stories/{a.name}/docs/script.txt first (SCRIPTING.md says how), then story.py.")
+def script(a):
+    from inkedkit import script as s; text = open(a.file, encoding="utf-8").read()
+    if a.voice: print(s.voice(s.read(text).get("SCRIPT", ""))); return
+    bad, look = s.check(text); print(*look, *("FIX  " + b for b in bad), sep="\n"); print("not ready to record" if bad else "ready for a person to read"); sys.exit(bool(bad))
 def shapes(a):
     r = os.path.join(HERE, "inkedkit", "data", "makehuman", "targets"); print(*sorted(os.path.relpath(p, r)[:-10] for p in glob.glob(r + "/**/*.gz", recursive=True) if a.word in p), sep="\n")
 def person(a):
@@ -113,14 +120,14 @@ def same(a):
 def main():
     v = sys.argv[1:]
     if not v or v[0] in ("-h", "--help"): print(__doc__); return
-    free = v[0] in ("new", "shapes", "same"); p = argparse.ArgumentParser(prog="inked.py"); p.add_argument("--workers", type=int, default=os.cpu_count() or 4)
+    free = v[0] in ("new", "script", "shapes", "same"); p = argparse.ArgumentParser(prog="inked.py"); p.add_argument("--workers", type=int, default=os.cpu_count() or 4)
     if not free: p.add_argument("story")
     s = p.add_subparsers(dest="do", required=True)
     def cmd(name, *args, **opts):
         q = s.add_parser(name); q.set_defaults(go=globals()[name]); q.add_argument("--workers", type=int, default=argparse.SUPPRESS)
         for x in args: q.add_argument(x, **({"type": int} if x in ("n", "first", "last") else {}))
         for x, d in opts.items(): q.add_argument("--" + x, default=d, **({"action": "store_true"} if d is False else {"type": type(d)} if isinstance(d, int) else {}))
-    if free: cmd("new", "name"); cmd("same", "a", "b"); cmd("shapes"); s.choices["shapes"].add_argument("word", nargs="?", default="")
+    if free: cmd("new", "name"); cmd("script", "file", voice=False); cmd("same", "a", "b"); cmd("shapes"); s.choices["shapes"].add_argument("word", nargs="?", default="")
     else: cmd("person", "look", "out"); cmd("shot", "n", "out", every=6, at="", fine=False); cmd("render", "out", shots=""); cmd("frames", "out", "first", "last"); cmd("check", "frames", "out", shots=""); cmd("hands", shots=""); cmd("hands1", "n"); cmd("join", "frames", "out", crf=18)
     a = p.parse_args(v); a.go(a)
 if __name__ == "__main__": main()

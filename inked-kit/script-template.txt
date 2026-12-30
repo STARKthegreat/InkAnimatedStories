@@ -1,0 +1,18 @@
+TITLE:
+# Raises a question. Never explains the story.
+
+1 ONLY US:
+# The angle, joke or drawing nobody else would make of this event. "A documentary about X" is not an answer.
+2 FEELING:
+# The moment a viewer has lived through, in their words: "That happened to me when ..."
+3 DO:
+# What the viewer does, and what it changes in the story. Mark the place in the script with [DO].
+4 CLASH:
+# Two things that cannot both be true, seen and heard at once. Mark where it lands with [CLASH]: 5 seconds at most.
+5 LEFT OPEN:
+# The question viewers will argue about. In a true story: one the sources really leave open.
+
+SCRIPT:
+
+FACTS:
+# One line for each claim: - claim | where it was read. No source, no recording.
