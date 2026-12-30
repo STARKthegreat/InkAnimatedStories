@@ -5,7 +5,7 @@ import json, os, re, subprocess, sys
 import numpy as np
 A = os.path.dirname(os.path.abspath(__file__)) + os.sep; HERE = A; SR = 48000; W = json.load(open(A + "words.json"))
 TOTAL = round((W[-1]["e"] + 1.1) * 30) / 30; N = int(TOTAL * SR); OUT = "final_mix.wav"; MUSIC_DB = -10.0; CEILING = -8.0
-SKIP = {"snap": .85, "vial": 1.15, "horn": .2, "morse": .2}   # seconds of near-silence at the start of the files
+SKIP = {"shocked": .09, "snap": .85, "vial": 1.15, "horn": .2, "morse": .2}   # seconds of near-silence at the start of the files
 def said(word, n=1, end=False):
     """When the narrator says a word for the nth time."""
     q = [w for w in W if re.sub(r"[^a-z']", "", w["w"].lower()) == word]; return q[n - 1]["e" if end else "s"]
@@ -34,10 +34,10 @@ def put(name, t, db, mx=3., early=False, src=0., fin=0., fout=.3, peak=True):
     mix[a:a + len(y)] += y; k = SR // 10; rep.append((name, t, max(rms(y[i:i + k] * duck_s[a + i:a + i + len(y[i:i + k])]) for i in range(0, max(1, len(y) - k), k))))
 def bed(name, t0, t1, db, src=0., fin=.4, fout=.6): put(name, t0, db, t1 - t0, src=src, fin=fin, fout=fout, peak=False)
 def shock(word, n=1, big=0.):
-    """A hit in the beat after an outrageous line."""
-    t = said(word, n, end=True) + .06; put("boom", t, 4 + big, 1.4, early=True, fout=.7); put("sting", t, 5 + big, 1.6, early=True)
-shock("life", 2, 3); shock("school"); put("chime", said("officer", end=True) + .05, -2, 1.2, early=True); put("bonk", said("guesses", end=True) + .08, 4, .8, early=True)
-shock("book", big=1); shock("fake", big=3)
+    """The user's shocked sound, whole, in the beat after an outrageous line."""
+    put("shocked", said(word, n, end=True) + .03, 5 + big, 1.2, fout=.08, peak=False)
+shock("life", 2, 1); shock("school"); put("chime", said("officer", end=True) + .05, -2, 1.2, early=True); put("bonk", said("guesses", end=True) + .08, 4, .8, early=True)
+shock("book"); shock("fake", big=1)
 bed("ocean", said("ship") - .1, said("real") - .1, -9); bed("horn", said("now") + .1, said("first") - .2, -5, fin=.1, fout=1.); bed("ocean", said("now"), said("first"), -9)
 put("knock", said("first") + .05, -5, 1., early=True)
 put("vial", said("painkiller"), -5, .8); put("snap", said("pulls") + .18, 1, .6)                                  # the syringe, the tooth

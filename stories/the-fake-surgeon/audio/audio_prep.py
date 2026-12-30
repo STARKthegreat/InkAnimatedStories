@@ -34,7 +34,7 @@ json.dump(W, open(os.path.join(A, "words.json"), "w"), indent=0)
 print(len(W), "words, last ends %.2f" % W[-1]["e"])
 
 # Beats: silence added after a line so the sound that answers it can be heard. (last word, which time it is said, seconds)
-BEATS = [("life", 2, .9), ("school", 1, .6), ("officer", 1, .4), ("guesses", 1, .5), ("book", 1, .7), ("died", 1, 1.4), ("fake", 1, .9)]
+BEATS = [("life", 2, 1.05), ("school", 1, 1.05), ("officer", 1, .2), ("guesses", 1, .4), ("book", 1, 1.05), ("died", 1, 1.2), ("fake", 1, 1.05)]
 wv = wave.open(os.path.join(A, "vo.wav")); r2 = wv.getframerate(); v = np.frombuffer(wv.readframes(wv.getnframes()), np.int16).copy(); add = 0.
 norm = lambda t: re.sub(r"[^a-z']", "", t.lower())
 for word, n, gap in BEATS:
