@@ -17,7 +17,10 @@ person("demara", **DEMARA)
 CAPTAIN = dict(size=1.16, shape={**LIPS, YOUNG: .45, OLD: .55, UNI + "young-averagemuscle-minweight": 1., "head/head-rectangular": 1., "head/head-scale-vert-incr": .9, "nose/nose-scale-depth-incr": .9, "nose/nose-hump-incr": .7, "nose/nose-scale-vert-incr": .5, "chin/chin-height-incr": 1., "chin/chin-width-incr": .7, "chin/chin-prominent-incr": .9, "chin/chin-cleft-incr": .8, **lr("cheek/*-cheek-inner-decr", .8), **lr("cheek/*-cheek-bones-incr", .8), "neck/neck-scale-vert-incr": .6},
                prop=dict(hand=1.36, foot=1.22, head=(1.08, 1.30, 1.14), legs=1.12, neck=.35, torso=(1.06, .96)), hair=1.0, wrinkles=2, waist=2.75, colours=dict(skin("#d58c66", "#f0b792", "#ac6349"), hair="#a7a2a5", iris="#2f7fc4"), ticks=T_(9), face=dict(x=.320, y=.475, w=.42, h=.140, iris=.108, bg=.095, bt=.115, ny=-.20, nw=.19))
 person("captain", **CAPTAIN)
-person("captain_sore", **dict(CAPTAIN, shape={**CAPTAIN["shape"], "cheek/l-cheek-inner-decr": 0., "cheek/l-cheek-volume-incr": 2.6, "cheek/r-cheek-volume-incr": .3}))      # the bad tooth: one cheek like a balloon
+def flush(R, hc):
+    """The sore patch over the bad tooth (painted the way stubble is, so it gets no ink line)."""
+    q = (R - hc) / 1.16; d = np.stack([(q[:, 0] - .62) / .27, (q[:, 1] + .60) / .25, (q[:, 2] - .42) / .36], 1); return ((d ** 2).sum(1) < 1 + .10 * ring_noise(R)) & (q[:, 2] > 0)
+person("captain_sore", **dict(CAPTAIN, beard=flush, edges=["hair"], colours=dict(CAPTAIN["colours"], beard="#d97d66"), shape={**CAPTAIN["shape"], "cheek/l-cheek-inner-decr": 0., "cheek/l-cheek-volume-incr": 1., "cheek/r-cheek-volume-incr": .3}))      # the bad tooth: one cheek softly swollen
 person("aide", size=1.24, shape={**LIPS, YOUNG: 1., UNI + "young-minmuscle-minweight": 1., "head/head-oval": .6, "nose/nose-point-up": 1., "nose/nose-scale-vert-decr": .5, "nose/nose-volume-incr": .3, "chin/chin-prominent-decr": .8, "chin/chin-triangle": .6, "neck/neck-scale-horiz-decr": .7, **lr("ears/*-ear-wing-incr", 1.), **lr("ears/*-ear-scale-incr", 1.4)},
        prop=dict(hand=1.38, foot=1.34, head=(1.20, 1.20, 1.16), legs=.80, torso=(.90, .92), neck=.35), hair=1.0, waist=2.5, colours=dict(skin("#eeb48e", "#fdd6b4", "#cc8468"), hair="#c06a2a"), ticks=T_(12), face=dict(x=.335, y=.470, w=.46, h=.185, iris=.112, bg=.130, bt=.055, ny=-.12, nw=.18))
 person("tar1", size=1.16, shape={**LIPS, YOUNG: 1., UNI + "young-maxmuscle-averageweight": 1., "head/head-square": .9, "chin/chin-width-incr": 1., "nose/nose-volume-incr": .8, "nose/nose-hump-incr": .4}, prop=dict(hand=1.44, foot=1.26, head=(1.22, 1.12, 1.16), legs=.96, torso=(1.08, 1.04)), beard=stubble, hair=1.0, edges=["hair"], waist=2.6, colours=dict(skin("#cf8659", "#eaae82", "#96493a"), hair="#2a1a18", beard="#a86d4c"), ticks=T_(6), face=dict(x=.340, y=.455, w=.40, h=.140, iris=.100, bg=.090, bt=.095))
@@ -27,11 +30,11 @@ person("cyr", size=1.16, shape={**LIPS, YOUNG: 1., UNI + "young-averagemuscle-av
 
 _shape0 = faces.face_shape
 def _toothache(D, ex):
-    """The kit's face, plus the captain's bad tooth: a cheek like a balloon. `throb` in the expression makes it pulse."""
+    """The kit's face, plus the captain's bad tooth: a soft swelling low on the jaw. `throb` in the expression makes it pulse."""
     V = _shape0(D, ex)
     if D["b"].kind != "captain_sore": return V
-    hs = D["hs"]; q = (D["b"].V0 - D["hc"]) / hs; c = np.array([.62, D["mouth"] + .02, .30]); g = np.exp(-(((q - c) / [.62, .47, .60]) ** 2).sum(1) ** 1.9) * (q[:, 0] > .05) * faces.head_weight("captain_sore"); k = 1 + .22 * (ex or {}).get("throb", 0.)
-    return V + (g * k * hs)[:, None] * [.50, .04, .26]
+    hs = D["hs"]; q = (D["b"].V0 - D["hc"]) / hs; c = np.array([.55, D["mouth"] - .10, .34]); g = np.exp(-(((q - c) / [.60, .50, .62]) ** 2).sum(1)) * np.clip(q[:, 0] / .30, 0, 1) * faces.head_weight("captain_sore"); k = 1 + .22 * (ex or {}).get("throb", 0.)
+    return V + (g * k * hs)[:, None] * [.25, -.02, .18]
 faces.face_shape = _toothache
 
 # ---------------------------------------------------------------- what they wear
