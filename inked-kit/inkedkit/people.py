@@ -12,7 +12,7 @@ PEOPLE, LOOKS = {}, {}
 def person(name, shape, prop=None, face=None, size=1., style="man", paint=None, hair=1.02, bands=(), edges=None, ticks=None, lines=None, beard=None, wrinkles=None, art=None, waist=None, skirt=None, top="shoulder", reshape=True, colours=None):
     """A body and a face.
     shape   MakeHuman shape names and amounts, e.g. {"macrodetails/african-male-young": 1}; a * stands for both sides ("arms/*-upperarm-muscle-incr")
-    prop    cartoon proportions: hand, foot, head=(x, y, z), legs, neck, torso=(width, depth), sink
+    prop    cartoon proportions: hand, foot, head=(x, y, z), legs, neck, torso=(width, depth), sink; scale: the whole body smaller, for a small child (the head keeps the size given by `size`)
     face    where the features sit, see FACE below; only what differs. The mouth is part of the body: shape it with mouth/... shapes
     size    the whole head, face and hair together, bigger or smaller
     style   how the face is drawn: "man", "woman" or "old"
@@ -72,14 +72,14 @@ def _edit(kind, tmp):
         hand = grp(lambda k: k.endswith("." + S) and (k.startswith(("finger", "metacarpal", "wrist"))))
         foot = grp(lambda k: k.endswith("." + S) and (k.startswith(("toe", "foot"))))
         V = sc(V, hand, tmp.head["wrist." + S], pr["hand"]); V = sc(V, foot, tmp.head["foot." + S], pr["foot"])
-    hc = tmp.head["head"]; pr = dict(pr, head=tuple(np.array(pr["head"]) * PEOPLE[kind]["size"])); V = sc(V, head, hc, pr["head"])
+    hc = tmp.head["head"]; pr = dict(pr, head=tuple(np.array(pr["head"]) * PEOPLE[kind]["size"] / pr.get("scale", 1))); V = sc(V, head, hc, pr["head"])
     # bridge the eye sockets and lips so drawn eyes and mouths sit on a clean surface
     s = np.array(pr["head"]); used = np.zeros(len(V), bool); used[np.unique(tmp.quads0)] = True
     for e in (tmp.head["eye.L"], tmp.head["eye.R"]):
-        c = hc + (e - hc) * s; dx, dy = V[:, 0] - c[0], V[:, 1] - c[1]; d = np.hypot(dx / 1.35, dy); near = used & (V[:, 2] > c[2] - .45) & (d < .62); rim = near & (d > .30) & (d < .46)
+        c = hc + (e - hc) * s; u_ = 1 / pr.get("scale", 1); dx, dy = (V[:, 0] - c[0]) / u_, (V[:, 1] - c[1]) / u_; d = np.hypot(dx / 1.35, dy); near = used & (V[:, 2] > c[2] - .45 * u_) & (d < .62); rim = near & (d > .30) & (d < .46)
         F = lambda x, y: np.stack([np.ones_like(x), x, y, x * x, y * y, x * y], 1); k = np.linalg.lstsq(F(dx[rim], dy[rim]), V[rim, 2], rcond=None)[0]; w = np.clip((.40 - d) / .12, 0, 1) * near
         V[:, 2] += w * (F(dx, dy) @ k - V[:, 2])
-    if PEOPLE[kind]["reshape"]: V = _shape(V, pr, tmp.head); V[:, 1] += SOLE - V[np.unique(tmp.quads0), 1].min()
+    if PEOPLE[kind]["reshape"]: V = _shape(V, pr, tmp.head) * pr.get("scale", 1); V[:, 1] += SOLE - V[np.unique(tmp.quads0), 1].min()
     return V
 
 @functools.lru_cache(None)
