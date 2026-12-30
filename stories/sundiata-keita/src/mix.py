@@ -1,0 +1,60 @@
+"""Final mix: voice, music bed ducked under the voice, and sound effects at the times of the words and cuts.
+An effect that lands on speech is limited so it stays under the narrator.
+usage: python3 src/mix.py     writes audio/final_mix.wav and docs/mix_report.txt (measured levels; nobody judged this mix by ear while it was made)"""
+import numpy as np, subprocess, os, re, json
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio") + os.sep; ST = A + "../../"; SR = 48000; LEN = 72.45
+MUSIC_DB, CEIL = -15.0, -9.0
+def load(fn): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", fn, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
+def rms(x): return 20 * np.log10(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-12)
+def smooth(x, n): c = np.cumsum(np.pad(x.astype(np.float64), (n, 0))); y = (c[n:] - c[:-n]) / n; return np.roll(y, -n // 2)
+W = json.load(open(A + "words.json")); key = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+def at(w, k=0): return [q["s"] for q in W if key(q["raw"]) == key(w)][k]
+N = int(round(LEN * SR)); vo = load(A + "vo.wav")[:N]; vo = np.pad(vo, (0, N - len(vo))); env = smooth(np.abs(vo), 4800); talk = smooth(np.abs(vo), 2400) > .02
+wanj, luan, roma, meka, emu, koit = (ST + s + "/audio/sfx/%s.mp3" for s in ("wanjiru-and-the-rain", "luanda-magere", "how-one-priest-cancelled-the-roman-empire", "mekatilili-wa-menza", "emu-war-1932", "koitalel-arap-samoei")); own = A + "sfx/%s.mp3"
+bus, big = np.zeros(N, np.float32), np.zeros(N, np.float32); rows = []
+def put(src, name, t, db, mx, skip=0., fade=.35, free=False, peak=True):
+    """One effect with its loudest moment (or its start) at t. free: may stand level with the voice."""
+    x = load(src % name)[int(skip * SR):]; x = x / (np.abs(x).max() + 1e-9) * .5; k = int(np.argmax(smooth(np.abs(x[:int(1.2 * SR)]), 480))) if peak else 0; st = int(t * SR) - k; a = max(st, 0); y = x[a - st:][:min(N - a, int(mx * SR))].copy()
+    if len(y) < 10: return
+    f = min(len(y), int(fade * SR)); y[-f:] *= np.linspace(1, 0, f); y *= 10 ** (db / 20); sp = talk[a:a + len(y)]; cut = 0.
+    if sp.sum() > .05 * SR and not free: cut = max(0., rms(y[sp]) - rms(vo[a:a + len(y)][sp]) - CEIL); y *= 10 ** (-cut / 20)
+    (big if free else bus)[a:a + len(y)] += y; rows.append((name, t, cut))
+def bed(src, name, a, b, db, fi=.5, fo=.8, skip=0., upto=None):
+    x = load(src % name); x = x[int(skip * SR):int(upto * SR) if upto else None]; x = x / (np.abs(x).max() + 1e-9) * .5; i, j = int(max(a, 0) * SR), min(int(b * SR), N); y = np.resize(x, j - i).astype(np.float32).copy(); p, q = int(fi * SR), int(fo * SR)
+    if p: y[:p] *= np.linspace(0, 1, p)
+    if q: y[-q:] *= np.linspace(1, 0, q)
+    bus[i:j] += y * 10 ** (db / 20); rows.append((name + " (bed)", a, 0.))
+C = [0, 3.02, 5.3, 7.0, 8.26, 10.0, 11.58, 13.7, 15.95, 18.4, 21.1, 23.7, 26.1, 28.8, 30.85, 32.82, 34.3, 37.25, 39.38, 41.6, 43.65, 45.9, 47.15, 48.92, 50.65, 53.35, 54.8, 57.05, 58.2, 59.95, 61.12, 62.34, 64.34, 66.0, 67.87, 70.45, LEN]; cut = lambda n: C[n - 1]
+fumo = ST + "fumo-liyongo/audio/sfx/%s.mp3"; troy = roma; kn = ST + "mwindo/audio/sfx/%s.mp3"
+bed(wanj, "birds", 0, cut(4), -16, .1, .4); put(wanj, "chime", cut(1) + 2.05, -12, 1.2, fade=.6); bed(luan, "run", cut(2) + .1, cut(3), -13, .3, .3); bed(wanj, "crowd", cut(2), cut(4), -17, .2, .5); put(luan, "thud", cut(3) + .50, -2, .6, free=True); put(luan, "crunch", cut(3) + .55, -9, .6, fade=.3)
+bed(wanj, "birds", cut(4), cut(7), -12, .3, .5); put(troy, "whoosh_low", cut(4), -13, 1.2, fade=.6); bed(emu, "wheat_wind", cut(6) - .1, cut(7), -12, .2, .3); bed(wanj, "crowd", cut(7) + .7, cut(8) + .1, -7, .15, .3); put(luan, "snap", cut(8) + 1.22, -7, .5); bed(emu, "wheat_wind", cut(9), cut(10) + .2, -11, .3, .4)
+bed(wanj, "crowd", cut(10), cut(11) + .5, -9, .2, .8); put(luan, "heartbeat", cut(11) + .6, -9, 1.9, fade=.6)
+[put(luan, "thud", cut(12) + u, -9, .5) for u in (.35, 1.0, 1.65, 2.2)]; put(luan, "clang", cut(12) + 1.9, -14, 1.2, fade=.7); put(luan, "heartbeat", cut(13) + .1, -9, 2.6, fade=.4)
+put(own, "iron", cut(14) + .2, 0, 4.7, free=True, fade=.6, peak=False); put(wanj, "chime", cut(16) + .55, -5, 1.6, fade=.9); bed(wanj, "crowd", cut(16) + .3, cut(17) + .3, -8, .2, .4); put(troy, "cheer", cut(16) + .5, -9, 1.5, fade=.8)
+put(wanj, "earth_crack", cut(17) + .5, -5, 1.6, fade=.6); put(luan, "rumble", cut(17) + .4, -8, 2.2, fade=.8); put(wanj, "earth_sink", cut(17) + 1.55, 1, 1.8, free=True, fade=.8); [put(luan, "thud", cut(18) + u, -7, .5) for u in (.3, .95, 1.6)]; bed(wanj, "crowd", cut(18), cut(19), -13, .2, .4)
+put(luan, "drums", cut(19), -9, 2.0, fade=.6, peak=False); bed(luan, "run", cut(20), cut(21) + .1, -6, .05, .3); bed(emu, "wheat_wind", cut(20), cut(21), -11, .2, .2)
+bed(emu, "wheat_wind", cut(21), cut(25), -8, .3, .5); put(wanj, "thunder", cut(21) + .1, -4, 2.6, fade=1.0); put(luan, "rumble", cut(22) + .2, -9, 1.2, fade=.6); [put(luan, "clang", cut(23) + u, d, .7, free=u > .9, fade=.4) for u, d in ((.36, -7), (.66, -7), (.98, -3))]; put(luan, "drums", cut(24) + .1, -8, 1.6, fade=.6, peak=False)
+bed(luan, "fire", cut(25), cut(27), -10, .3, .3); bed(luan, "fire", cut(28), cut(29), -12, .1, .2); put(own, "rooster", cut(27) + .95, -2, 1.5, skip=1.0, free=False, fade=.4, peak=False); put(wanj, "chime", cut(27) + .30, -10, 1.0, fade=.6); bed(wanj, "crowd", cut(29) + .1, cut(30), -10, .2, .3)
+put(fumo, "bow", cut(30) + .1, -7, .8, fade=.3, peak=False); put(luan, "whoosh", cut(30) + .95, -4, .5, free=True); put(luan, "slice", cut(31) + .34, -2, .8, free=True, fade=.3); put(luan, "heartbeat", cut(31) + .5, -12, .8)
+bed(luan, "run", cut(32), cut(33), -5, .05, .4); put(wanj, "thunder", cut(32) + 1.2, -9, 1.8, fade=1.0); bed(emu, "wheat_wind", cut(32), cut(35), -9, .3, .6); put(wanj, "chime", cut(33) + .9, -13, 1.0, fade=.6)
+bed(luan, "drums", cut(35), LEN, -13, .4, .1); put(wanj, "chime", cut(36) + .9, -8, 1.1, fade=.5)
+def music():
+    """The track lasts 48 s with its fade and the film 72: a stretch in the middle is heard twice, joined where the two sound most alike."""
+    x = load(A + "music.mp3"); a0, d = 41.0, 24.7; w = int(.5 * SR); e = lambda t: smooth(np.abs(x[int(t * SR):int(t * SR) + w]), 960)[::480]; b = max(np.arange(a0 - d - .6, a0 - d + .6, .01), key=lambda t: np.corrcoef(e(a0), e(t))[0, 1]); f = int(.12 * SR); i, j = int(a0 * SR), int(b * SR); k = np.linspace(0, 1, f); m_ = x[i:i + f] * np.cos(k * np.pi / 2) + x[j:j + f] * np.sin(k * np.pi / 2); y = np.r_[x[:i], m_, x[j + f:]][:N]; return np.pad(y, (0, N - len(y)))
+mu = music(); mu *= 10 ** ((-17 - rms(mu)) / 20) if rms(mu) > -60 else 1; f = int(.25 * SR); mu[:f] *= np.linspace(0, 1, f); mu[-f:] *= np.linspace(1, 0, f); hush = np.interp(np.arange(N) / SR, [18.4, 18.8, 23.4, 23.8, 26.6, 27.0, 28.6, 28.9, 64.0, 64.5, 67.6, 68.0], [1, .5, .5, 1, 1, .15, .15, 1, 1, .45, .45, 1])
+from scipy.ndimage import minimum_filter1d
+def under(x, db):
+    """Hold x at least db below the voice, moment by moment, while he is speaking."""
+    n = int(.12 * SR); e = smooth(np.abs(x), n) + 1e-6; v = smooth(np.abs(vo), n); g_ = np.where(v > .012, np.minimum(1, v * 10 ** (db / 20) / e), 1.); return x * np.clip(smooth(minimum_filter1d(g_, int(.09 * SR)), int(.05 * SR)), 0, 1).astype(np.float32)
+bus = under(bus, CEIL) + under(big, -3.5); md = 10 ** ((MUSIC_DB + 11) / 20) * (1 - .62 * np.clip(env / .04, 0, 1)) * hush; mu = under(mu * md, -12.) ; md = 1.; bg = mu + bus; out = (vo + bg).astype(np.float32); out.tofile("/tmp/m_mix.f32")
+def lufs(args): return float(re.findall(r"\n\s+I:\s+(-?[0-9.]+) LUFS", subprocess.run(["ffmpeg", "-hide_banner", *args, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr)[-1])
+RAW = ["-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "/tmp/m_mix.f32"]; gain = -14 - lufs(RAW)
+for _ in range(3):                                               # bring it to -14 LUFS; the limiter holds the loudest effects
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *RAW, "-af", "volume=%.2fdB,aresample=192000,alimiter=limit=.80:level=0:attack=2:release=60,aresample=48000" % gain, "-t", str(LEN), "-c:a", "pcm_s16le", A + "final_mix.wav"], check=True); gain += -14 - lufs(["-i", A + "final_mix.wav"])
+g = ~talk; L = ["MIX REPORT (measured levels; nobody has judged the mix by ear)", "", "speaking %.1f s of %.1f s" % (talk.sum() / SR, N / SR), "voice while speaking: %.1f dB; music %.1f dB below it; effects %.1f dB below it" % (rms(vo[talk]), rms(vo[talk]) - rms((mu * md)[talk]), rms(vo[talk]) - rms(bus[talk])), "music in the pauses: %.1f dB; music while speaking: %.1f dB" % (rms((mu * md)[g]), rms((mu * md)[talk]))]
+for q in W:                                                       # words the music and effects come close to, counting only the moments he is speaking
+    a, b = int((q["s"] - .1) * SR), int(q["e"] * SR); k = np.arange(max(a, 0), min(b, N)); k = k[env[k] > .035]
+    if len(k) > .06 * SR and rms(vo[k]) - rms(bg[k]) < 5: L.append("  word %-14s at %5.2f s: the voice is %.1f dB above everything else" % (q["raw"], q["s"], rms(vo[k]) - rms(bg[k])))
+L.append("effects held down to stay under the voice: " + (", ".join("%s at %.1f s (%.1f dB)" % (n, t, c) for n, t, c in rows if c > .05) or "none"))
+r = subprocess.run(["ffmpeg", "-hide_banner", "-i", A + "final_mix.wav", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr; L.append("final mix: %s LUFS, range %s LU, true peak %s dBFS, %.2f s" % (re.findall(r"\n\s+I:\s+(-?[0-9.]+) LUFS", r)[-1], re.findall(r"LRA:\s+([0-9.]+) LU", r)[-1], re.findall(r"Peak:\s+(-?[0-9.]+) dBFS", r)[-1], len(load(A + "final_mix.wav")) / SR))
+os.makedirs(A + "../docs", exist_ok=True); open(A + "../docs/mix_report.txt", "w").write("\n".join(L) + "\n"); print("\n".join(L))
