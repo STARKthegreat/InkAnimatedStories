@@ -340,7 +340,7 @@ def sparks(im, cam, at, t, n=12, seed=1, col="#ffe08a", r=3.4):
     for i in range(n): a = g.uniform(0, 6.28); d = np.array([math.cos(a), math.sin(a)]); s = r * k * g.uniform(.5, 1.); p0 = q[:2] + d * s * u ** .6; p1 = q[:2] + d * s * max(0, u - .25) ** .6 * .9; [cv2.line(im, tuple(int(z * 16) for z in p1), tuple(int(z * 16) for z in p0), c, max(2, int(w * k * (1 - u))), cv2.LINE_AA, 4) for w, c in ((.26, (.05, .05, .08)), (.14, tuple(float(v) / 255 for v in bgr(col))))]
     return im
 
-# ================================================================ Queen Amina: the list of kings, gifts, kola nuts, bricks
+# ================================================================ small props
 for k, v in dict(paper="#f3e6c6", paper_d="#c9b083", inkb="#3a2418", kola="#b5423c", kola_d="#6e1f28", kola_l="#f0c9a0", clayb="#c4683c", clayb_d="#753420", reed="#b98a4a", reed_d="#6f4a22", sack="#d8c09a", sack_d="#94764e").items(): colour(k, v)
 ROW, TOP_, PW, PH = 262, 150, 1200, 2020                             # the page: seven rows, written from right to left
 
@@ -427,3 +427,11 @@ def burning(im, cam, lines, t, h=14., amt=1., smokey=1., glow=.8, k=1., rise=60.
     im = smoke(im, cam, S, col, dark, True, .96); im = lampglow(im, cam, [m + V3(0, 3 * k, 0)], 26 * k, glow * min(1, amt) * (1 + .06 * math.sin(t * 21)), "#ff7a2a", 2.6)
     for i, (a, b, s_, d) in enumerate(sorted(L, key=lambda q: -float(np.dot((q[0] + q[1]) / 2 - cam.pos, cam.R[2])))): im = curtain(im, cam, a, b, t + i * .37, h * s_, np.clip((amt - d) / max(.05, 1 - d), 0, 1), seed + i, tw)
     return embers(im, cam, m, t, int(60 * min(1, amt)), 46 * k, 46 * k, seed + 1, .32 * k, 1., .12)
+def stormring(im, cam, t, f=0., seed=1, n=70, y=(110, 260), rad=(330, 460), k=1., col="#6a4a56", dark="#1c1524", speed=1.):
+    """Storm cloud all the way round, for a camera that circles. Lit from inside when the lightning goes (f)."""
+    r = np.random.default_rng(seed); P = []; fw = nrm(cam.R[2] * [1, 0, 1])
+    for i in range(n):
+        u = r.random(5); an = 2 * math.pi * (i + .8 * u[0]) / n + .022 * speed * t * (.5 + u[4]); d = V3(math.sin(an), 0, math.cos(an))
+        if np.dot(d, fw) < .45: continue
+        P.append((d * lerp(rad[0], rad[1], u[2]) + V3(0, lerp(y[0], y[1], u[1]) + 3 * math.sin(t * .8 + i), 0), k * (24 + 26 * u[3]) * (1 + .03 * math.sin(t * 2 + i)), i * 7 + seed, .10 + .45 * (1 - u[1]) + .15 * u[4]))
+    a, b = (np.array(bgr(q), float) for q in (dark, col)); hot = np.array(bgr("#ffe9d2"), float); mixc = lambda c, q: "#%02x%02x%02x" % tuple(int(v) for v in (c * (1 - q) + hot * q)[::-1]); return smoke(im, cam, P, mixc(b, .75 * f), mixc(a, .45 * f))

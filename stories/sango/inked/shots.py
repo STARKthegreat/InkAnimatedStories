@@ -6,13 +6,39 @@ from sets import *
 from things import *
 from cast import WEAR
 
-def idle(t, s=0., amt=1.): return .06 * amt * math.sin(t * 2.3 + s), .05 * amt * math.sin(t * 2.3 + s)
+# ---------------------------------------------------------------- the camera never stands still
+_Cam, _shot, NOW = Cam, shot, [0]
+def Cam(pos, look, fov=35, roll=0, shift=(0, 0)): c = _Cam(pos, look, fov, roll, shift); c.arg = (np.asarray(pos, float), np.asarray(look, float), fov, roll, shift); return c
+def shot(n):
+    def d(f):
+        def g(t, c): NOW[0] = n; return f(t, c)
+        return _shot(n)(g)
+    return d
+def track(u, v): return float(np.interp(u, [q[0] for q in v], [q[1] for q in v])) if isinstance(v[0], tuple) else lerp(v[0], v[1], .7 * u + .3 * ease(u)).item()
+MOVES = {
+    5: dict(hold=0.), 6: dict(az=(-46, 22), y=(-1.0, 1.5), z=(1.12, .80), roll=(-8, 5), hold=.35), 7: dict(az=(26, -20), z=(1.18, .94), x=(0, -.8)), 8: dict(x=(-3.2, -1.6), az=(-26, 16), z=[(0, .74), (.36, .86), (.44, 1.0), (1, 1.06)], hold=.2),
+    9: dict(az=(-38, 14), el=(-8, 4), z=(1.22, .94), x=(-.4, -1.1)), 10: dict(az=(22, -20), y=(-2.4, .8), z=(1.08, .94), x=(-1.6, -.6)), 11: dict(az=(20, -16), z=(1.12, .90), x=(-1.2, -1.0), hold=.2), 12: dict(az=(-30, 26), z=(1.02, .90), x=(0, -1.6)), 13: dict(az=(-24, 16), z=[(0, 1.2), (.55, .94), (1, .80)]),
+    14: dict(az=(26, -20), el=(-2, 5), z=(1.14, .90), x=(0, 1.8), hold=.2), 15: dict(az=(30, -26), z=(1.16, .94), x=(-1.5, 1.2)), 16: dict(az=(70, -26), z=(1.3, .92), roll=(8, -4)), 17: dict(az=(-34, 22), el=(16, -8), z=(1.35, .84)), 18: dict(az=(-20, 14), z=[(0, 1.2), (.3, .98), (1, .86)], hold=.3),
+    19: dict(az=(-12, 8), hold=.2), 20: dict(az=(-34, 16), z=[(0, 1.12), (.46, 1.0), (.62, .74), (1, .66)], y=[(0, 0), (.46, 0), (.62, 1.6), (1, 2.0)], hold=.25), 21: dict(az=(-34, 26), z=(1.15, .90), y=(-2, 1.5), hold=.4), 22: dict(az=(12, -14), y=(-2, 13), z=(.84, 1.14), hold=.2),
+    23: dict(az=(-32, 24), z=(1.12, .76), hold=.45), 24: dict(az=(30, -16), el=(14, -3), z=(1.25, .90)), 25: dict(y=(-4, 9), az=(7, -8), z=(1.0, 1.0), low=1.), 26: dict(az=(-34, 18), z=(1.0, 1.1)), 27: dict(az=(24, -16), z=(.98, 1.14)), 28: dict(y=(-6, 26), z=(.86, 1.35), ly=(3, -8)),
+    29: dict(az=(-46, 30), el=(12, -2), z=(1.15, .74)), 30: dict(az=(-44, 26), y=(-1.5, .4), z=(1.05, .94)), 31: dict(az=(-30, 12), z=(1.25, .84)), 32: dict(az=(-4, 6), z=(.98, 1.14), ly=[(0, -11), (.28, -4), (.5, 2), (1, 3)], hold=.3),
+    33: dict(az=(-44, 34), y=(-1.5, 1.5), z=(1.0, .82), hold=.2), 34: dict(az=(42, -36), y=(3, -1), z=(1.05, .82)), 35: dict(az=(-32, 20), y=(-3, 3), z=(.82, 1.06), hold=.2), 36: dict(az=(48, -14), el=(34, -2), z=(1.5, .84)), 37: dict(az=(-36, 14), el=(-14, 2), z=(1.25, .80)),
+    38: dict(az=(-40, 24), y=(-1, 4), z=(1.15, .82), hold=.3), 39: dict(az=(-7, 5), y=(5, -.5), z=(1.22, .94), roll=(-5, 2)), 40: dict(az=(-28, 20), el=(8, -2), y=(0, .7), z=(1.2, .92))}
+# shot: what the camera does on top of its framing (see moved)
+def moved(cam, t):
+    """The camera's own travel: az, el = degrees round the subject, z = times the distance, x = sideways, y = up, ly = the look point up, roll, fov = times the lens, hold = how shaky the hand is. (start, end) or [(when 0..1, value), ..]."""
+    n = NOW[0]; m = MOVES.get(n)
+    if m is None or not hasattr(cam, "arg"): return cam
+    D = dur(n); u = float(np.clip(t / D, 0, 1)); g = lambda k, o: track(u, m[k]) if k in m else o; p, l, fov, roll, sh = cam.arg; r = p - l; r = rot(Y, g("az", 0.)) @ r; sd = nrm(np.cross(r, Y)); r = rot(sd, -g("el", 0.)) @ r * g("z", 1.); w = m.get("hold", .10); L_ = float(np.linalg.norm(r)) / 30.
+    q = t + n * 3.7; hand = np.array([math.sin(q * 2.9) + .5 * math.sin(q * 6.1 + 1), math.sin(q * 3.7 + 2) + .5 * math.sin(q * 7.3), 0]) * w * L_; tr = -sd * g("x", 0.) + Y * g("y", 0.); l2 = l + tr + Y * g("ly", 0.); p2 = l + tr + r + hand; p2[1] = max(p2[1], G + m.get("low", .9)); return Cam(p2, l2, fov * g("fov", 1.), roll + g("roll", 0.) + w * 1.6 * math.sin(q * 2.3), sh)
+
+def idle(t, s=0., amt=1.): return .10 * amt * math.sin(t * 2.6 + s), .08 * amt * math.sin(t * 2.6 + s)
 def bump(t, a, w=.06): return math.exp(-((t - a) / w) ** 2)
 def said(t, W): return max([0.] + [math.sin(math.pi * (t - a) / (b - a)) for a, b in W if a <= t < b])
 class Who(Fig):
     def __init__(s, look, a, ex=None, t=0., extra=(), **k): a.done(); s.t = t; w = WEAR.get(look); super().__init__(look, a, dict(dict(st=t), **(ex or {})), extra=list(extra) + (w(a.p, t) if w else []), **k)
 def scene(cam, bg, items, t, focus=26., blur=.8, **k):
-    return dict(cam=cam, bg=lambda c: bg.render(c, focus=focus, blur=blur, t=t), items=items, **k)
+    cam = moved(cam, t); return dict(cam=cam, bg=lambda c: bg.render(c, focus=focus, blur=blur, t=t), items=items, **k)
 def chain_(*f):
     def g(im, cam):
         for q in f: im = q(im, cam) if q else im
@@ -31,7 +57,7 @@ def tochest(a, S, up=-.34): return a.hand(S, (-.18, up, .42), (1, -.6, -.2), (-.
 def tomouth(a, S, o=0.): return a.hand(S, (0, 0, 0), (1, -.6, -.2), (-.55, .8, .1), (0, -.2, -1), 16, 3, w=a.sh["head"] + a.F @ V3((1 if S == "L" else -1) * 1.5, -.95 - o, 1.75))
 def clasp(a): a.hand("L", (-.02, -.60, .40), (1, -.4, -.3), (-.85, -.25, .4), (.3, .3, .8), 24, 2); return a.hand("R", (.02, -.62, .44), (1, -.4, -.3), (-.85, -.25, .4), (.3, .3, .8), 24, 2)
 def stander(look, x, z, yaw, t, s=0, arms="down", ex=None, head=(0, 0, 0), lean=0., crouch=0., extra=(), wide=.12, **k):
-    a = Act(actor(look), x, z, yaw); br, dr = idle(t, s * 1.7); a.torso(br, dr + crouch, 0, (0, 0, 0), (lean, 0, 0), head); a.stand(wide, .1 + .1 * (s % 2))
+    a = Act(actor(look), x, z, yaw); br, dr = idle(t, s * 1.7); q = t * 2.1 + s * 1.9; a.torso(br, dr + crouch, .10 * math.sin(q * .7), (0, 0, 0), (lean + 2.0 * math.sin(q), 3.5 * math.sin(q * .8 + 1), 1.5 * math.sin(q * .6)), tuple(np.array(head, float) + [2.5 * math.sin(q * 1.3 + 2), 6 * math.sin(q * .9), 2 * math.sin(q)])); a.stand(wide, .1 + .1 * (s % 2))
     if callable(arms): extra = list(extra) + list(arms(a) or [])
     elif arms == "hips": hips(a, "L"); hips(a, "R")
     elif arms == "clasp": clasp(a)
@@ -83,28 +109,39 @@ def hallfire(x, z, w, d, h, rise, base=G): return [(V3(x - w * .30, base + h + r
 FROMHILL = hallfire(0, -300 + 42.5, 85 + 17.5, 21, 18.7, 21, G - 130)
 def onscreen(cam, p): return cam.proj(np.asarray(p, float)[None])[0]
 # ---------------------------------------------------------------- 1 "This king called down lightning."
+def orbit(at, az, y, d): return np.asarray(at, float) * [1, 0, 1] + V3(math.sin(math.radians(az)) * d, y, math.cos(math.radians(az)) * d)
+def rising(t, seed=3, n=16, r=(4., 11.), sp=9., grade=(1, 1, 1)):
+    """Small stones lifting off the rock round him."""
+    g = np.random.default_rng(seed); o = []
+    for i in range(n): u = g.random(6); an = u[0] * 6.283 + t * (.5 + u[1]); d = lerp(r[0], r[1], u[2]).item(); h = max(0., t - .25 * u[3]) * sp * (.35 + .9 * u[4]); o.append(ball(V3(math.sin(an) * d, G + .2 + h, math.cos(an) * d), .22 + .42 * u[5], "granite", (1.2, .8, 1.), rot(nrm(g.random(3) - .5), 200 * t * u[1] + 90 * u[3]), n=8))
+    return Obj(o, at=V3(0, G, -2), grade=grade, shadow=False)
 @shot(1)
 def s1(t, c):
-    D = dur(1); k = ease(t, 0, D); up = ease(t, .05, .55); hit = 1.86; f = max(.55 * flicker(t, (.62,)), flicker(t, (hit, hit + .30))); a = Act(actor(SG), 0, 0, 14); w = .05 * math.sin(t * 23) * up
-    a.torso(.05 * math.sin(t * 3), .1, 0, (0, 0, 0), (-10 * up, 4, 0), (-15 * up, -6, 0)); a.foot("L", .5, .9, 16).foot("R", .5, -.7, 26); h, d = a.grip("R", lerp((.35, .10, .55), (.26, .93 + w, .16), up), lerp((0, 1, .4), (-.05, 1, .15), up), (1, .1, .3), pole=(1, -.3, -.4)); a.hand("L", lerp((.45, -.6, .3), (.88, .30 + w, .22), up), (1, -.3, -.3), (.6, .8, .2), (.1, .3, 1), 6, 15)
-    M = Who(SG, a, dict(lid=.20, knit=.75, open=.25 + .45 * bump(t, .9, .6) + .4 * bump(t, hit + .1, .4), teeth=0, brow=-.01, look=(0, .30)), t, sk="s1", extra=charm(h + d * .3, d, a.F @ X, 1.25), sdir=(.5, .4, .7), grade=warm(SG_, .5 * f))
-    cam = Cam(V3(-3.4 + 2.2 * k, -5.6 + .6 * k, 22.5 - 2.5 * k) + jitter(t, [hit], .35), (.3, 5.0, 0), 56, roll=-5 + 5 * k); bg = crest("storm")
-    def pre(im, cam): im = anvil(im, cam, t, f, 1, 24, (110, 260), (-460, -330), 420, 1.15); im = bolt(im, 250, -20, 1010, 5, .9 * flicker(t, (.62,)), 6); im = bolt(im, 830, -20, 1220, 23, f if t >= hit else 0, 17); return lightup(im, f, .5)
-    return scene(cam, bg, [M], t, 26, 1., light=(-.4, .8, -.5), shadow=STSH, pre=pre, post=lambda im, cam: white(lightup(rain(im, t, .35, .2), .35 * f), .55 * (hit <= t < hit + .067)))
+    D = dur(1); H1, H2 = .62, 1.86; up = pop(t, .22, .58); th = ease(t, 2.12, 2.46); f = max(.7 * flicker(t, (-.02,)), .8 * flicker(t, (H1,)), flicker(t, (H2, H2 + .22)), (.26 + .16 * math.sin(t * 47)) * (H1 < t < H2 + .5)); sk = .07 * math.sin(t * 57) * (H1 < t < H2 + .4)
+    a = Act(actor(SG), 0, 0, 0); a.torso(.05 * math.sin(t * 3) + sk, 1.9 * (1 - min(1, up)) + .5 * th, -.5 * (1 - min(1, up)) + .8 * th, (0, 0, 0), (26 * (1 - up) - 14 * up * (1 - th) + 16 * th, 30 * (1 - up) - 10 * th, 0), (18 * (1 - up) - 22 * up * (1 - th), -8 * (1 - up), 0)); a.foot("L", .6, 1.3 + 1.6 * th, 14).foot("R", .6, -1.1, 28)
+    h, d = a.grip("R", lerp(lerp((-.35, -.75, .55), (.20, 1.0, .10), up), (.30, -.16, 1.02), th), lerp(lerp((.6, .1, 1), (-.05, 1, .10), up), (-.02, .50, 1), th), lerp((1, .1, .3), (.2, .3, 1), th), pole=(1, -.4, -.4)); a.hand("L", lerp(lerp((.5, -.5, .5), (.90, .28, .15), up), (.72, -.30, -.42), th), (1, -.3, -.3), lerp((.6, .7, .2), (.6, -.5, -.6), th), (.1, .3, 1), 6, 15); tip = h + d * 3.6
+    M = Who(SG, a, dict(lid=.22 - .12 * bump(t, H1 + .1, .2), knit=.85, open=.15 + .60 * bump(t, .55, .35) + .75 * ease(t, 1.7, 1.95), teeth=.4, brow=-.01, look=(0, .35 * up * (1 - th))), t, sk="s1", extra=charm(h + d * .3 - V3(0, 0, .5 * th), d, a.F @ X, 1.2), sdir=(.5, .4, .7), grade=warm(SG_, .75 * f))
+    e = 1 - (1 - min(1, t / 2.3)) ** 2.2; pos = orbit((0, 0, 0), lerp(104, -14, e).item(), lerp(-6.9, -5.4, e).item(), lerp(33, 20.5, e).item() - 4.0 * th) + jitter(t, [H1, H2], .5); tgt = lerp(V3(0, 1.2, 0), V3(-.2, 5.6, 0), ease(t, .05, .7)) + V3(.0, -1.4 * th, 2 * th); q = t * 1.; cam = _Cam(pos + .10 * V3(math.sin(q * 9), math.sin(q * 11), 0), tgt, 58 - 3 * e, roll=16 * (1 - e) - 5 * th + 3 * math.sin(t * 5) * (H1 < t))
+    def pre(im, cam): im = stormring(im, cam, t, min(1, f), 1, 78, (90, 300), (330, 460), 1.25, speed=5.); im = bolt(im, 960, -20, 1180, 5 + int(t * 7), .9 * flicker(t, (.0, .30, 1.25)), 6); im = bolt(im, 90, -20, 1240, 23, f if t >= H2 else 0, 15); return lightup(im, min(1, f), .5)
+    def post(im, cam):
+        q = onscreen(cam, tip)
+        if t >= H1: a_ = max(.75 * (t < H2 + .30), flicker(t, (H1, H2))); im = bolt(im, int(q[0]) + int(170 * math.sin(int(t * 15) * 1.7)), -20, int(q[1]), 60 + int(t * 15), a_, 12 + 16 * flicker(t, (H1, H2)), int(q[0])); im = lampglow(im, cam, [tip], 4 + 3 * f, .55, "#cfe0ff"); im = embers(im, cam, tip - V3(0, 1, 0), t * 3, 26, 5, 5, 4, .05, .9)
+        return white(lightup(rain(im, t, .5, .2), .30 * f), .75 * (H1 <= t < H1 + .05) + .6 * (H2 <= t < H2 + .067) + .8 * ease(t, D - .10, D))
+    return scene(cam, crest("storm"), [M, rising(t, grade=warm(SG_, .6 * f))], t, 24, 1., light=(-.4, .8, -.5), shadow=STSH, pre=pre, post=post)
 
 # ---------------------------------------------------------------- 2 "It hit his own home."
 @shot(2)
 def s2(t, c):
     D = dur(2); k = ease(t, 0, D); hit = .07; f = flicker(t, (hit, hit + .34)); a = Act(actor(SG), -2.6, 1.0, 172); dr = ease(t, .55, 1.2); a.torso(0, .15, 0, (0, 0, 0), (4 - 6 * bump(t, .2, .12), 0, 0), (6, -4, 0)); a.foot("L", .5, .6, 14).foot("R", .5, -.7, 20); h, d = a.grip("R", lerp((.10, .16, .98), (.24, -.22, .80), dr), lerp((0, .15, 1), (0, .2, 1), dr), (0, 1, 0), pole=(1, -.6, -.2)); a.hand("L", (.62, -.42 + .2 * bump(t, .2, .15), .2), (1, -.3, -.3), (.3, -.6, .5), (.1, .3, 1), 8, 14)
-    M = Who(SG, a, dict(lid=.1), t, sk="s2", extra=charm(h + d * .3, d, Y, 1.2), sdir=(-.3, .3, -.7), grade=warm(SG_, .5 * f)); cam = Cam(V3(2.2 - .8 * k, 13.5 - .5 * k, 25 - 3 * k) + jitter(t, [hit], .7), (2.2, -13.5, -32), 46, roll=3 - 3 * k); am = .95 * ease(t, hit + .05, 1.7)
+    M = Who(SG, a, dict(lid=.1), t, sk="s2", extra=charm(h + d * .3, d, Y, 1.2), sdir=(-.3, .3, -.7), grade=warm(SG_, .5 * f)); dv = ease(t, .30, D + .35); dv = .35 * dv + .65 * dv * dv; cam = _Cam(lerp(V3(5.5 - 3 * k, 14.5, 27 - 7 * k), V3(5, -34, -128), dv) + jitter(t, [hit], .8 + 2 * dv), lerp(V3(1.4, -13.5, -32), V3(1, -92, -262), min(1, 1.5 * dv)), 50 + 6 * dv, roll=7 - 5 * k - 10 * dv); am = .95 * ease(t, hit + .05, 1.7)
     def pre(im, cam): q = onscreen(cam, ROOF + V3(0, 6, 0)); im = bolt(im, 620, -20, int(q[1]), 41, max(f, .95 * (hit <= t < hit + .12)), 18, int(q[0])); im = burning(im, cam, FROMHILL, t, 20, am, .8, .6, 2.6, 34, tw=8.); return lightup(im, f, .6)
-    return scene(cam, crest("storm"), [M], t, 34, .7, light=(.1, .8, .5), shadow=STSH, pre=pre, post=lambda im, cam: white(rain(im, t, .35, .2), .8 * (hit <= t < hit + .05) + .35 * (hit + .05 <= t < hit + .1)))
+    return scene(cam, crest("storm"), [M], t, 34, .7, light=(.1, .8, .5), shadow=dict(STSH, dark=.5 * (1 - ease(t, .45, .70))), pre=pre, post=lambda im, cam: white(rain(im, t, .35, .2), .8 * (hit <= t < hit + .05) + .35 * (hit + .05 <= t < hit + .1)))
 
 # ---------------------------------------------------------------- 3 "And he is the one who aimed it."
 @shot(3)
 def s3(t, c):
     D = dur(3); k = ease(t, 0, D); g = ease(t, .15, .60); lo = ease(t, 1.62, 2.2); f = .5 * flicker(t, (1.10,)); fl = 1 + .05 * math.sin(t * 19) + .04 * math.sin(t * 31); a = Act(actor(SG), 0, 0, -6); br = .06 * math.sin(t * 7) * g; a.torso(0, .1 + br, 0, (0, 0, 0), (3, -4, 0), (3 + 3 * g, 3, -2 * g)); a.stand(.3, .2); h, d = a.grip("R", lerp((-.42, -.30, .93), (-.30, -.58, .70), lo), lerp((-.10, .75, .8), (-.1, .9, .6), lo), (.2, 1, 0), pole=(1, -.5, -.2)); down(a, "L"); a.done(); hd = a.sh["head"]
-    M = Who(SG, a, dict(lid=.24 - .16 * g, brow=.10 * g, knit=.5 - 1.3 * g, look=(0, -.12 - .1 * g), smile=.75 * (1 - g) - .25 * g, open=.28 * (1 - g) + .20 * g + .18 * bump(t, 1.0, .3), round=.5 * g, sweat=g), t, sk="s3", extra=charm(h + d * .3, d, Y, 1.25), sdir=(.35, -.5, .8), grade=tuple(np.array(FG) * fl + .2 * f)); cam = Cam(hd + V3(1.6 - 1.4 * k, -1.2 + .4 * k, 17.5 - 4.6 * k), hd + V3(.1, -.75 + .45 * k, 0), 39, roll=-3 + 3 * k)
+    M = Who(SG, a, dict(lid=.24 - .16 * g, brow=.10 * g, knit=.5 - 1.3 * g, look=(0, -.12 - .1 * g), smile=.75 * (1 - g) - .25 * g, open=.28 * (1 - g) + .20 * g + .18 * bump(t, 1.0, .3), round=.5 * g, sweat=g), t, sk="s3", extra=charm(h + d * .3, d, Y, 1.25), sdir=(.35, -.5, .8), grade=tuple(np.array(FG) * fl + .2 * f)); u = ease(t, .10, .95); q_ = h + d * 1.2; e = min(1, t / D); cam = _Cam(lerp(q_ + V3(-6.5, -1.5, 7.5), hd + orbit((0, 0, 0), 30 - 44 * e, -.8, 16.5 - 5.0 * e), u) + .12 * V3(math.sin(t * 7), math.sin(t * 9 + 1), 0) + jitter(t, [1.10], .25), lerp(q_, hd + V3(.1, -.75 + .45 * k, 0), u), 41, roll=-14 * (1 - u) + 5 * e)
     def pre(im, cam): im = anvil(im, cam, t + 3, f, 3, 22, (30, 200), (-460, -330), 420, 1.2, col="#8a4a44", dark="#26141f"); im = bolt(im, 840, -20, 900, 9, f * 1.6, 6); return lightup(im, f, .4)
     return scene(cam, crest("blaze", .5), [M], t, 15, 1.6, light=(.2, .8, .4), shadow=STSH, pre=pre, post=lambda im, cam: embers(lampglow(im, cam, [hd + V3(-1, -9, 6)], 7, .30 * fl, "#ff7a2a"), cam, hd + V3(0, -7, 3), t, 34, 14, 14, 7, .045, .9, .1))
 
@@ -119,16 +156,16 @@ def ruling(look, x, z, yaw, t, chest=(-3, 0, 0), head=(0, 0, 0)):
     a = sitter(look, x, z, yaw, seat=8.0, apart=.9, br=.05 * math.sin(t * 2), chest=chest, head=head); [a.foot(S, yaw=16, pole=(.3, .6, 1), w=a.o * [1, 0, 1] + a.F @ V3(sx * (a.fx + .9), 0, a.Lt * 1.02) + V3(0, a.ank + 3.1, 0)) for S, sx in (("L", 1), ("R", -1))]; return a
 @shot(4)
 def s4(t, c):
-    D = dur(4); k = ease(t, 0, D); g = ease(t, .15, .62); a = ruling("sangoseat", 0, 0, 6, t, (-4, -12 + 14 * g, 0), (4 - 7 * g, -26 + 24 * g, 0)); gp = V3(-3.6, G + 11.0, 4.0); a.grip("R", gp, V3(-.04, 1, .02), (.2, .2, 1), pole=(1, -.4, -.5), world=True); onknees(a, "L", 9.0, 2.0, 3.4)
+    D = dur(4); k = ease(t, 0, D); g = ease(t, .15, .62); a = ruling("sangoseat", 0, 0, 6, t, (-4, -12 + 14 * g, 0), (4 - 7 * g, -26 + 24 * g, 0)); sl = ease(t, .42, .62); gp = V3(-3.6, G + 11.0 + 3.4 * ease(t, .05, .36) * (1 - sl), 4.0); a.grip("R", gp, V3(-.04, 1, .02), (.2, .2, 1), pole=(1, -.4, -.5), world=True); onknees(a, "L", 9.0, 2.0, 3.4)
     M = Who("sangoseat", a, dict(lid=.30, look=(.25 * (1 - g), -.02), knit=.35, smirk=.55 * ease(t, .75, 1.2), brow=-.01), t, sk="s4", extra=oshe(gp, V3(-.04, 1, .02), X, 1.25, 6.4, 4.9) + [panel(a, t=t)], sdir=(.55, .5, .6)); it = [*throne(0, -1.4)]
-    for i, (l, x, z, y) in enumerate((("elder", -10.4, -6.5, 20), ("lad", 10.2, -6.0, -20))): it.append(stander(l, x, z, y, t, i, ("clasp", "hips")[i], dict(lid=.30, look=(.25 * (1 if x < 0 else -1), 0)), head=(0, 10 * (1 if x < 0 else -1), 0), sk=f"f4{i}", blur=.5))
-    cam = Cam((2.6 - 2.4 * k, -.6 + .6 * k, 33 - 5.5 * k), (-.2, 3.0 + .5 * k, -1), 45, roll=2.5 - 2.5 * k); return scene(cam, yard("day"), it + [M], t, 30, 1.1, light=SUN, shadow=SH, post=lambda im, cam: glint(im, cam, gp + V3(2.6, 6.8, .4), .9 * bump(t, .95, .13), 1.0, rot_=t * 20))
+    for i, (l, x, z, y) in enumerate((("elder", -10.4, -6.5, 20), ("lad", 10.2, -6.0, -20))): it.append(stander(l, x, z, y, t, i, ("clasp", "hips")[i], dict(lid=.30, look=(.25 * (1 if x < 0 else -1), 0)), lean=26 * ease(t, .7, 1.2), head=(20 * ease(t, .7, 1.2), 10 * (1 if x < 0 else -1), 0), sk=f"f4{i}", blur=.5))
+    u = ease(t, .0, .95); e = t / D; ax = gp + V3(0, 6.0, 0); cam = _Cam(lerp(ax + V3(-7, -3.0, 10), orbit((0, 0, -1), 34 - 40 * e, -3.6 + 2.6 * e, 35 - 6 * e), u) + jitter(t, [.62], .55), lerp(ax, V3(-.2, 3.3, -1), u), 46, roll=-10 * (1 - u) + 3 - 3 * e); dst = [(gp[0] + 2.2 * math.cos(i * 1.05) * (.4 + 3 * w_), gp[2] + 1.6 * math.sin(i * 1.05) * (.4 + 3 * w_), w_, i) for i in range(6) for w_ in [(t - .60) / .55] if 0 < w_ < 1]; return scene(cam, yard("day"), it + [M], t, 30, 1.1, light=SUN, shadow=SH, mid=lambda im, cam: dust(im, cam, dst, '#dcb27e') if dst else im, post=lambda im, cam: glint(im, cam, gp + V3(2.6, 6.8, .4), .9 * bump(t, .22, .10), 1.0, rot_=t * 20))
 
 # ================================================================ B: who he was
 # ---------------------------------------------------------------- 5 "king of Oyo."
 @shot(5)
 def s5(t, c):
-    D = dur(5); k = ease(t, -.4, D + .3); cam = Cam((-96 + 50 * k, 108 - 16 * k, 0 - 46 * k), (-8 + 8 * k, -14, -318), 49, roll=3 - 3 * k)
+    D = dur(5); k = ease(t, -.4, D + .3); e = t / D; k = .7 * e + .3 * ease(e); cam = Cam((-190 + 190 * k, 160 - 74 * k, 20 - 66 * k), (-30 + 34 * k, -4 - 26 * k, -318), 50, roll=13 - 20 * k)
     return scene(cam, oyo("day"), [], t, 300, .45, post=lambda im, cam: birds(im, cam, t, 9, 5, (-20, 96, -160), (.97, .97, .95)))
 
 # ---------------------------------------------------------------- 6 "For seven years he fought,"
@@ -140,7 +177,7 @@ def s6(t, c):
         if M: h, d_ = a.grip("R", lerp((.34, .80, .05), (-.10, .10, .95), sl), lerp((.30, 1, -.35), (-.45, .35, 1), sl), (.2, .2, 1), pole=(1, -.2, -.5)); a.hand("L", (.60, -.25, .5), (1, -.3, -.3), (.3, .2, 1), (.1, 1, .1), 12, 10); ex = oshe(h, d_, a.F @ X, 1.12, 2.2, 5.0)
         else: h, d_ = a.grip("R", (.30, .62, .10), (.10, .45, 1), (.2, .2, 1), pole=(1, -.2, -.5)); ex = spear(h - d_ * 5, h + d_ * 9)
         it.append(Who(l, a, dict(lid=.22, knit=.9, open=.55 + .15 * math.sin(t * 9 + i), look=(0, 0), brow=-.01), t, extra=ex, sk=f"w6{i}", blur=0 if M else .4, sdir=(.6, .5, .6)))
-    z = -34 + v * min(t, D); cam = Cam((-3.4 + 3 * k, -5.0 + 1.6 * k, 32 + 6 * k), (.4, 3.4, -8), 40, roll=-4 + 4 * k)
+    z = -34 + v * min(t, D); zm = -39 + v * t; cam = Cam((0, -4.6 + 1.6 * k, zm + 30), (.4, 3.8, zm), 47)
     return scene(cam, savanna("day", "war"), it, t, 30, 1.0, light=SUN, shadow=SH, mid=lambda im, cam: dust(im, cam, dp, "#dcb27e"), post=lambda im, cam: glint(im, cam, V3(.2, 11.2, z - 4), .9 * bump(t, .75, .10), 1.2))
 
 # ---------------------------------------------------------------- 7 "and people said that"
@@ -175,8 +212,8 @@ def cupped(a, at, d=(0, 1, .2)):
     h, d_ = a.grip("R", at, d, (.2, -.2, 1), pole=(1, -.6, -.2)); return h, d_
 @shot(9)
 def s9(t, c):
-    D = dur(9); k = ease(t, 0, D); g = ease(t, .30, .80); a = Act(actor(SG), 0, 0, -4); a.torso(*idle(t), 0, (0, 0, 0), (2, 0, 0), (12 - 4 * g, -6, 3)); a.stand(.1); h, d = a.grip("R", lerp((-.05, -.62, .52), (-.40, -.40, .80), g), lerp((.3, 1, .2), (-.30, 1, .18), g), (.3, -.1, 1), pole=(1, -.7, -.1)); a.hand("L", lerp((.30, -.62, .5), (.02, -.44, .76), g), (1, -.5, -.3), (-.7, .1, .7), (0, 1, .1), 18, 5); a.done(); hd = a.sh["head"]; p = h + d * .4
-    M = Who(SG, a, dict(lid=.36, look=(-.12, -.32), smirk=.7 * g, arch=(.03 * g, 0)), t, sk="s9", extra=charm(p, d, V3(.8, 0, .5), 1.0), sdir=(.6, .5, .6)); cam = Cam(hd + V3(-.8 + .6 * k, -.2, 15.5 - 3.4 * k), hd + V3(-.1, -1.0 + .1 * k, 0), 40, roll=2 - 2 * k)
+    D = dur(9); k = ease(t, 0, D); g = ease(t, .30, .80); a = Act(actor(SG), 0, 0, -4); a.torso(*idle(t), 0, (0, 0, 0), (2, 0, 0), (12 - 4 * g, -6, 3)); a.stand(.1); h, d = a.grip("R", lerp((-.05, -.62, .52), (-.02, -.16, .74), g), lerp((.3, 1, .2), (-.12, 1, .10), g), (.3, -.1, 1), pole=(1, -.7, -.1)); a.hand("L", lerp((.30, -.62, .5), (.02, -.44, .76), g), (1, -.5, -.3), (-.7, .1, .7), (0, 1, .1), 18, 5) if 0 else hips(a, "L"); a.done(); hd = a.sh["head"]; p = h + d * .4 - V3(-.1, 0, .85)
+    M = Who(SG, a, dict(lid=.36, look=(-.12, -.32), smirk=.7 * g, arch=(.03 * g, 0)), t, sk="s9", extra=charm(p, d, V3(.8, 0, .5), 1.0), sdir=(.6, .5, .6)); cam = Cam(hd + V3(-.8 + .4 * k, -.4, 19.5 - 3.0 * k), hd + V3(-.7, -2.1 + .2 * k, 0), 40, roll=2 - 2 * k)
     return scene(cam, yard("dusk"), [M], t, 13, 1.7, light=(.5, .5, .4), shadow=LOWSUN, post=lambda im, cam: glint(im, cam, p + d * 1.4 + V3(.1, 0, .4), 1.0 * bump(t, .98, .12), .55, rot_=t * 30))
 
 # ---------------------------------------------------------------- 10 "one that could call a storm."
@@ -190,15 +227,15 @@ def pocketstorm(im, cam, p, t, amt, f):
     im = bolt(im, int(q0[0]), int(q0[1]), int(q1[1]), 3 + int(t * 9), f, 5, int(q1[0])); return smoke(im, cam, P, "#8a90a8", "#363a56")
 @shot(10)
 def s10(t, c):
-    D = dur(10); k = ease(t, 0, D); g = ease(t, .35, .95); f = flicker(t, (1.02, 1.45)); a = Act(actor(SG), -1.4, 0, 22); a.torso(*idle(t), 0, (0, 0, 0), (-3, 0, 0), (-6 - 4 * g, 14, 0)); a.stand(.1); h, d = a.grip("R", (.42, -.06, .74), (.03, 1, .10), (.3, -.1, 1), pole=(1, -.7, -.1)); hips(a, "L"); a.done(); p = h + d * .4
+    D = dur(10); k = ease(t, 0, D); g = ease(t, .35, .95); f = flicker(t, (1.02, 1.45)); a = Act(actor(SG), -1.4, 0, 22); a.torso(*idle(t), 0, (0, 0, 0), (-3, 0, 0), (-6 - 4 * g, 14, 0)); a.stand(.1); h, d = a.grip("R", (.42, -.06, .74), (.03, 1, .10), (.3, -.1, 1), pole=(1, -.7, -.1)); hips(a, "L"); a.done(); p = h + d * .4 - V3(0, 0, .45)
     M = Who(SG, a, dict(lid=.30, look=(.20, .30), smile=.5 * g, open=.14 * g, arch=(.05, .02), brow=.02), t, sk="s10", extra=charm(p, d, V3(.8, 0, .5), 1.0), sdir=(.6, .5, .6), grade=tuple(np.array(DG) * .95 + .22 * f)); cam = Cam((.4 - .8 * k, 5.4, 23 - 1.5 * k), (-1.3, 6.9, 0), 42, roll=-2 + 2 * k)
     it = [stander("lad", 9.6, -9.0, -30, t, 2, "mouth", dict(shock(.2 * g, look=(-.4, .1))), sk="l10", blur=1.0, grade=DG)]; return scene(cam, yard("dusk"), it + [M], t, 18, 1.6, light=(.5, .5, .4), shadow=LOWSUN, post=lambda im, cam: pocketstorm(lightup(im, .3 * f), cam, p + d * 2.4, t, g, f))
 
 # ---------------------------------------------------------------- 11 "He just didn't know if it really worked."
 @shot(11)
 def s11(t, c):
-    D = dur(11); k = ease(t, 0, D); sh_ = ease(t, .15, .35) * (1 - ease(t, 1.05, 1.25)); r = math.sin(t * 36) * sh_; lk = ease(t, 1.1, 1.4); sr = ease(t, 1.85, 2.15); a = Act(actor(SG), -2.0, .4, 14); a.torso(*idle(t), 0, (0, 0, 0), (0, 0, 0), (10 * lk - 10 * sr, -10 - 8 * sh_ + 14 * lk + 14 * sr, 8 * sh_)); a.stand(.1, .1); at = lerp(lerp((-.26, -.06, .82), (.12, .42 + .06 * r, .42), sh_), (.02, -.10, .74), lk); h, d = a.grip("R", at, lerp(lerp((.03, 1, .1), (.1, 1, .1 + .3 * r), sh_), (.10, -.25, -1), lk * (1 - sr)), (.3, -.1, 1), pole=(1, -.6, -.2)); a.hand("L", lerp((.28, -.8, .1), (.62, -.20, .42), sr), (1, -.4, -.3), lerp((0, -1, .1), (.8, .15, .6), sr), lerp((1, 0, .2), (0, 1, .1), sr), 14, 9)
-    M = Who(SG, a, dict(lid=.30 - .06 * lk, look=(-.30 * sh_ + .55 * sr, .05 - .15 * lk), knit=.55 * lk * (1 - sr) - .45 * sr, brow=.04 * sr, arch=(.06 * sh_ + .04 * sr, 0), smile=-.30 * lk, open=.10 * sr), t, sk="s11", extra=charm(h + d * .4, d, V3(.8, 0, .5), 1.0), sdir=(.6, .5, .6), grade=DG)
+    D = dur(11); k = ease(t, 0, D); sh_ = ease(t, .15, .35) * (1 - ease(t, 1.05, 1.25)); r = math.sin(t * 36) * sh_; lk = ease(t, 1.1, 1.4); sr = ease(t, 1.85, 2.15); a = Act(actor(SG), -2.0, .4, 14); a.torso(*idle(t), 0, (0, 0, 0), (0, 0, 0), (10 * lk - 10 * sr, -10 - 8 * sh_ + 14 * lk + 14 * sr, 8 * sh_)); a.stand(.1, .1); at = lerp(lerp((.04, -.08, .74), (.12, .42 + .06 * r, .42), sh_), (.02, -.10, .74), lk); h, d = a.grip("R", at, lerp(lerp((.03, 1, .1), (.1, 1, .1 + .3 * r), sh_), (.10, -.25, -1), lk * (1 - sr)), (.3, -.1, 1), pole=(1, -.6, -.2)); a.hand("L", lerp((.28, -.8, .1), (.62, -.20, .42), sr), (1, -.4, -.3), lerp((0, -1, .1), (.8, .15, .6), sr), lerp((1, 0, .2), (0, 1, .1), sr), 14, 9)
+    M = Who(SG, a, dict(lid=.30 - .06 * lk, look=(-.30 * sh_ + .55 * sr, .05 - .15 * lk), knit=.55 * lk * (1 - sr) - .45 * sr, brow=.04 * sr, arch=(.06 * sh_ + .04 * sr, 0), smile=-.30 * lk, open=.10 * sr), t, sk="s11", extra=charm(h + d * .4 - V3(0, 0, .5 * (1 - lk * (1 - sr))), d, V3(.8, 0, .5), 1.0), sdir=(.6, .5, .6), grade=DG)
     b = Act(actor("lad"), 6.0, -2.4, -34); b.torso(*idle(t, 2), 0, (0, 0, 0), (4, 0, 0), (4, 16, 5 * ease(t, .8, 1.1))); b.stand(.1); hips(b, "L"); hips(b, "R"); L_ = Who("lad", b, dict(lid=.36, look=(-.4, .05), arch=(.07 * ease(t, .7, 1.0), -.02), smirk=.4), t, sk="l11", blur=.4, grade=DG); puff = [(h + d * 2.8 + V3(.5 * math.sin(i * 2.1) * t * 4, 1.6 + t * 3 + .3 * i, 0), .62 * max(0, 1 - t * 3.2), i, .5) for i in range(5)]
     cam = Cam((-.2 - .4 * k, 4.2, 28 - 1.5 * k), (-.3, 4.0, 0), 44, roll=1.5 - 1.5 * k); return scene(cam, yard("dusk"), [L_, M], t, 21, 1.5, light=(.5, .5, .4), shadow=LOWSUN, post=lambda im, cam: smoke(im, cam, puff, "#8a90a8", "#4a4e6a") if t < .32 else im)
 
@@ -231,7 +268,7 @@ def s14(t, c):
         if i == 0: h, d = a.grip("R", (.16, -.42, .56), (.1, 1, .3), (.3, -.1, 1), pole=(1, -.6, -.3)); ex = charm(h + d * .3, d, V3(.8, 0, .5), 1.05)
         if i == 2: h, d = a.grip("R", (.24, -.30, .72), (0, 1, .10), (1, .2, .1), pole=(1, -.6, -.4)); ex = [tube([V3(h[0], G, h[2]) + d * .1, h + d * 2.2], [.16, .19], "stock_l", n=10)]
         it.append(Who(l, a, dict(lid=.30, knit=.35 if i == 0 else -.2, sweat=i == 3, open=.18 * (i == 3), look=(0, .1)), t, extra=ex, sk=f"h14{i}", grade=DG, sdir=(.7, .4, .4)))
-    X0 = -3.6 + v * t; cam = Cam((X0 - 1.0, 1.2, 47), (X0 - 1.2, 2.6, -2), 48, roll=-19); return scene(cam, slope("dusk"), it, t, 44, 1.0, light=(.6, .55, .4), shadow=LOWSUN)
+    X0 = -2.2 + v * t; cam = Cam((X0 - 1.0, 1.2, 52), (X0 - 1.2, 2.6, -2), 48, roll=-19); return scene(cam, slope("dusk"), it, t, 44, 1.0, light=(.6, .55, .4), shadow=LOWSUN)
 
 # ---------------------------------------------------------------- 15 "with his friends watching."
 def rocksit(look, x, z, yaw, seat=2.6, **k): return sitter(look, x, z, yaw, seat=seat, reach=.25, apart=.5, **k)
@@ -244,14 +281,14 @@ def s15(t, c):
         elif i == 1: onknees(a, "L", 3.6, 1.9, 3.4); u = ease((t * 1.1) % 1, .1, .4) * (1 - ease((t * 1.1) % 1, .55, .8)); a.done(); mo = a.sh["head"] + a.F @ V3(-.35, -.55, 1.5); lapp = a.o + a.F @ V3(-1.6, .8, 3.2); w = lerp(lapp, mo, u); a.hand("R", (0, 0, 0), (1, -.5, -.2), (-.4, .7, .2), (0, -.2, -1), 34, 3, w=w - V3(0, .5, -.2)); ex = [*nuts([w + V3(.35, .35, .3)], .34, 3), basket(0, 0, 1.3, 1.0, at=a.o + a.F @ V3(1.4, .6, 2.9)), *heap(a.o + a.F @ V3(1.4, 1.5, 2.9), 1.0, .4, 12, 4, .34)]
         else: [a.hand(S, (0, 0, 0), (1, -.8, .1), (-.5, .8, .2), (0, -.3, -1), 58, 2, w=a.sh["head"] + a.F @ V3((1 if S == "L" else -1) * .62, -1.62, 1.05)) for S in "LR"]
         it.append(Who(l, a, dict(lid=(.40, .26, .18)[i], look=((.25, 0, -.25)[i], .28), smile=(-.1, .2, .5)[i], open=.10 * ch * (i == 1), puff=.35 * (i == 1), arch=((.05, 0), (0, 0), (.03, .03))[i]), t, extra=ex, sk=f"f15{i}", grade=SG_, sdir=(-.4, .5, .6)))
-    cam = Cam((-1.6 + 1.6 * k, 1.2, 36 - 2.5 * k), (.3, .8, 0), 47, roll=1.5 - 1.5 * k); return scene(cam, crest("storm"), it, t, 28, 1.1, light=(-.3, .7, .5), shadow=STSH, pre=lambda im, cam: anvil(im, cam, t, 0, 5, 16, (60, 170), (-460, -330), 420, .9))
+    cam = Cam((-1.6 + 1.6 * k, 1.2, 36 - 2.5 * k), (.3, .8, 0), 47, roll=1.5 - 1.5 * k); return scene(cam, crest("storm"), it, t, 28, 1.1, light=(-.3, .7, .5), shadow=STSH, pre=lambda im, cam: stormring(im, cam, t, 0, 5, 56, (60, 190), k=1.0))
 
 # ---------------------------------------------------------------- 16 "And he tested it,"
 @shot(16)
 def s16(t, c):
     D = dur(16); k = t / D; up = pop(t, .12, .42); f = .6 * flicker(t, (.62,)); a = Act(actor(SG), .6, 0, 128); a.torso(0, .2 - .2 * up, 0, (0, 0, 0), (-6 * up, 0, 0), (-16 * up, -14, 0)); a.foot("L", .3, .8, 16).foot("R", .3, -.8, 24); h, d = a.grip("R", lerp((.10, -.40, .6), (.10, .98, .30), min(1, up)), lerp((0, 1, .4), (0, 1, .25), min(1, up)), (.2, .1, 1), pole=(1, -.3, -.4)); a.hand("L", (.62, -.35, -.1), (1, -.2, -.4), (.5, -.7, .1), (.1, .3, 1), 8, 14)
     M = Who(SG, a, dict(lid=.18, knit=.6, open=.5 * bump(t, .7, .3), look=(0, .3)), t, sk="s16", extra=charm(h + d * .3, d, a.F @ X, 1.25), grade=warm(SG_, .5 * f), sdir=(.4, .4, .7)); cam = Cam((-5.0 + 2 * k, -6.4, 22), (.2, 5.6 + .8 * k, 0), 55, roll=6 - 5 * k)
-    return scene(cam, crest("storm"), [M], t, 24, 1., light=(-.4, .8, -.5), shadow=STSH, pre=lambda im, cam: lightup(anvil(im, cam, t * 3.2, f, 2, 30, (90, 300), (-460, -300), 520 - 130 * k, 1.2 + .25 * k, speed=2.), f, .5), post=lambda im, cam: rain(im, t, .25, .3))
+    return scene(cam, crest("storm"), [M], t, 24, 1., light=(-.4, .8, -.5), shadow=STSH, pre=lambda im, cam: lightup(stormring(im, cam, t * 3.2, f, 2, 84, (90, 310), k=1.2 + .25 * k, speed=4.), f, .5), post=lambda im, cam: rain(im, t, .25, .3))
 
 # ---------------------------------------------------------------- 17 "on his own house."
 @shot(17)
@@ -270,7 +307,7 @@ def ears(a, k=1.):
 def s18(t, c):
     D = dur(18); k = ease(t, 0, D); it = []
     for i, (l, x, z, y) in enumerate((("elder", -6.4, -.6, 12), ("stout", .2, -2.2, 0), ("lad", 6.4, -.4, -12))): g = ease(t, .16 + .09 * i, .42 + .09 * i); a = Act(actor(l), x, z, y); a.torso(.04 * math.sin(t * 24 + i) * g, .1 + .5 * g, 0, (0, 0, 0), (6 * g, 0, 0), (4 * g, 0, (3, 0, -3)[i])); a.stand(.1); ears(a, g); it.append(Who(l, a, dict(lid=.26 + (.75 * ease(t, 1.1, 1.3) if i != 1 else 0), knit=-.5 * g, look=(0, 0), teeth=.6 * g, open=.08 * g, smile=-.2 * g), t, sk=f"f18{i}", grade=SG_, sdir=(-.4, .5, .6)))
-    cam = Cam((.8 - .7 * k, 2.6, 36 - 6 * k), (.1, 3.0, 0), 45, roll=-1.5 + 1.5 * k); return scene(cam, crest("storm"), it, t, 25, 1.2, light=(-.3, .7, .5), shadow=STSH, pre=lambda im, cam: anvil(im, cam, t + 4, 0, 5, 18, (50, 190), (-460, -330), 420, 1.0), post=lambda im, cam: rain(im, t, .25, .3))
+    cam = Cam((.8 - .7 * k, 2.6, 36 - 6 * k), (.1, 3.0, 0), 45, roll=-1.5 + 1.5 * k); return scene(cam, crest("storm"), it, t, 25, 1.2, light=(-.3, .7, .5), shadow=STSH, pre=lambda im, cam: stormring(im, cam, t + 4, 0, 5, 60, (50, 200), k=1.05, speed=2.), post=lambda im, cam: rain(im, t, .25, .3))
 
 # ---------------------------------------------------------------- 19 the strike itself
 HIT = .45
@@ -288,10 +325,10 @@ def s19(t, c):
 # ---------------------------------------------------------------- 20 "It worked."
 @shot(20)
 def s20(t, c):
-    D = dur(20); k = ease(t, 0, D); g = ease(t, .52, .78); up = pop(t, -.05, .22); fl = 1 + .05 * math.sin(t * 21); a = Act(actor(SG), -.8, 1.0, 10); a.torso(0, .1, 0, (0, 0, 0), (-8 * (1 - g), 0, 0), (-10 * (1 - g) + 6 * g, 8 * g, 0)); a.stand(.3, .2); h, d = a.grip("R", lerp((.40, .84, .22), (.34, -.10, .5), g), (.05, 1, .15), (.2, .1, 1), pole=(1, -.3, -.4)); a.hand("L", lerp((.52, .74, .2), (.44, -.32, .4), g), (1, -.3, -.4), (.2, 1, .2), (.1, 0, 1), 60 * (1 - g) + 16, 3)
-    M = Who(SG, a, dict(lid=.24 - .14 * g, smile=.95 * (1 - g) - .3 * g, open=.45 * (1 - g) + .16 * g, look=(-.05, -.25 * g), knit=-.9 * g, brow=.07 * g), t, sk="s20", extra=charm(h + d * .3, d, a.F @ X, 1.2), grade=tuple(np.array(FG) * fl), sdir=(.2, -.4, .8)); it = []
+    D = dur(20); k = ease(t, 0, D); g = ease(t, .52, .78); up = pop(t, -.05, .22); fl = 1 + .05 * math.sin(t * 21); a = Act(actor(SG), -.8, 1.0, 10); a.torso(0, .1, 0, (0, 0, 0), (-8 * (1 - g), 0, 0), (-10 * (1 - g) + 6 * g, 8 * g, 0)); a.stand(.3, .2); h, d = a.grip("R", lerp((.40, .84, .22), (.20, -.22, .62), g), (.05, 1, .15), (.2, .1, 1), pole=(1, -.3, -.4)); a.hand("L", lerp((.52, .74, .2), (.44, -.32, .4), g), (1, -.3, -.4), (.2, 1, .2), (.1, 0, 1), 60 * (1 - g) + 16, 3)
+    M = Who(SG, a, dict(lid=.24 - .14 * g, smile=.95 * (1 - g) - .3 * g, open=.45 * (1 - g) + .16 * g, look=(-.05, -.25 * g), knit=-.9 * g, brow=.07 * g), t, sk="s20", extra=charm(h + d * .3 - V3(-.1, 0, .75 * g), d, a.F @ X, 1.05), grade=tuple(np.array(FG) * fl), sdir=(.2, -.4, .8)); it = []
     for i, (l, x, z, y) in enumerate((("stout", 7.2, -5.2, -8), ("elder", -7.6, -6.0, 10))): b = Act(actor(l), x, z, y); b.torso(*idle(t, i), 0, (0, 0, 0), (4, 0, 0), (6, 0, 0)); b.stand(.1); [tomouth(b, "L"), tomouth(b, "R", .2)] if i == 0 else [b.hand(S, (.10, .74, .30), (1, .1, -.2), (-.5, .8, 0), (0, -.4, -1), 14, 6) for S in "LR"]; it.append(Who(l, b, shock(.4 * i, look=(0, -.3)), t, sk=f"f20{i}", blur=.5, grade=tuple(np.array(FG) * .85), sdir=(.2, -.4, .8)))
-    cam = Cam((1.6 - 1.4 * k, 2.4, 29 - 4 * k), (-.2, 4.4 - .2 * k, 0), 45, roll=-3 + 3 * k); return scene(cam, crest("blaze", .5), it + [M], t, 23, 1.3, light=(.2, .8, .4), shadow=STSH, pre=lambda im, cam: anvil(im, cam, t + 3, 0, 3, 20, (50, 200), (-460, -330), 420, 1.1, col="#8a4a44", dark="#26141f"), post=lambda im, cam: embers(lampglow(im, cam, [V3(-1, G - 2, 9)], 10, .4 * fl, "#ff7a2a"), cam, V3(0, -9, 4), t, 34, 18, 18, 7, .05, .9, .1))
+    cam = Cam((1.2 - 1.4 * k, 2.4, 30 - 4 * k), (-.8, 4.4 - .2 * k, 0), 45, roll=-3 + 3 * k); return scene(cam, crest("blaze", .5), it + [M], t, 23, 1.3, light=(.2, .8, .4), shadow=STSH, pre=lambda im, cam: stormring(im, cam, t + 3, 0, 3, 64, (50, 220), k=1.1, col="#8a4a44", dark="#26141f"), post=lambda im, cam: embers(lampglow(im, cam, [V3(-1, G - 2, 9)], 10, .4 * fl, "#ff7a2a"), cam, V3(0, -9, 4), t, 34, 18, 18, 7, .05, .9, .1))
 
 # ================================================================ D: the fire and the road
 RUINLINES = hallfire(0, -104, 96, 30, 23, 27)
@@ -442,7 +479,7 @@ def s33(t, c):
 def s34(t, c):
     D = dur(34); k = ease(t, 0, D); it = []
     for i, (l, x, z, w0) in enumerate((("br1", 0, 2.0, 0), ("br2", -8.2, -4.0, 60), ("br3", 8.0, -4.4, -70))):
-        y = w0 + 150 * (t - .7) * (1 if i != 1 else -1); a = Act(actor(l), x, z, y); b = math.sin(t * 7.4 + i); a.torso(.25 * b, .3 + .15 * abs(b), 0, (0, 0, 3 * b), (-2, 0, -3 * b), (-6, 0, 3 * b)); a.stand(.1, .3 * b); [a.hand(S, (.58, -.18 + .10 * b * (1 if S == "L" else -1), .30), (1, -.2, -.2), (.7, .1, .6), (0, 1, .1), 12, 7) for S in "LR"]; it.append(Who(l, a, dict(lid=.34, smile=.85, open=.25), t, sk=f"z34{i}", blur=0 if i == 0 else .3, sdir=(.6, .5, .6)))
+        y = w0 + 150 * (t - .7) * (1 if i != 1 else -1) if i else 42 - 78 * t / D + 62 * math.cos(math.pi * t / D); a = Act(actor(l), x, z, y); b = math.sin(t * 7.4 + i); a.torso(.25 * b, .3 + .15 * abs(b), 0, (0, 0, 3 * b), (-2, 0, -3 * b), (-6, 0, 3 * b)); a.stand(.1, .3 * b); [a.hand(S, (.58, -.18 + .10 * b * (1 if S == "L" else -1), .30), (1, -.2, -.2), (.7, .1, .6), (0, 1, .1), 12, 7) for S in "LR"]; it.append(Who(l, a, dict(lid=.34, smile=.85, open=.25), t, sk=f"z34{i}", blur=0 if i == 0 else .3, sdir=(.6, .5, .6)))
     cam = Cam((-2.4 + 2.2 * k, .6, 40 - 4 * k), (0, 1.8, -1), 46, roll=-2 + 2 * k); return scene(cam, bahia("day"), it, t, 38, 1.0, light=SUN, shadow=SH, post=lambda im, cam: falling(im, cam, t + 1, 26, (0, 9, -2), (26, 20, 14), 5, "#fdf8ee", "#c0322a", 3.0, .8))
 
 # ---------------------------------------------------------------- 35 "people still call his name."
@@ -466,14 +503,14 @@ def s36(t, c):
 def s37(t, c):
     D = dur(37); k = ease(t, 0, D); g = ease(t, .10, .75); f = flicker(t, (.98,)); a = Act(actor(SGB), 0, 0, 8); a.torso(*idle(t), 0, (0, 0, 0), (6 - 12 * g, 0, 0), (22 - 44 * g, 0, 0)); a.stand(.2); down(a, "L"); down(a, "R"); a.done(); hd = a.sh["head"]
     M = Who(SGB, a, dict(lid=.55 - .25 * g, look=(0, -.3 + .65 * g), knit=-.8 * (1 - g), smile=-.3 + .45 * g, open=.08 * g), t, sk="s37", grade=tuple(np.array((.74, .76, .88)) + .55 * f), sdir=(-.3, .8, .2)); cam = Cam(hd + V3(2.4 - 2.0 * k, -2.2, 16.5 - 2.5 * k), hd + V3(0, -.35, 0), 42, roll=-3 + 3 * k)
-    return scene(cam, ROAD(), [M], t, 15, 1.7, light=(-.2, .9, .3), shadow=SOFT, pre=lambda im, cam: lightup(anvil(im, cam, t, f, 4, 22, (150, 340), (-460, -330), 440, 1.1, col="#8c8ea2", dark="#3a3c50"), f, .5), post=lambda im, cam: rain(drain(lightup(im, .3 * f), .5), t + 2, .7, .10, 2))
+    return scene(cam, ROAD(), [M], t, 15, 1.7, light=(-.2, .9, .3), shadow=SOFT, pre=lambda im, cam: lightup(stormring(im, cam, t, f, 4, 70, (150, 340), k=1.1, col="#8c8ea2", dark="#3a3c50", speed=2.), f, .5), post=lambda im, cam: rain(drain(lightup(im, .3 * f), .5), t + 2, .7, .10, 2))
 
 # ---------------------------------------------------------------- 38 "nobody can touch?"
 @shot(38)
 def s38(t, c):
     D = dur(38); k = ease(t, 0, D); up = ease(t, .10, .70); H1 = (.42, 1.02, 1.62); f = flicker(t, H1); gl = ease(t, .4, 2.0); a = Act(actor(SGB), 0, 0, 176); w = .04 * math.sin(t * 19) * up; a.torso(0, .1 - .1 * up, 0, (0, 0, 0), (-8 * up, 0, 0), (-18 * up, 0, 0)); a.foot("L", .5, .3, 16).foot("R", .5, -.3, 16); [a.hand(S, lerp((.30, -.84, .1), (.74, .66 + w, .06), up), (1, -.2, -.3), lerp((0, -1, .1), (.6, .8, .1), up), lerp((1, 0, .2), (0, .1, 1), up), 10, 12) for S in "LR"]; a.done()
     M = Who(SGB, a, {}, t, sk="s38", grade=tuple(np.array((.60, .62, .80)) * (1 - .4 * gl) + 1.0 * gl * np.array((1., 1.02, 1.15)) + .8 * f), sdir=(0, .6, -.8)); hands = [a.p.P["wrist." + S] + Y * .9 for S in "LR"]; cam = Cam(V3(-2 + 2 * k, -5.0, 34 - 3 * k) + jitter(t, H1, .35), (0, 5.0, 0), 50, roll=3 - 3 * k)
-    def pre(im, cam): im = anvil(im, cam, t, f, 8, 30, (120, 380), (-460, -330), 520, 1.3, col="#5a5f86", dark="#1a1f3a"); im = bolt(im, 180, -20, 1240, 14, f * (t < 1.0 or t > 1.6), 10); im = bolt(im, 930, -20, 1200, 28, f * (t > .95), 11); return lightup(im, f, .45)
+    def pre(im, cam): im = stormring(im, cam, t, f, 8, 84, (110, 380), k=1.3, col="#5a5f86", dark="#1a1f3a", speed=3.); im = bolt(im, 180, -20, 1240, 14, f * (t < 1.0 or t > 1.6), 10); im = bolt(im, 930, -20, 1200, 28, f * (t > .95), 11); return lightup(im, f, .45)
     def post(im, cam):
         for i, (T0, S) in enumerate(zip(H1, (1, 0, 1))): q = onscreen(cam, hands[S]); b = flicker(t, (T0,)); im = bolt(im, int(q[0]) + (90 if i % 2 else -90), -20, int(q[1]), 51 + i, b, 13, int(q[0]))
         im = lampglow(im, cam, [a.sh["head"], a.o + Y * 2], 6 + 3 * gl, .26 * gl + .16 * f, "#cfe0ff"); return white(rain(im, t, .8, .12), .45 * any(T0 <= t < T0 + .04 for T0 in H1) + .6 * ease(t, D - .22, D))

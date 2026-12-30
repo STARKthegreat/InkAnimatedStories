@@ -1,6 +1,6 @@
-# Queen Amina
+# Sango
 
-A 67-second short in the inked look of [Luanda Magere v8](../luanda-magere/inked) and [Wanjiru v3](../wanjiru-and-the-rain/inked). It tells of Amina of Zazzau, who took cities for thirty-four years, walled every one of them, and is missing from the older lists of her own city's rulers. Title: **Her City Left Her Off the List of Kings**.
+A 75-second short in the inked look of [Luanda Magere v8](../luanda-magere/inked) and [Wanjiru v3](../wanjiru-and-the-rain/inked). It tells of Sango, king of Oyo, who had a charm that could call a storm and tried it on his own house. Title: **He Aimed the Lightning at His Own House**.
 
 1080x1920, 30 fps. Everything on screen is drawn in code with the [inked film kit](../../inked-kit): no image or video generators, no stock art, no photos.
 
@@ -8,7 +8,7 @@ A 67-second short in the inked look of [Luanda Magere v8](../luanda-magere/inked
 
 | Folder | What it holds |
 |---|---|
-| `inked/` | the 39 shots, the people, the places and the things in them. `horse.py` is a horse that stands, walks and gallops; `riding.py` is its harness, its padded cloth and the people in the saddle |
+| `inked/` | the 40 shots, the people, the places and the things in them |
 | `audio/` | the narration take, the word times, the music, the effects and the final mix |
 | `src/` | `audio_prep.py` sets the pauses and word times, `mix.py` makes the final mix |
 | `docs/` | the script, the picture sheet and the mix report |
@@ -19,32 +19,32 @@ A 67-second short in the inked look of [Luanda Magere v8](../luanda-magere/inked
 
 | In the film | What was found |
 |---|---|
-| "thirty-four years" | the length of her campaigns in the chronicles |
-| "missing from her own city's list of kings" | the older lists of Zazzau's rulers leave her out; a later tradition puts her at 1576 to 1610 |
-| "about five hundred years ago" | sources place her anywhere from the 1420s to 1610 |
-| the dagger | from recent tellings of her childhood, in her grandmother's care |
-| the suitors and the fifty bags of cloth | from recent tellings. None gives her reason, so the film gives none |
-| "ten thousand kola nuts" from Nupe | the Kano Chronicle as quoted, and the Chronicle of Abuja |
-| "every town she took, she gave a wall" | the Chronicle of Abuja. Not every wall that carries her name today was built in her time |
-| "died far from home, still at war" | most say on campaign at Atagara; nobody is sure where that was |
-| never called a queen in the narration | whether she ruled is disputed |
+| "he is the one who aimed it" | Samuel Johnson's telling: he chose his own house for the first test of the charm |
+| "For seven years he fought", fire from his mouth | Johnson and the other tellings read |
+| "his family was inside" | many of his wives and children in Johnson, all of them in another telling |
+| he gives up the throne and walks out | Johnson. In other tellings two generals, or a rival chief, turned the people against him |
+| "His friends turned back, one by one" | Johnson |
+| "He never came home" | most tellings say how he died. The film leaves it out |
+| "He is the thunder" | what his followers believe, told as their belief |
+| "from Nigeria to Brazil" | he is honoured today in Nigeria, Benin, Brazil, Cuba and beyond |
+| no number for his place among the kings | sources say third or fourth |
 
-The closing lines are written for this film. The six walls in the counting scene are a picture, not a number from a source.
+The closing lines are written for this film. Nobody is shown hurt.
 
-Read for this: A Chronicle of Abuja (1952), Wikipedia (Amina; Kingdom of Zazzau), Encyclopedia.com, Sahelian Times, African History Extra, The Guardian Nigeria, BlackPast and Daily Trust's list of rulers. The Kano Chronicle was read only in quotes.
+Read for this: Samuel Johnson's account (University of Utah), Yoruba Legends (Sacred Texts), Encyclopedia of African Religion, Mythopedia, Wikipedia, The Guardian Nigeria.
 
 ## What is drawn from sources, and what is our design
 
-- **From sources:** padded armor of quilted cotton for rider and horse, helmets of bound rags with feathers, and the horse's breast band (Smithsonian notes on the guards of Katsina, photographed in 1959); houses and walls of cone-shaped clay bricks, thick at the foot and thin at the top, roof pinnacles, small high windows, large wooden gates and raised patterns on the fronts (African History Extra on Hausa building); cotton woven in narrow strips, indigo and white. Most of what survives of these is from the 1800s and later, so the film shows a later Hausa look for an earlier time.
-- **Our design:** every face; Amina's indigo robe, red sash and the white band she wears at every age so that she can be recognised; the kings' robes; the clerk's page. The marks on the page are wavy lines, not writing in any language.
+- **From sources:** clay walls under deep thatch, carved veranda posts and granite hills with split boulders (nineteenth century visits to Old Oyo); red and white cloth, the brass crown, the double axe and the bata drums that go with Sango; wide strip-woven gowns and caps for his friends. Most of these descriptions are much later than the king they are used for.
+- **Our design:** every face; the crown's exact shape; the charm, a small horn bound in red; the figure of storm cloud; the dancers' dress and the streets behind them.
 
 ## The words on the picture
 
-"How many walls?" is `NOTES` in `inked/story.py`: something for the viewer to do in the pause after "Count them with me."
+"Cover your ears" is `NOTES` in `inked/story.py`: something for the viewer to do just before the strike.
 
 ## Sound
 
 - **Voice:** Arkadius on ElevenLabs. One take, not sped up; only the pauses were set.
-- **Music:** one instrumental made on ElevenLabs for this film. A stretch in the middle is heard twice, to fit the length.
+- **Music:** one instrumental made on ElevenLabs for this film. Part of it is heard twice, to fit the length.
 - **Effects:** reused from the other stories here.
-- **Not listened to:** the levels were measured ([report](docs/mix_report.txt)), but nobody judged the sound by ear while it was made. The names Zazzau, Nupe and Ganuwar Amina are worth a listen.
+- **Not listened to:** the levels were measured ([report](docs/mix_report.txt)), but nobody judged the sound by ear while it was made. The names Sango and Oyo are worth a check by a Yoruba speaker.

@@ -8,5 +8,5 @@ python3 src/audio_prep.py
 python3 src/mix.py
 python3 "$KIT" "$S/inked" render "$W/frames"
 python3 "$KIT" "$S/inked" check "$W/frames" "$W/sheets"
-python3 "$KIT" "$S/inked" join "$W/frames" "$W/queen-amina.mp4" --crf 21
-echo "$W/queen-amina.mp4"
+python3 "$KIT" "$S/inked" join "$W/frames" "$W/sango.mp4" --crf 21
+echo "$W/sango.mp4"
