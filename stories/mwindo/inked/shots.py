@@ -132,10 +132,10 @@ def s9(t, c):
 # ---------------------------------------------------------------- 10 "Any son would be killed."
 @shot(10)
 def s10(t, c):
-    D = dur(10); th = .42; g = ease(t, .10, th); j = math.exp(-max(0, t - th) * 6) * math.sin(max(0, t - th) * 46) * (t > th); k = ease(t, th, D); a = Act(actor("chiefrun"), 0, -2.5, 0); a.torso(0, .2 + 1.0 * g, .5 * g, (0, 0, 0), (-6 + 24 * g, 8 - 14 * g, 0), (8 - 4 * g, 0, 0)); a.stand(.7, .6, 16); tip = V3(-1.2 + .2 * j, G - 1.7 + 6.5 * (1 - g), 4.2); d = nrm(V3(.02 + .015 * j, 1, -.06)); h0 = tip + d * 11.2
+    D = dur(10); th = .42; g = ease(t, .10, th); j = math.exp(-max(0, t - th) * 6) * math.sin(max(0, t - th) * 46) * (t > th); k = ease(t, th, D); a = Act(actor("chiefrun"), 0, -2.5, 0); a.torso(0, .2 + 1.0 * g, .5 * g, (0, 0, 0), (-6 + 24 * g, 8 - 14 * g, 0), (8 - 4 * g, 0, 0)); a.stand(.7, .6, 16); tip = V3(-2.0 + .2 * j, G - 1.7 + 6.5 * (1 - g), 4.2); d = nrm(V3(-.10 + .015 * j, 1, -.06)); h0 = tip + d * 11.2
     a.grip("R", h0, -d, (.2, .1, 1), pole=(1, .1, -.5), world=True); hips(a, "L"); sp = cutoff(spear(tip + d * 17.0, tip)); M = Who("chiefrun", a, dict(lid=.22, knit=1., brow=-.03, look=(0, -.05), teeth=.35 * g, open=.10 * g, smile=-.6, crease=.4), t, extra=sp, sk="c10", sdir=(.6, .4, .7)); it = []
     for i, (l, x, z, y) in enumerate((("nyamwindo", -6.6, -13, 16), ("wife5", 6.8, -13.5, -16), ("wife3", -11, -18, 20), ("wife2", 11.4, -18, -20))): it.append(stander(l, x, z, y, t, i, "mouth" if i % 2 else "clasp", shock(.2, look=(-x * .02, 0)), head=(4, 0, 0), crouch=.4 * ease(t, th, th + .1), sk=f"w10{i}", blur=.7))
-    cam = Cam(V3(1.6 - 1.2 * k, -6.4 + .6 * k, 25 - 3.0 * k) + jitter(t, [th], .5), (0, 1.3 + .5 * k, -2), 52, roll=-3 + 1.5 * k); return scene(cam, village("day"), it + [M], t, 25, 1.2, light=SUN, shadow=SH, pre=lambda im, cam: dust(im, cam, [(-1.2 + q, 4.2, t - th, i) for i, q in enumerate((-1.4, 1.4, 0))], "#c99a72"))
+    cam = Cam(V3(1.6 - 1.2 * k, -6.4 + .6 * k, 25 - 3.0 * k) + jitter(t, [th], .5), (0, 1.3 + .5 * k, -2), 52, roll=-3 + 1.5 * k); return scene(cam, village("day"), it + [M], t, 25, 1.2, light=SUN, shadow=SH, pre=lambda im, cam: dust(im, cam, [(-2.0 + q, 4.2, t - th, i) for i, q in enumerate((-1.4, 1.4, 0))], "#c99a72"))
 
 # ================================================================ C: they can't kill him
 # ---------------------------------------------------------------- 11 "Then came Mwindo."
@@ -236,16 +236,16 @@ def s20(t, c):
     return scene(cam, river("day"), [Obj(cutoff(ms), at=c0 + V3(0, 6, 0), shadow=False)], t, 17, 1., light=SUN, pre=chain_(lambda im, cam: rings(im, cam, V3(0, G, 0), .5 + (t * .8) % .44, 1.5, 4, 4.4), *[(lambda im, cam, q=q: rings(im, cam, V3(0, G, 0), t - q, 1.9, 2, 9)) for q in tp + an]), post=f)
 
 # ---------------------------------------------------------------- 21 "He was already singing."
-def leap(x, z, t, t0, T_=.75, h=5., d=1, k=1.5):
+def leap(x, z, t, t0, T_=.75, h=5., d=1, k=.95):
     """A fish out of the water and back in."""
     u = (t - t0) / T_
     if not .09 < u < .91: return None
     p = V3(x + d * 4.2 * (u - .5), G - .8 + 4 * h * u * (1 - u), z); v = nrm(V3(d * 4.2, 4 * h * (1 - 2 * u), 0)); return Obj(cutoff(fish(p, v, k, .3 * math.sin(t * 30))), at=p, shadow=False, group=None)
 @shot(21)
 def s21(t, c):
-    D = dur(21); k = ease(t, 0, D); dr = afloat(0, 0, t, 24, 20, sdir=V3(.6, .4, .7), shadow=False); L = [(-4.3, 5.5, .18, .8, 5.5, 1), (5.6, 4.0, .42, .85, 6.5, -1), (-7.6, -6, .85, .8, 6, 1), (7.0, -7, 1.05, .8, 5.5, -1), (-2.6, 8.5, 1.15, .7, 4.0, 1)]; fs = [q for q in (leap(x, z, t, t0, T_, h, d) for x, z, t0, T_, h, d in L) if q]
+    D = dur(21); k = ease(t, 0, D); dr = afloat(0, 0, t, 24, 20, sdir=V3(.6, .4, .7), shadow=False); L = [(-6.4, -9, .12, .9, 4.2, 1), (7.0, -12, .34, .95, 4.8, -1), (-8.8, -17, .66, .9, 4.6, 1), (5.0, -7, .92, .85, 3.6, -1), (-4.6, -20, 1.0, .9, 4.4, 1)]; fs = [q for q in (leap(x, z, t, t0, T_, h, d) for x, z, t0, T_, h, d in L) if q]
     P = [V3(.8, G + 3.0, .5), V3(-3.0, G + 7.0, 1.2), V3(2.4, G + 11.0, 0), V3(-2.4, G + 15.0, -1.5), V3(3.4, G + 19.0, -3), V3(0, G + 24, -4)]; cam = Cam((-2.0 + 2.6 * k, 1.8, 31 - 3 * k), (0, G + 7.6 + .8 * k, 0), 46, roll=-2 + 3 * k)
-    return scene(cam, river("day"), [dr] + fs, t, 30, 1., light=SUN, pre=chain_(lambda im, cam: rings(im, cam, V3(0, G, 0), .4 + (t * .8) % .44, 1.6, 4, 4.4), *[(lambda im, cam, x=x, z=z, q=q, d=d: rings(im, cam, V3(x + 2.1 * d * s_, G, z), t - q, .5, 2, 5)) for x, z, t0, T_, h, d in L for q, s_ in ((t0, -1), (t0 + T_, 1))]), post=chain_(*[(lambda im, cam, x=x, z=z, q=q, d=d: splash(im, cam, V3(x + 2.1 * d, G, z), t - q, .42, 10, int(x * 9) + 90)) for x, z, t0, T_, h, d in L for q in (t0 + T_,)], lambda im, cam: ribbon(im, cam, P, t, ease(t, -.25, .9), "#ffe39a", .42)))
+    return scene(cam, river("day"), [dr] + fs, t, 30, 1., light=SUN, pre=chain_(lambda im, cam: rings(im, cam, V3(0, G, 0), .4 + (t * .8) % .44, 1.6, 4, 4.4), *[(lambda im, cam, x=x, z=z, q=q, d=d: rings(im, cam, V3(x + 2.1 * d * s_, G, z), t - q, .5, 2, 5)) for x, z, t0, T_, h, d in L for q, s_ in ((t0, -1), (t0 + T_, 1))]), post=chain_(lambda im, cam: ribbon(im, cam, P, t, ease(t, -.25, .9), "#ffe39a", .42)))
 
 # ---------------------------------------------------------------- 22 "He rode the drum up the river"
 @shot(22)
@@ -302,13 +302,19 @@ def pit(x, z, r=5.4, seed=3):
     o = [lathe([(0, .06), (r, .06)], "ink", V3(x, G, z), n=44)]; g = np.random.default_rng(seed)
     for i in range(15): a = 2 * math.pi * i / 15 + g.uniform(-.1, .1); s = g.uniform(.6, 1.25); o.append(ball(V3(x + math.sin(a) * (r + .3), G + s * .25, z + math.cos(a) * (r + .3)), s, "granite", (1.2, .75, 1.), rot(Y, g.uniform(0, 180)), n=12))
     return o
+class Sunk(Who):
+    """Somebody going down a hole: nothing below the ground is drawn."""
+    def prep(s, skirts):
+        super().prep(skirts); o = []
+        for m in s.ms: m2 = copy.copy(m); m2.T0 = getattr(m, "T0", m.T); m2.T = np.where((m.V[m.T][:, :, 1].min(1) > G + .12)[:, None], m.T, 0); o.append(m2)
+        s.ms = s.sm = o; return s
 @shot(28)
 def s28(t, c):
     D = dur(28); tj = .34; k = t / D; fy = 0.; z0 = -17 + 24 * min(t, tj)
     if t < tj: a = run(actor("chiefrun"), 24 * t, 0, -17, 0, lean=14, head=(4, 0, 0)); e = {}
     else:
-        u = t - tj; y = 13 * u - 42 * u * u; z = z0 + 13.5 * u; a = Act(actor("chiefrun"), 0, z, 0, lift=y); a.torso(0, 0, 0, (10, 0, 0), (22, 0, 0), (-8, 0, 0)); a.foot("L", .5, 2.2, 14, lift=2.6, pitch=20); a.foot("R", .5, -2.6, 14, lift=1.4, pitch=56); w = ease(u, -.05, .17); [a.hand(S, lerp((.42, -.36, .30 - .25 * i), (.66, .74 - .1 * i, .10), w), (1, -.4 + .4 * w, -.5), lerp((.2, -.2, 1), (.3, 1, 0), w), (.3 * (1 - w), .3, 1), 40 - 30 * w, 2 + 7 * w) for i, S in enumerate("LR")]
-    M = Who("chiefrun", a, dict(lid=.08, brow=.07, knit=-.6, look=(0, -.5), smile=-.5, sweat=1), t, sk="c28", grade=(.62, .66, .92), sdir=(-.4, .6, -.4), shadow=t < tj); cam = Cam((2.6 - 2 * k, 9.5 + 1.0 * k, 29 - 1.5 * k), (0, G + 7.6 - 2.6 * k, -6), 50, roll=-4 + 7 * k)
+        u = t - tj; y = 13 * u - 42 * u * u; z = z0 + 7.4 * u; a = Act(actor("chiefrun"), 0, z, 0, lift=y); a.torso(0, 0, 0, (10, 0, 0), (22, 0, 0), (-8, 0, 0)); a.foot("L", .5, 2.2, 14, lift=2.6, pitch=20); a.foot("R", .5, -2.6, 14, lift=1.4, pitch=56); w = ease(u, -.05, .17); [a.hand(S, lerp((.42, -.36, .30 - .25 * i), (.66, .74 - .1 * i, .10), w), (1, -.4 + .4 * w, -.5), lerp((.2, -.2, 1), (.3, 1, 0), w), (.3 * (1 - w), .3, 1), 40 - 30 * w, 2 + 7 * w) for i, S in enumerate("LR")]
+    M = (Who if t < tj + .1 else Sunk)("chiefrun", a, dict(lid=.08, brow=.07, knit=-.6, look=(0, -.5), smile=-.5, sweat=1), t, sk="c28", grade=(.62, .66, .92), sdir=(-.4, .6, -.4), shadow=t < tj); cam = Cam((2.6 - 2 * k, 9.5 + 1.0 * k, 29 - 1.5 * k), (0, G + 7.6 - 2.6 * k, -6), 50, roll=-4 + 7 * k)
     return scene(cam, forest("night"), [Obj(pit(0, -4.0), at=V3(0, G - 2, -9.5), grade=(.55, .62, .85), shadow=False), M], t, 26, 1., light=(-.3, .8, -.3), shadow=MOON, pre=lambda im, cam: drifting(im, cam, t, "#565c88", .4, 0, 4, (-50, -6), 5, 16, 4))
 
 # ---------------------------------------------------------------- 29 "to the land of the dead."
@@ -332,7 +338,7 @@ def s30(t, c):
 # ---------------------------------------------------------------- 31 "and brought him home."
 @shot(31)
 def s31(t, c):
-    v = 4.6; k = t / dur(31); a = walk(actor(B), v * t, -2.6, -7.0, 14, heavy=1.6, arms="R", head=(0, 0, 0)); m = [] ; b = walk(actor("chieflow"), v * t, 1.35, -8.9, 14, heavy=.8, lean=16, arms="L", clench=22, head=(20, -8, 0), cadence=.3); hp = a.shoulder("L") + a.F @ V3(1.35, .95, -.6); a.fist("L", (0, 0, 0), (1, 0, -.3), (.5, .8, -.3), (0, .3, 1), w=hp); b.hand("R", (0, 0, 0), (1, -.4, -.4), (-.2, -.9, .5), (1, 0, .2), (18, 40, 54, 60), 2, w=hp + V3(.55, 1.25, -.35)); a.hand("R", (.30, -.80, .1), curl=40)
+    v = 4.6; k = t / dur(31); a = walk(actor(B), v * t, -2.6, -7.0, 14, heavy=1.6, arms="R", head=(0, 0, 0)); m = [] ; b = walk(actor("chieflow"), v * t, 2.7, -10.2, 14, heavy=.8, lean=30, drop=2.2, arms="L", clench=22, head=(20, -8, 0), cadence=.3); hp = a.shoulder("L") + a.F @ V3(1.05, 1.5, -.2); a.fist("L", (0, 0, 0), (1, 0, -.3), (.5, .8, -.3), (0, .3, 1), w=hp); b.hand("R", (0, 0, 0), (1, -.4, -.4), (-.2, -.9, .5), (1, 0, .2), (18, 40, 54, 60), 2, w=hp + V3(.55, 1.25, -.35)); a.hand("R", (.30, -.80, .1), curl=40)
     m = baby(a, t, at=(.50, .02, .42), d=(.42, 1, -.05)); M = Who(B, a, dict(lid=.27, smile=.4, look=(0, .05)), t, extra=m, sk="b31", grade=MG, group="h", sdir=(-.6, .4, .6)); C_ = Who("chieflow", b, dict(lid=.44, knit=-.5, brow=.015, look=(-.1, -.35), smile=-.15), t, sk="c31", grade=MG, group="h", sdir=(-.6, .4, .6)); cam = Cam((-2.0 + 1.0 * k, -3.0, 24), (-.2, .6, -6), 48, roll=-1.5 + 1.5 * k); return scene(cam, village("dawn", "return", huts=((-36, -84, 1.0, 3, .5), (30, -96, 1.2, 4, -.2), (70, -110, .95, 5, -.5))), [M, C_], t, 31, 1.1, light=(-.5, .5, -.5), shadow=LOWSUN, pre=lambda im, cam: drifting(im, cam, t, "#ffe9cc", .35, 0, 4, (-70, -20), 7, 16, 3))
 
 # ================================================================ F: what he did
@@ -354,7 +360,7 @@ def s32(t, c):
 # ---------------------------------------------------------------- 33 "He forgave him,"
 @shot(33)
 def s33(t, c):
-    D = dur(33); k = ease(t, 0, D); g = ease(t, .02, .36); up = ease(t, .5, .85); b = kneeler("chieflow", 3.0, -1.0, -56, t, head=(30 - 16 * up, 0, 0), lean=40, low=4.6, arms=False); down(b, "L"); down(b, "R"); b.p.solve(); fh = b.p.at("head", (.45, .55, .95)); sp = fh + V3(-3.0, 0, 1.5); a = Act(actor(B), sp[0], sp[2], 66); a.torso(0, 0, .3, (0, 0, 0), (6, 0, 0), (-10, 4, -4)); a.stand(.15, .3); a.hand("L", (0, 0, 0), (1, -.4, -.3), (-.1, .45, 1), (0, 1, -.4), (8, 10, 13, 17), 8, w=lerp(a.shoulder("L") + V3(1.0, -.4, 1.2), fh + V3(-.95, .35, .35), g)); down(a, "R")
+    D = dur(33); k = ease(t, 0, D); g = ease(t, .02, .36); up = ease(t, .5, .85); b = kneeler("chieflow", 3.0, -1.0, -56, t, head=(30 - 16 * up, 0, 0), lean=40, low=4.6, arms=False); down(b, "L"); down(b, "R"); b.p.solve(); fh = b.p.at("head", (.45, .55, .95)); ck = b.sh["upperarm01.L"] + V3(-1.15, -1.5, 1.1); sp = fh + V3(-3.4, 0, 2.0); a = Act(actor(B), sp[0], sp[2], 66); a.torso(0, 0, .3, (0, 0, 0), (6, 0, 0), (-10, 4, -4)); a.stand(.15, .3); a.hand("R", (0, 0, 0), (1, -.6, -.3), (-.1, .55, 1), (1, .1, .1), (8, 10, 13, 17), 8, w=lerp(a.shoulder("R") + V3(1.0, -.6, .8), ck, g)); down(a, "L")
     C_ = Who("chieflow", b, dict(lid=1.05 - .78 * up, knit=-.75, brow=.02 + .02 * up, look=(-.35, -.10), smile=-.10 + .15 * up, tear=1 * (t > .45), trail=1), t, sk="c33", group="m"); M = Who(B, a, dict(lid=.28, smile=.45, look=(.1, .30)), t, sk="b33", group="m"); cam = Cam(V3(fh[0] - 1.6 + 1.0 * k, fh[1] + .8, 21 - 2.6 * k), V3(fh[0] - .2, fh[1] - .6, 0), 42, roll=-1.2 + 1.2 * k); return scene(cam, village("day"), [C_, M], t, 20, 1.7, light=SUN, shadow=SH)
 
 # ---------------------------------------------------------------- 34 "and shared the throne."
@@ -387,6 +393,6 @@ def s37(t, c):
     D = dur(37); k = ease(t, 0, D); g = ease(t, 1.25, 1.75); w = ease(t, .0, 1.3); st = 1.35; a = Act(actor("chieflow"), 4.2, -3.0, -52); hy = G + 1.7; a.torso(.05 * math.sin(t * 2.2), a.hipy - hy, 0, (0, 0, 0), (34 - 14 * g, 0, 0), (34 - 40 * g, 0, 0)); [a.foot(S, yaw=8, pole=(.10, 1, .25), w=a.o * [1, 0, 1] + a.F @ V3(sx * 1.25, 0, 4.4) + V3(0, a.ank, 0)) for S, sx in (("L", 1), ("R", -1))]; a.p.solve(); [a.hand(S, (0, 0, 0), (1, -.3, -.4), (-1, -.1, .3), (.2, .2, 1), 30, 3, w=a.o * [1, 0, 1] + a.F @ V3(sx * .75, 0, 5.2) + V3(0, G + 4.3 - .4 * (S == "L"), 0)) for S, sx in (("L", 1), ("R", -1))]
     lit_ = lerp((.44, .48, .70), (1.02, .88, .74), w); C_ = Who("chieflow", a, dict(lid=1.05 - .85 * g, knit=-.6, brow=.05 * g, look=(-.10, .10), open=.10 * g, smile=.12 * ease(t, 2.1, 2.7)), t, sk="c37", group="e", grade=tuple(lit_), sdir=(-.9, .3, .3)); v = 5.6
     if t < st: b = walk(actor(B), v * t, -11.2, .6, 86, heavy=1.6, arms="L", clench=30, head=(-4, 0, 0))
-    else: b = Act(actor(B), -11.2 + v * st, .6 + .4, 80); b.torso(*idle(t, 0, .5), .3 * g, (0, 0, 0), (4 * g, 0, 0), (-6, -16 + 6 * g, 0)); b.stand(.15, .2); b.hand("L", lerp((.28, -.82, .12), (.10, -.02, .92), g), (1, -.4, -.4), lerp((0, -1, .2), (.05, .05, 1), g), lerp((1, 0, .2), (.25, -1, .1), g), 12, 8)
+    else: b = Act(actor(B), -11.2 + v * st, .6 + .4, 80); sl = 1 - ease(t, st, st + .32); br, dr = idle(t, 0, .5); b.torso(br, dr + .55 * sl, .3 * g, (0, 0, 0), (4 * g, 0, 0), (-6, -16 + 6 * g, 0)); b.stand(.15 * (1 - sl), .2 + .7 * sl); b.hand("L", lerp((.28, -.80, .12 + .30 * sl), (.10, -.02, .92), g), (1, -.4, -.4), lerp((0, -1, .2), (.05, .05, 1), g), lerp((1, 0, .2), (.25, -1, .1), g), 12, 8)
     m = baby(b, t, at=(.42, -.55, .30), d=(.30, 1, -.35)); b.p.solve(); hd = b.p.at("head", (0, .3, 0)); M = Who(B, b, dict(lid=.26, smile=.45 * g + .1, look=(.05, -.05)), t, extra=m, sk="b37", group="e", grade=(1.12, .98, .82), sdir=(.2, .9, .4)); it = [stander(l, x, z, y, t * .5, i, "down", dict(lid=.34, look=(-x * .02, -.2)), head=(8, 0, 0), sk=f"s37{i}", grade=(.66, .72, .94), blur=.9) for i, (l, x, z, y) in enumerate((("shade2", -9.5, -26, 20), ("shade3", 10.5, -28, -20), ("shade1", 1.0, -36, 0)))]
     cam = Cam((-1.8 + 1.6 * k, -3.6 + .6 * k, 29 - 4.2 * k), (-.3, -2.2 + .4 * k, -1), 46, roll=1.2 - 1.2 * k); return scene(cam, under(), it + [C_, M], t, 28, 1.1, light=(.75, .6, .1), shadow=GREYSH, pre=chain_(lambda im, cam: drifting(im, cam, t, "#9aa2b8", .45, 0, 5, (-90, -14), 5, 26, 2.5), lambda im, cam: lampglow(im, cam, [hd + V3(0, .5, 0)], 9., .55, "#ffcf7a", 2.6)))
