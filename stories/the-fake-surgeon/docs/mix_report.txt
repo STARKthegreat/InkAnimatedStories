@@ -1,0 +1,7 @@
+MIX REPORT (objective levels; not judged by ear)
+
+voice while speaking:    -14.9 dB
+music while speaking:    -28.5 dB (voice 13.5 dB above)
+music between words:     -23.6 dB
+effects: sting@4.6s, ocean@8.6s, horn@29.0s, ocean@28.9s, knock@33.1s, vial@36.9s, snap@39.8s, ocean@42.5s, heartbeat@44.0s, thud@47.6s, thud@50.2s, pages@50.9s, heartbeat@52.1s, vial@53.7s, cheer@55.6s, typewriter@57.6s, morse@63.5s, whoosh@75.1s, snap@73.6s, heartbeat@79.4s
+final mix: 83.93 s, integrated -14.5 LUFS, true peak -1.5 dBFS

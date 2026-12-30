@@ -1,0 +1,53 @@
+"""Mix for the fake surgeon: narration, caper jazz ducked under the voice, and effects on the words they belong to.
+Writes final_mix.wav and ../docs/mix_report.txt (objective levels: the mix is not judged by ear here).
+Run from the top of the repo: python3 stories/the-fake-surgeon/audio/mix.py"""
+import json, os, re, subprocess
+import numpy as np
+A = os.path.dirname(os.path.abspath(__file__)) + os.sep; HERE = A; SR = 48000; W = json.load(open(A + "words.json"))
+TOTAL = round((W[-1]["e"] + 1.1) * 30) / 30; N = int(TOTAL * SR); MUSIC_DB = -10.0; CEILING = -8.0
+SKIP = {"snap": .85, "vial": 1.15, "horn": .2, "morse": .2}   # seconds of near-silence at the start of the files
+def said(word, n=1, end=False):
+    """When the narrator says a word for the nth time."""
+    q = [w for w in W if re.sub(r"[^a-z']", "", w["w"].lower()) == word]; return q[n - 1]["e" if end else "s"]
+def load(fn): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", fn, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
+def rms(x): return 20 * np.log10(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-12)
+vo = load(A + "vo.wav"); vp = np.pad(vo, (0, max(0, N - len(vo))))[:N]; vlev = rms(vp[np.abs(vp) > .02])
+env = np.convolve(np.abs(vp), np.ones(4800) / 4800, "same"); duck_m = 10 ** (MUSIC_DB / 20) * (1 - .55 * np.clip(env / .04, 0, 1)); duck_s = 1 - .3 * np.clip(env / .05, 0, 1); speech = np.convolve(np.abs(vp), np.ones(2400) / 2400, "same") > .02
+mu = load(A + "music.mp3")[:N]; mu = np.pad(mu, (0, N - len(mu))); mu[:int(.4 * SR)] *= np.linspace(0, 1, int(.4 * SR)); mu[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))
+mix = np.zeros(N, np.float32); rep = []; FX = {}
+def fx(n):
+    """An effect, starting where its sound starts, with its loudest quarter second at -18 dB, so the levels below compare."""
+    if n not in FX:
+        x = load(A + "sfx/%s.mp3" % n)[int(SKIP.get(n, 0) * SR):]; k = SR // 4
+        FX[n] = x * 10 ** ((-18 - max(rms(x[i:i + k]) for i in range(0, max(1, len(x) - k), k // 4))) / 20)
+    return FX[n]
+def put(name, t, db, mx=3., early=False, src=0., fin=0., fout=.3, peak=True):
+    """Lay an effect down. With `peak`, its loudest moment lands on t."""
+    x = fx(name)[int(src * SR):]; pk = int(np.argmax(np.convolve(np.abs(x[:int(mx * SR)]), np.ones(480) / 480, "same"))) if peak else 0; pk = min(pk, int(.12 * SR)) if early else pk
+    st = int(t * SR) - pk; a = max(st, 0); y = x[a - st:][:min(N - a, int(mx * SR))].copy(); r = min(len(y), int(fout * SR)); y[-r:] *= np.linspace(1, 0, r); q = min(len(y), int(fin * SR))
+    if q: y[:q] *= np.linspace(0, 1, q)
+    y *= 10 ** (db / 20); sp = speech[a:a + len(y)]; lim = 0.
+    if sp.sum() > SR * .05:
+        rel = rms((y * duck_s[a:a + len(y)])[sp]) - rms(vp[a:a + len(y)][sp])
+        if rel > CEILING: lim = rel - CEILING; y *= 10 ** (-lim / 20)
+    mix[a:a + len(y)] += y; k = SR // 10; rep.append((name, t, max(rms(y[i:i + k] * duck_s[a + i:a + i + len(y[i:i + k])]) for i in range(0, max(1, len(y) - k), k))))
+def bed(name, t0, t1, db, src=0., fin=.4, fout=.6): put(name, t0, db, t1 - t0, src=src, fin=fin, fout=fout, peak=False)
+put("sting", said("doctor") + .02, -3, 1.8, early=True)                                   # the mask comes down
+bed("ocean", said("ship") - .1, said("real") - .1, -9); bed("horn", said("now") + .1, said("first") - .2, -5, fin=.1, fout=1.); bed("ocean", said("now"), said("first"), -9)
+put("knock", said("first") + .05, -5, 1., early=True)
+put("vial", said("painkiller"), -5, .8); put("snap", said("pulls") + .18, 1, .6)                                  # the syringe, the tooth
+bed("ocean", said("then"), said("everyone", 2), -8); bed("heartbeat", said("everyone", 2), said("shuts") - .1, -3)
+put("thud", said("shuts") + .12, -1, 1.2); put("thud", said("textbook"), -4, 1.)                                  # the door, the book
+bed("pages", said("reads") - .1, said("then", 2) + .05, 6, fin=.05, fout=.2); bed("heartbeat", said("then", 2), said("they") + .1, -3)
+put("vial", said("knife"), -5, .8); bed("cheer", said("died") + .1, said("he's", 4) + .9, -10, fin=.2, fout=.8)
+bed("typewriter", said("newspapers") - .15, said("problem"), -5, fin=.05); bed("morse", said("message") - .3, said("your"), -6, fin=.05)
+put("whoosh", said("throws") + .1, -4, 1., early=True); put("snap", said("lock"), -4, .6)
+bed("heartbeat", said("lied") - .2, TOTAL - .1, -4)
+out = np.clip(vp + mix * duck_s + mu * duck_m, -1, 1).astype(np.float32)
+AF = "acompressor=threshold=-16dB:ratio=2:attack=8:release=160,loudnorm=I=-14.3:TP=-1.5:LRA=11"
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", AF, "-ar", "48000", "-c:a", "pcm_s16le", A + "final_mix.wav"], input=out.tobytes(), check=True)
+L = ["MIX REPORT (objective levels; not judged by ear)", "", "voice while speaking:   %6.1f dB" % rms(vp[speech]), "music while speaking:   %6.1f dB (voice %.1f dB above)" % (rms((mu * duck_m)[speech]), rms(vp[speech]) - rms((mu * duck_m)[speech])), "music between words:    %6.1f dB" % rms((mu * duck_m)[~speech])]
+L.append("effects: " + ", ".join("%s@%.1fs%s" % (n, t, " (-%.1f dB to stay under the voice)" % l if l > .05 else "") for n, t, l in rep))
+r = subprocess.run(["ffmpeg", "-hide_banner", "-i", A + "final_mix.wav", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+L.append("final mix: %.2f s, integrated %s LUFS, true peak %s dBFS" % (len(load(A + "final_mix.wav")) / SR, re.findall(r"\n\s+I:\s+(-?[0-9.]+) LUFS", r)[-1], re.findall(r"Peak:\s+(-?[0-9.]+) dBFS", r)[-1]))
+open(os.path.join(A, "..", "docs", "mix_report.txt"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
