@@ -1,10 +1,10 @@
 # Sound for the fake surgeon
 
 - `takes/vo_take1_arkadius.mp3`: the narration, one ElevenLabs take (voice Arkadius, `eleven_v4`), 94.4 s. `takes/words_raw.json` holds its word times.
-- `vo.wav`, `words.json`: the same take with pauses trimmed, 82.8 s. It is not sped up.
-- `music.mp3`: 95 s of 1950s caper jazz, made with ElevenLabs.
+- `vo.wav`, `words.json`: the same take with pauses trimmed, then short beats added after the outrageous lines and after "died" (`BEATS` in `audio_prep.py`), 88.2 s. It is not sped up.
+- `music.mp3`: 95 s of 1950s caper jazz. The user did not like it; it will be replaced by three pieces that follow the story.
 - `sfx/`: `pages`, `horn` and `morse` were made for this story with ElevenLabs; the rest come from earlier stories in this repo.
-- `final_mix.wav`: the finished 83.9 s track. Its levels are in `../docs/mix_report.txt`.
+- `final_mix.wav`: the working 89.3 s mix, still with the old jazz. Its levels are in `../docs/mix_report.txt`.
 
 To rebuild it, from this story's folder:
 

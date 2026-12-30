@@ -32,3 +32,16 @@ for wd in raw:
     raw = FIX.get(t, t).strip("\"“”"); W.append(dict(w=raw, raw=raw, s=round(m(wd["start"]), 3), e=round(m(wd["end"]), 3)))
 json.dump(W, open(os.path.join(A, "words.json"), "w"), indent=0)
 print(len(W), "words, last ends %.2f" % W[-1]["e"])
+
+# Beats: silence added after a line so the sound that answers it can be heard. (last word, which time it is said, seconds)
+BEATS = [("life", 2, .9), ("school", 1, .6), ("officer", 1, .4), ("guesses", 1, .5), ("book", 1, .7), ("died", 1, 1.4), ("fake", 1, .9)]
+wv = wave.open(os.path.join(A, "vo.wav")); r2 = wv.getframerate(); v = np.frombuffer(wv.readframes(wv.getnframes()), np.int16).copy(); add = 0.
+norm = lambda t: re.sub(r"[^a-z']", "", t.lower())
+for word, n, gap in BEATS:
+    i = [k for k, w in enumerate(W) if norm(w["w"]) == word][n - 1]; t = W[i + 1]["s"]; h = r2 // 50
+    c = min(range(int((t - .22) * r2), int((t + .1) * r2), h // 4), key=lambda a: np.abs(v[a:a + h].astype(np.float32)).mean()) + h // 2   # the quietest spot between the two words
+    print("beat after %-8s at %.2f s, level there %.0f of 32767" % (word, c / r2, np.abs(v[c - h // 2:c + h // 2].astype(np.float32)).mean()))
+    v = np.concatenate([v[:c], np.zeros(int(gap * r2), np.int16), v[c:]]); W[i]["e"] = round(min(W[i]["e"], c / r2), 3)
+    for w in W[i + 1:]: w["s"] = round(w["s"] + gap, 3); w["e"] = round(w["e"] + gap, 3)
+wo = wave.open(os.path.join(A, "vo.wav"), "wb"); wo.setnchannels(1); wo.setsampwidth(2); wo.setframerate(r2); wo.writeframes(v.tobytes()); wo.close()
+json.dump(W, open(os.path.join(A, "words.json"), "w"), indent=0); print("with beats: %.2f s, last word ends %.2f" % (len(v) / r2, W[-1]["e"]))
