@@ -1,0 +1,7 @@
+MIX REPORT (measured levels; nobody has judged the mix by ear)
+
+speaking 49.4 s of 67.3 s
+voice while speaking: -15.7 dB; music 17.6 dB below it; effects 20.1 dB below it
+music in the pauses: -23.9 dB; music while speaking: -33.3 dB
+effects held down to stay under the voice: cheer at 21.1 s (1.3 dB)
+final mix: -14.2 LUFS, range 3.3 LU, true peak -1.9 dBFS, 67.35 s
