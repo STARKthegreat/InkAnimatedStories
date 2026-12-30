@@ -36,6 +36,10 @@ Read for this: National Museums of Kenya stories on Google Arts & Culture; Unive
 
 She is a real woman with living descendants. The film shows no blood.
 
+## The last line
+
+"Never lock up a woman who knows her way home." is written on the picture at the end and is our own wording, not a quote. It is `NOTES` in `inked/story.py`; take it out there for the film without it.
+
 ## Sound
 
 - **Voice:** Keith Muoki on ElevenLabs. Take 2, not sped up; only the pauses were set. One sentence, about Kismayu, was recorded again and set in.

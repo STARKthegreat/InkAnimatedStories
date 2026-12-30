@@ -1,6 +1,6 @@
 # Kintu and Nambi
 
-A 64-second short that loops, in the inked look of [Luanda Magere v8](../luanda-magere/inked) and [Wanjiru v3](../wanjiru-and-the-rain/inked). It tells the Baganda story of the first man, the daughter of the sky who chose him, and how Death came to live among people.
+A 63-second short that loops, in the inked look of [Luanda Magere v8](../luanda-magere/inked) and [Wanjiru v3](../wanjiru-and-the-rain/inked). It tells the Baganda story of the first man, the daughter of the sky who chose him, and how Death came to live among people.
 
 1080x1920, 30 fps. Everything on screen is drawn in code with the [inked film kit](../../inked-kit): no image or video generators, no stock art, no photos.
 
@@ -35,6 +35,10 @@ Read for this: Daily Monitor on the Tanda pits; Rosetta Baskerville, *The King o
 
 - **From sources:** barkcloth, worn long by women with a sash and knotted at the shoulder by men; the great domed thatch houses; plantain groves; long-horned cattle.
 - **Our design:** every face, the kingdom on the clouds, the cream robes of the sky court, Nambi's hair and headband, and Walumbe, who is drawn as her brother in the colours of night and not as a skeleton.
+
+## The opening and the words on the picture
+
+The take was recorded as "They beat every test the king of the sky could set. Then Death followed them home, because of a chicken." The film plays those two sentences the other way round, without "Then", so Death and the chicken come inside three seconds (`FIRST` in `src/audio_prep.py`). The white words that nobody speaks are `NOTES` in `inked/story.py`: something for the viewer to do, and a last line to share.
 
 ## Sound
 

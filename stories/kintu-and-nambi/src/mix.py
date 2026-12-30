@@ -2,7 +2,7 @@
 An effect that lands on speech is limited so it stays under the narrator.
 usage: python3 src/mix.py     writes audio/final_mix.wav and docs/mix_report.txt (measured levels; nobody judged this mix by ear while it was made)"""
 import numpy as np, subprocess, os, re, json
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio") + os.sep; ST = A + "../../"; SR = 48000; LEN = 63.96
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "audio") + os.sep; ST = A + "../../"; SR = 48000; LEN = 63.46
 MUSIC_DB, CEIL = -15.0, -9.0
 def load(fn): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", fn, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
 def rms(x): return 20 * np.log10(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-12)
@@ -24,9 +24,9 @@ def bed(src, name, a, b, db, fi=.5, fo=.8):
     if p: y[:p] *= np.linspace(0, 1, p)
     if q: y[-q:] *= np.linspace(1, 0, q)
     bus[i:j] += y * 10 ** (db / 20); rows.append((name + " (bed)", a, 0.))
-C = [0, 1.73, 3.89, 6.11, 8.02, 11.48, 13.14, 15.49, 16.66, 19.43, 20.38, 22.04, 24.44, 26.38, 27.96, 29.02, 30.17, 31.8, 33.01, 33.98, 36.27, 39.01, 41.42, 42.53, 44.96, 46.99, 48.06, 49.56, 51.75, 53.03, 55.86, 57.22, 59.5, 60.96, LEN]; cut = lambda n: C[n - 1]
-put(roma, "cheer", cut(1) + .30, -10, 1.4, fade=.6); put(wanj, "thunder", cut(2) + .82, -3, 1.9, free=True, fade=.9)
-put(own, "death", cut(3) + .30, 0, 3.0, free=True, fade=1.2); put(meka, "hen", cut(4) + .55, 2, 1.2, free=True, fade=.4)
+C = [0, 1.8, 3.6, 5.24, 7.52, 10.98, 12.64, 14.99, 16.16, 18.93, 19.88, 21.54, 23.94, 25.88, 27.46, 28.52, 29.67, 31.3, 32.51, 33.48, 35.77, 38.51, 40.92, 42.03, 44.46, 46.49, 47.56, 49.06, 51.24, 52.53, 55.36, 56.72, 59.0, 60.46, LEN]; cut = lambda n: C[n - 1]
+put(roma, "cheer", cut(3) + .30, -10, 1.4, fade=.6); put(wanj, "thunder", cut(4) + .82, -3, 1.9, free=True, fade=.9)
+put(own, "death", cut(1) + .30, 0, 3.0, free=True, fade=1.2); put(meka, "hen", cut(2) + .55, 2, 1.2, free=True, fade=.4)
 bed(wanj, "birds", cut(5), cut(8) + .6, -12, .4, .5); put(luan, "lowing", cut(6) + .45, -7, 1.3, fade=.5); put(roma, "chime", cut(7) + .25, -6, 2.2, fade=.8); put(luan, "whoosh", cut(8) + .10, -12, .5)
 put(luan, "thud", cut(9) + 1.45, -8, .7); put(roma, "poof", cut(10) + .10, -8, .8); bed(luan, "run", cut(11), cut(12), -19, .1, .2); put(roma, "tumble", cut(11) + .35, -9, 1.2, fade=.5)
 bed(luan, "drip", cut(12), cut(13), -3, .05, .2); put(wanj, "chime", cut(12) + 1.85, -10, 1.2, fade=.6); bed(luan, "lowing", cut(13), cut(15), -12, .1, .3)
@@ -38,9 +38,9 @@ put(luan, "whoosh", cut(27) + .5, -14, .5); put(own, "death", cut(27) + 1.15, 1,
 bed(luan, "rumble", cut(29), cut(30) + 1.0, -8, .1, .8); put(wanj, "earth_sink", cut(29) + .3, -5, 1.6, fade=.7)
 bed(meka, "hen", cut(32), cut(33), -11, .1, .2); bed(wanj, "birds", cut(31), cut(33), -18, .3, .3); bed(own, "death", cut(33) + .1, cut(34) + .2, -9, .3, .5); bed(meka, "hen", cut(34) + .4, LEN, -19, .3, .4)
 def music():
-    """The track lasts 54 s before it fades and the film 64: a playful stretch in the middle is heard twice, joined where the two sound most alike."""
+    """The track lasts 54 s before it fades and the film 63: a playful stretch in the middle is heard twice, joined where the two sound most alike."""
     x = load(A + "music.mp3"); a0, d = 33.0, 10.4; w = int(.5 * SR); e = lambda t: smooth(np.abs(x[int(t * SR):int(t * SR) + w]), 960)[::480]; b = max(np.arange(a0 - d - .6, a0 - d + .6, .01), key=lambda t: np.corrcoef(e(a0), e(t))[0, 1]); f = int(.12 * SR); i, j = int(a0 * SR), int(b * SR); k = np.linspace(0, 1, f); m_ = x[i:i + f] * np.cos(k * np.pi / 2) + x[j:j + f] * np.sin(k * np.pi / 2); y = np.r_[x[:i], m_, x[j + f:]][:N]; return np.pad(y, (0, N - len(y)))
-mu = music(); mu *= 10 ** ((-17 - rms(mu)) / 20) if rms(mu) > -60 else 1; f = int(.25 * SR); mu[:f] *= np.linspace(0, 1, f); mu[-f:] *= np.linspace(1, 0, f); hush = np.interp(np.arange(N) / SR, [40.1, 40.5, 41.3, 41.6], [1, .25, .25, 1])
+mu = music(); mu *= 10 ** ((-17 - rms(mu)) / 20) if rms(mu) > -60 else 1; f = int(.25 * SR); mu[:f] *= np.linspace(0, 1, f); mu[-f:] *= np.linspace(1, 0, f); hush = np.interp(np.arange(N) / SR, [39.6, 40.0, 40.8, 41.1], [1, .25, .25, 1])
 from scipy.ndimage import minimum_filter1d
 def under(x, db):
     """Hold x at least db below the voice, moment by moment, while he is speaking."""

@@ -4,10 +4,12 @@ from inkedkit import *
 from inkedkit import captions as _cap
 
 HERE_ = os.path.dirname(os.path.abspath(__file__))
-CUTS = [0, 1.73, 3.89, 6.11, 8.02, 11.48, 13.14, 15.49, 16.66, 19.43, 20.38, 22.04, 24.44, 26.38, 27.96, 29.02, 30.17, 31.8, 33.01, 33.98, 36.27, 39.01, 41.42, 42.53, 44.96, 46.99, 48.06, 49.56, 51.75, 53.03, 55.86, 57.22, 59.5, 60.96, 63.96]
+CUTS = [0, 1.8, 3.6, 5.24, 7.52, 10.98, 12.64, 14.99, 16.16, 18.93, 19.88, 21.54, 23.94, 25.88, 27.46, 28.52, 29.67, 31.3, 32.51, 33.48, 35.77, 38.51, 40.92, 42.03, 44.46, 46.49, 47.56, 49.06, 51.24, 52.53, 55.36, 56.72, 59.0, 60.46, 63.46]
 CAPY = {}
+NOTES = [(44.80, 47.42, "Double tap to stop her", 225), (49.12, 50.60, "Too late.", 225),     # the viewer's part: a like is the only way to hold Nambi back
+         (59.64, 99, "Not everything you left behind", 165, 64), (59.64, 99, "is worth going back for.", 248, 64)]      # the line to share
 story(HERE_, "Kintu and Nambi", cuts=[round(c * 30) / 30 for c in CUTS], whip=set(), dissolve=set(),
-      captions=[CAPY.get(n, 1475) for n in range(1, len(CUTS))], words="../audio/words.json", sound="../audio/final_mix.wav", font="../fonts/fredoka700.woff")
+      captions=[CAPY.get(n, 1475) for n in range(1, len(CUTS))], words="../audio/words.json", sound="../audio/final_mix.wav", font="../fonts/fredoka700.woff", notes=NOTES)
 
 SMALL = {"the", "a", "an", "of", "on", "in", "to", "and", "is", "as", "he", "his", "but", "so", "by", "its", "for", "not", "be", "at", "out", "her", "she", "wa", "from", "was", "our", "you", "with", "their", "if"}
 def chunks():

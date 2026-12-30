@@ -51,24 +51,7 @@ def floor(t, seed=1, n=16, y=-1.6, z=(-34, 10), wide=34, hole=9., **c):
     return heap(P, t, **(c or CW))
 
 # ================================================================ A: the hook
-# ---------------------------------------------------------------- 1 "They beat every test"
-@shot(1)
-def s1(t, c):
-    D = dur(1); up = .35 + .65 * ease(t, -.05, .26); k = ease(t, 0, D); j = V3(-.1, 1.2 + 9.4 * up + .25 * math.sin(t * 9) * up, 1.0); br, dr = idle(t)
-    a = Act(actor("kintu"), -3.8, 0, 6); a.torso(br + .2 * up, .2 * (1 - up), 0, (0, 0, 0), (-4 * up, 0, 0), (-7 * up, 6, 0)); a.stand(.3, .4, 16); a.hand("L", (0, 0, 0), (.6, -.5, -.6), lerp((0, -1, .3), (-.1, 1, .1), up), (1, 0, .3), 48, 2, w=j + V3(-.40, -.5, .2)); a.fist("R", lerp((.3, -.8, .2), (.52, .50, .30), up), (1, -.4, -.3), (0, 1, .2), (.6, .2, .6))
-    b = Act(actor("nambi"), 3.7, -.3, -6); b.torso(-br - .1 * up, .1, 0, (0, 0, 0), (-3 * up, 0, 0), (-6 * up, -6, 0)); b.stand(.1, .3); b.hand("R", (0, 0, 0), (.6, -.5, -.6), lerp((0, -1, .3), (-.1, 1, .1), up), (1, 0, .3), 48, 2, w=j + V3(.40, -.5, .2)); hips(b, "L")
-    e = dict(smile=.55 * up + .1, open=.40 * up, lid=.22, brow=.03 * up); cam = Cam((2.6 - 2.2 * k, -3.6 + .6 * k, 35 - 4.5 * k), (0, 3.2 + .6 * k, 0), 44, roll=-3 + 3 * k)
-    return scene(cam, court("day"), [Who("kintu", a, e, t, sk="k1", group="p"), Who("nambi", b, dict(e, open=.22 * up), t, sk="n1", group="p"), beast(-15.5, -17, 38, t, neck=-6, turn=10, blur=.8)], t, 32, .9, light=(-.4, .8, .5), shadow=CLOUDSH, mid=floor(t, 1), post=heap([(-9.5, -1.2, 9, 3.4, 3), (10, -1.5, 10, 3.8, 4)], t, **CW))
-
-# ---------------------------------------------------------------- 2 "the king of the sky could set."
-@shot(2)
-def s2(t, c):
-    D = dur(2); k = ease(t, 0, D); g = ease(t, .30, .75); fl = max(0, 1 - abs(t - .82) / .10) + .7 * max(0, 1 - abs(t - 1.02) / .12); br, dr = idle(t, 0, 1.6); a = Act(actor("ggulu"), 0, 0, 0); a.torso(br, dr, .8 * g, (0, 0, 0), (8 * g, 0, 0), (13 + 5 * g, 0, 0)); a.stand(.8, .3, 18)
-    a.hand("L", lerp((.35, -.78, .15), (.52, -.16, .62), g), (.9, -.6, -.3), lerp((0, -1, .3), (.25, .35, .9), g), lerp((1, 0, .2), (.1, .9, -.35), g), 14, 8); a.hand("R", lerp((.35, -.78, .15), (.52, -.16, .62), g), (.9, -.6, -.3), lerp((0, -1, .3), (.25, .35, .9), g), lerp((1, 0, .2), (.1, .9, -.35), g), 14, 8)
-    M = Who("ggulu", a, dict(lid=.30, knit=.55, brow=-.01, look=(0, -.35), smile=-.2), t, sk="g2", sdir=(-.4, .5, .9), grade=(.96 + .12 * fl, .92 + .14 * fl, .98 + .16 * fl)); cam = Cam(V3(-2.6 + 2.6 * k, G + 1.4, 25.5 - 2.5 * k) + jitter(t, [.82], .3), (0, 1.4 + .8 * k, 0), 52, roll=4 - 4 * k)
-    return scene(cam, court("storm"), [M], t, 22, 1., light=(.3, .5, -.8), shadow=CLOUDSH, pre=heap([(-15, 15, -22, 7, 1), (14, 20, -26, 8, 2), (-20, 27, -30, 9, 3), (4, 31, -34, 8, 4), (22, 9, -24, 6, 5)], t, **CS), post=chain(heap([(-7.6, -.6, 6, 3.0, 6), (7.4, -.9, 6.5, 3.2, 7), (0, -2.6, 8, 3, 8)], t, **CS), lambda im, cam: np.clip(im + .22 * fl, 0, 1)))
-
-# ---------------------------------------------------------------- 3 "Then Death followed them home,"
+# ---------------------------------------------------------------- 1 "Death followed them home,"
 def hold(a, b, p):
     """a's left hand and b's right hand joined at p."""
     a.hand("L", (0, 0, 0), (1, -.3, -.8), (.05, -1, .15), (1, 0, .1), 40, 1, w=p + V3(-.28, .75, 0)); b.hand("R", (0, 0, 0), (1, -.3, -.8), (.05, -1, .15), (1, 0, .1), 40, 1, w=p + V3(.28, .75, .1))
@@ -79,17 +62,34 @@ def death(x, z, yaw, t, k=1., arms="down", ex=None, lift=0., grade=COLD, **q):
     elif callable(arms): arms(a)
     return Who("walumbe", a, dict(dict(lid=.34, look=(0, -.1), smile=.0), **(ex or {})), t, grade=grade, sk=q.pop("sk", "w"), **q)
 def trail(x, z, t, n=9, r=2.0, back=1.5, seed=0): return [(x + 2.6 * math.sin(i * 2.4 + t * .9), -.7 + .4 * math.sin(i + t * 1.7), z + 1.2 * math.cos(i * 1.7) - back * (i % 3), r * (.75 + .1 * (i % 4)), i + seed) for i in range(n)]
-@shot(3)
-def s3(t, c):
-    D = dur(3); v = 7.; k = ease(t, .1, D); z = -4 + v * t; a = walk(actor("kintu"), v * t, -3.0, -4, 0, step=6.6, arms="R", clench=34); b = walk(actor("nambi"), v * t, 3.0, -4.2, 0, step=6.6, cadence=.5, arms="L", clench=30); hold(a, b, V3(0, -1.6, z + .4))
+@shot(1)
+def s1(t, c):
+    v = 7.; k = .4 + .6 * ease(t, -.2, 1.4); z = -4 + v * t; a = walk(actor("kintu"), v * t, -3.0, -4, 0, step=6.6, arms="R", clench=34); b = walk(actor("nambi"), v * t, 3.0, -4.2, 0, step=6.6, cadence=.5, arms="L", clench=30); hold(a, b, V3(0, -1.6, z + .4))
     P = [Who("kintu", a, dict(lid=.25, smile=.3, look=(.25, .05)), t, sk="k3", group="p", grade=NG), Who("nambi", b, dict(lid=.25, smile=.3, look=(-.25, .05)), t, sk="n3", group="p", grade=NG)]; zw = z - 11 + 1.0 * k; Wm = death(0, zw, 0, t, lift=-1.6 + 5.4 * k, grade=(.80, .84, .98), head=(12, 0, 0), ex=dict(look=(0, -.35)), sdir=(.5, .2, .4), blur=.4)
     cam = Cam((1.4 - 1.4 * k, -2.0 + 2.2 * k, z + 31 - 1.5 * k), (0, .2 + 4.4 * k, z - 4), 44, roll=2 - 2 * k); return scene(cam, buganda("night"), [Wm] + P, t, 30, .9, light=(0, .45, -1), shadow=MOON, mid=heap(trail(0, zw, t, 10, 2.6), t, **CD), pre=lambda im, cam: drifting(im, cam, t, NIGHT["mist"], .30, 0, 9, (z - 90, z - 20), 4, 26, 5))
 
-# ---------------------------------------------------------------- 4 "because of a chicken."
+# ---------------------------------------------------------------- 2 "because of a chicken."
+@shot(2)
+def s2(t, c):
+    D = dur(2); k = ease(t, 0, D); lk = 62 - 62 * ease(t, .46, .60) + 26 * ease(t, 1.30, 1.40); hen = Bird(0, 0, 18, t, 0, look=lk, tilt=3 * bump(t, .62, .1), puff=.35 * ease(t, .66, .8), k=1.0, grade=(.72, .78, 1.0)); gr = Tufts([(-3.2, -1.6, 2.2, 1), (3.4, -2.2, 2.6, 2), (-4.6, -4, 2.4, 3), (4.9, .6, 1.6, 4), (-2.6, 2.4, 1.1, 5)], t, cols=("grassc", "grassc_d"), grade=(.55, .68, .95))
+    cam = Cam((.8 - .8 * k, G + 3.0, 15.5 - 3.4 * k), (.2, G + 3.3 + .5 * k, 0), 38, roll=-2 + 2 * k); return scene(cam, buganda("night", "hen", seed=36), [gr, hen], t, 14, 1.3, light=(-.5, .55, -.8), shadow=MOON)
+
+# ---------------------------------------------------------------- 3 "They beat every test"
+@shot(3)
+def s3(t, c):
+    D = dur(3); up = .35 + .65 * ease(t, -.05, .26); k = ease(t, 0, D); j = V3(-.1, 1.2 + 9.4 * up + .25 * math.sin(t * 9) * up, 1.0); br, dr = idle(t)
+    a = Act(actor("kintu"), -3.8, 0, 6); a.torso(br + .2 * up, .2 * (1 - up), 0, (0, 0, 0), (-4 * up, 0, 0), (-7 * up, 6, 0)); a.stand(.3, .4, 16); a.hand("L", (0, 0, 0), (.6, -.5, -.6), lerp((0, -1, .3), (-.1, 1, .1), up), (1, 0, .3), 48, 2, w=j + V3(-.40, -.5, .2)); a.fist("R", lerp((.3, -.8, .2), (.52, .50, .30), up), (1, -.4, -.3), (0, 1, .2), (.6, .2, .6))
+    b = Act(actor("nambi"), 3.7, -.3, -6); b.torso(-br - .1 * up, .1, 0, (0, 0, 0), (-3 * up, 0, 0), (-6 * up, -6, 0)); b.stand(.1, .3); b.hand("R", (0, 0, 0), (.6, -.5, -.6), lerp((0, -1, .3), (-.1, 1, .1), up), (1, 0, .3), 48, 2, w=j + V3(.40, -.5, .2)); hips(b, "L")
+    e = dict(smile=.55 * up + .1, open=.40 * up, lid=.22, brow=.03 * up); cam = Cam((2.6 - 2.2 * k, -3.6 + .6 * k, 35 - 4.5 * k), (0, 3.2 + .6 * k, 0), 44, roll=-3 + 3 * k)
+    return scene(cam, court("day"), [Who("kintu", a, e, t, sk="k1", group="p"), Who("nambi", b, dict(e, open=.22 * up), t, sk="n1", group="p"), beast(-15.5, -17, 38, t, neck=-6, turn=10, blur=.8)], t, 32, .9, light=(-.4, .8, .5), shadow=CLOUDSH, mid=floor(t, 1), post=heap([(-9.5, -1.2, 9, 3.4, 3), (10, -1.5, 10, 3.8, 4)], t, **CW))
+
+# ---------------------------------------------------------------- 4 "the king of the sky could set."
 @shot(4)
 def s4(t, c):
-    D = dur(4); k = ease(t, 0, D); lk = 62 - 62 * ease(t, .46, .60) + 26 * ease(t, 1.30, 1.40); hen = Bird(0, 0, 18, t, 0, look=lk, tilt=3 * bump(t, .62, .1), puff=.35 * ease(t, .66, .8), k=1.0, grade=(.72, .78, 1.0)); gr = Tufts([(-3.2, -1.6, 2.2, 1), (3.4, -2.2, 2.6, 2), (-4.6, -4, 2.4, 3), (4.9, .6, 1.6, 4), (-2.6, 2.4, 1.1, 5)], t, cols=("grassc", "grassc_d"), grade=(.55, .68, .95))
-    cam = Cam((.8 - .8 * k, G + 3.0, 15.5 - 3.4 * k), (.2, G + 3.3 + .5 * k, 0), 38, roll=-2 + 2 * k); return scene(cam, buganda("night", "hen", seed=36), [gr, hen], t, 14, 1.3, light=(-.5, .55, -.8), shadow=MOON)
+    D = dur(4); k = ease(t, 0, D); g = ease(t, .30, .75); fl = max(0, 1 - abs(t - .82) / .10) + .7 * max(0, 1 - abs(t - 1.02) / .12); br, dr = idle(t, 0, 1.6); a = Act(actor("ggulu"), 0, 0, 0); a.torso(br, dr, .8 * g, (0, 0, 0), (8 * g, 0, 0), (13 + 5 * g, 0, 0)); a.stand(.8, .3, 18)
+    a.hand("L", lerp((.35, -.78, .15), (.52, -.16, .62), g), (.9, -.6, -.3), lerp((0, -1, .3), (.25, .35, .9), g), lerp((1, 0, .2), (.1, .9, -.35), g), 14, 8); a.hand("R", lerp((.35, -.78, .15), (.52, -.16, .62), g), (.9, -.6, -.3), lerp((0, -1, .3), (.25, .35, .9), g), lerp((1, 0, .2), (.1, .9, -.35), g), 14, 8)
+    M = Who("ggulu", a, dict(lid=.30, knit=.55, brow=-.01, look=(0, -.35), smile=-.2), t, sk="g2", sdir=(-.4, .5, .9), grade=(.96 + .12 * fl, .92 + .14 * fl, .98 + .16 * fl)); cam = Cam(V3(-2.6 + 2.6 * k, G + 1.4, 25.5 - 2.5 * k) + jitter(t, [.82], .3), (0, 1.4 + .8 * k, 0), 52, roll=4 - 4 * k)
+    return scene(cam, court("storm"), [M], t, 22, 1., light=(.3, .5, -.8), shadow=CLOUDSH, pre=heap([(-15, 15, -22, 7, 1), (14, 20, -26, 8, 2), (-20, 27, -30, 9, 3), (4, 31, -34, 8, 4), (22, 9, -24, 6, 5)], t, **CS), post=chain(heap([(-7.6, -.6, 6, 3.0, 6), (7.4, -.9, 6.5, 3.2, 7), (0, -2.6, 8, 3, 8)], t, **CS), lambda im, cam: np.clip(im + .22 * fl, 0, 1)))
 
 # ================================================================ B: the first man
 # ---------------------------------------------------------------- 5 "In Buganda, they say Kintu was the first man,"

@@ -6,8 +6,9 @@ from inkedkit import captions as _cap
 HERE_ = os.path.dirname(os.path.abspath(__file__))
 CUTS = [0, 1.26, 2.93, 4.96, 6.68, 8.22, 9.20, 10.50, 11.48, 12.97, 15.30, 17.92, 19.46, 21.98, 23.36, 25.28, 27.03, 28.54, 29.44, 30.64, 31.30, 33.27, 34.42, 35.70, 38.54, 40.96, 42.56, 44.9]
 CAPY = {1: 1700, 20: 1730}
+NOTES = [(40.99, 99, "When they can't beat you,", 165, 64), (40.99, 99, "they offer you peace.", 248, 64)]     # the line to share; the first version of the film is without it
 story(HERE_, "Koitalel arap Samoei and the fake truce", cuts=[round(c * 30) / 30 for c in CUTS], whip={3, 12}, dissolve={25},
-      captions=[CAPY.get(n, 1475) for n in range(1, len(CUTS))], words="../audio/words.json", sound="../audio/final_mix.wav", font="../fonts/fredoka700.woff")
+      captions=[CAPY.get(n, 1475) for n in range(1, len(CUTS))], words="../audio/words.json", sound="../audio/final_mix.wav", font="../fonts/fredoka700.woff", notes=NOTES)
 
 SMALL = {"the", "a", "an", "of", "on", "in", "to", "and", "is", "as", "he", "his", "but", "so", "by", "its", "arap", "for", "not", "be", "at", "out"}
 def chunks():
