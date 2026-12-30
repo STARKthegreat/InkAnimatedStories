@@ -1,4 +1,4 @@
-"""Mix for the fake surgeon: narration, caper jazz ducked under the voice, and effects on the words they belong to.
+"""Mix for the fake surgeon: narration, three pieces of music that follow the story, ducked under the voice, and effects on the words they belong to.
 Writes final_mix.wav and ../docs/mix_report.txt (objective levels: the mix is not judged by ear here).
 Run from the top of the repo: python3 stories/the-fake-surgeon/audio/mix.py"""
 import json, os, re, subprocess, sys
@@ -13,7 +13,22 @@ def load(fn): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i"
 def rms(x): return 20 * np.log10(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-12)
 vo = load(A + "vo.wav"); vp = np.pad(vo, (0, max(0, N - len(vo))))[:N]; vlev = rms(vp[np.abs(vp) > .02])
 env = np.convolve(np.abs(vp), np.ones(4800) / 4800, "same"); duck_m = 10 ** (MUSIC_DB / 20) * (1 - .55 * np.clip(env / .04, 0, 1)); duck_s = 1 - .3 * np.clip(env / .05, 0, 1); speech = np.convolve(np.abs(vp), np.ones(2400) / 2400, "same") > .02
-mu = load(A + "music.mp3")[:N]; mu = np.pad(mu, (0, N - len(mu))); mu[:int(.4 * SR)] *= np.linspace(0, 1, int(.4 * SR)); mu[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))
+mu = np.zeros(N, np.float32)
+def score(name, t0, t1, db=0., src=0., fin=.05, fout=.3, even=0.):
+    """Lay a piece of music from t0 to t1, brought to -14 dB so the three pieces match. `even` (0 to 1) lifts its quiet stretches."""
+    m = load(A + "music/%s.mp3" % name)
+    if even:
+        k = 3 * SR; c = np.concatenate([np.full(k // 2, m[0] ** 2), m.astype(np.float64) ** 2, np.zeros(k)]).cumsum(); lev = 10 * np.log10((c[k:k + len(m)] - c[:len(m)]) / k + 1e-9)
+        m = m * 10 ** (np.clip((np.percentile(lev, 80) - lev) * even, -6, 16) / 20).astype(np.float32); m = np.tanh(m / .5) * .5
+    m = m * 10 ** ((-14 + db - rms(m[np.abs(m) > .005])) / 20); m = m[int(src * SR):][:int((t1 - t0) * SR)].copy()
+    if len(m) < int((t1 - t0) * SR) - SR // 10: print("!! %s is %.1f s short" % (name, t1 - t0 - len(m) / SR))
+    a, b = int(fin * SR), int(fout * SR); m[:a] *= np.linspace(0, 1, a); m[-b:] *= np.linspace(1, 0, b); q = int(t0 * SR); m = m[:N - q]; mu[q:q + len(m)] += m
+LIVE = said("died", end=True) + .02; TURN = said("that's") - .4
+score("1_tense", 0, LIVE + .05, fin=.02, fout=.25, db=2, even=.8)            # until they live
+score("2_joy", LIVE, TURN + .5, db=6, fin=.02, fout=.7)      # everyone lives, and he is famous
+score("3_ending", TURN, TOTAL, fin=.3, fout=1.)              # "and that's the problem" to the last question
+for w, n in (("life", 2), ("school", 1), ("book", 1), ("fake", 1)):   # the music holds its breath for the shocked sound
+    a = int(said(w, n, end=True) * SR); k = int(.08 * SR); e = a + int(1.1 * SR); mu[a:a + k] *= np.linspace(1, .12, k); mu[a + k:e] *= .12; mu[e:e + k] *= np.linspace(.12, 1, k)
 if "--no-music" in sys.argv: mu = mu * 0; OUT = "preview_no_music.wav"
 mix = np.zeros(N, np.float32); rep = []; FX = {}
 def fx(n):
