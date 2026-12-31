@@ -15,7 +15,7 @@ def s1(t, c):
 def s2(t, c):
     """Down over the blade to the man on the table, who trusts it completely."""
     T = dur(2); top = G + 9.2; b = math.sin(t * 5); a = supine("hurt1", 7.4, top, 4., 90, t, 2 * b, (10 + 2 * b, 6 * math.sin(t * 2.6), 5), (.2, 0.)); a.hand("L", (-.02, .22, .74), (1, -.1, .1), (-1, -.12, .25), (0, 1, .1), (16, 20, 24, 28), 5, (12, 6)); a.hand("R", (-.02, .22, .74), (1, -.1, .1), (-1, -.12, .25), (0, 1, .1), (16, 20, 24, 28), 5, (12, 6)); a.done(); h = a.p.P["head"]
-    P = h + V3(*path(t, (0, 6.5, 9.0, 6.5), (.35, 4.6, 6.0, 4.4), (T, 3.6, 4.7, 3.3))); f = nrm(V3(-.50, -.55, -.62 + .16 * math.sin(t * 4))); d = Act(actor("demara_mask"), 8.5, 15, 180); up = V3(.3, 1, 0)
+    P = h + V3(*path(t, (0, 6.5, 9.0, 6.5), (.35, 4.6, 6.0, 4.4), (T, 3.6, 4.9, 4.3))); f = nrm(V3(-.50, -.55, -.62 + .16 * math.sin(t * 4))); d = Act(actor("demara_mask"), 8.5, 15, 180); up = V3(.3, 1, 0)
     pos = h + V3(*path(t, (0, 15.5, 16., 7.), (.45, 12., 10.5, 1.5), (T, 9.6, 8.4, -2.2))); cam = cam_(pos, h + V3(-.2, .6, .0), 44 - 5 * ease(t, 0, T), t, float(path(t, (0, 22.), (.5, 5.), (T, -7.))[0]), .45); tp = tip(P, f, up) - h
     ex = blink(dict(JOY, smile=.75, teeth=.5, open=.12, brow=.05, knit=-.45, look=(.35 * math.sin(t * 3), .5)), t, .62); v = max(0., 1 - t / .16)
     return scene(cam, sickbay(), [Obj(optable(0, 4.) + [box((-6.6, top, 4), (4.6, 1.0, 5.2), "sheet", taper=.82)], group="t"), Who("hurt1", a, ex, t, group="t"), Obj(scalpel(P, f, up))], t, focus=13, post=lambda im, cam: smear(glint(im, cam, tip(P, f, up), math.exp(-((t - .95) / .09) ** 2)), 10 * v, 60 * v))
