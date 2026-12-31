@@ -4,7 +4,8 @@ Run from the top of the repo: python3 stories/you-are-the-fake-surgeon/audio/mix
 import json, os, re, subprocess, sys
 import numpy as np
 A = os.path.dirname(os.path.abspath(__file__)) + os.sep; HERE = A; SR = 48000; W = json.load(open(A + "words.json"))
-TOTAL = round((W[-1]["e"] + 1.1) * 30) / 30; N = int(TOTAL * SR); OUT = "final_mix.wav"; MUSIC_DB = -10.0; CEILING = -8.0
+ASKED = round((W[-1]["e"] + 1.1) * 30) / 30; TOTAL = ASKED + 3.;   # the last question, then three seconds for the card "This actually happened in 1951"
+N = int(TOTAL * SR); OUT = "final_mix.wav"; MUSIC_DB = -10.0; CEILING = -8.0
 SKIP = {"shocked": .09, "snap": .85, "vial": 1.15, "horn": .2, "morse": .2}   # seconds of near-silence at the start of the files
 def said(word, n=1, end=False):
     """When the narrator says a word for the nth time."""
@@ -27,7 +28,7 @@ LIVE = said("died", end=True) + .02; TURN = said("that's") - .4; ASK = said("do"
 score("1_tense", 0, ASK, fin=.02, fout=.12, db=2, even=.8)                  # until the question: then nothing but a heartbeat
 score("1_tense", SHUT, LIVE + .05, src=22., fin=.08, fout=.25, db=2, even=.8)   # back in as the cabin door shuts, until they live
 score("2_joy", LIVE, TURN + .5, db=6, fin=.02, fout=.7)      # everyone lives, and you are famous
-score("3_ending", TURN, TOTAL, fin=.3, fout=1.)              # "and that's the problem" to the last question
+score("3_ending", TURN, ASKED, fin=.3, fout=1.)              # "and that's the problem" to the last question
 for w, n in (("life", 1), ("school", 1), ("fake", 1)):   # the music holds its breath for the shocked sound
     a = int(said(w, n, end=True) * SR); k = int(.08 * SR); e = a + int(1.05 * SR); mu[a:a + k] *= np.linspace(1, .12, k); mu[a + k:e] *= .12; mu[e:e + k] *= np.linspace(.12, 1, k)
 if "--no-music" in sys.argv: mu = mu * 0; OUT = "preview_no_music.wav"
@@ -65,7 +66,8 @@ put("vial", said("knife"), -5, .8)
 put("chime", said("died", end=True) + .02, 2, 2., early=True); bed("cheer_big", said("died", end=True) - .05, said("newspapers"), 3, fin=.1, fout=1.2)   # everyone lives
 bed("typewriter", said("newspapers") - .15, said("problem"), -5, fin=.05); bed("morse", said("message") - .3, said("surgeon", 2) - .2, -6, fin=.05)
 put("whoosh", said("throws") + .1, -4, 1., early=True); put("snap", said("confess") + .1, -6, .6)
-bed("heartbeat", said("table") - .2, TOTAL - .1, -4)
+bed("heartbeat", said("table") - .2, ASKED, -4, fout=.1); put("thud", ASKED + .10, 5, 1.2); put("snap", ASKED + .10, -2, .6)   # the stamp lands
+bed("heartbeat", ASKED + .7, TOTAL, 0, fin=.2, fout=.5); bed("ocean", ASKED - .1, TOTAL, -6, fin=.1, fout=.6)
 out = np.clip(vp + mix * duck_s + mu * duck_m, -1, 1).astype(np.float32)
 AF = "acompressor=threshold=-16dB:ratio=2:attack=8:release=160,loudnorm=I=-14.3:TP=-1.5:LRA=11"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", AF, "-ar", "48000", "-c:a", "pcm_s16le", A + OUT], input=out.tobytes(), check=True)

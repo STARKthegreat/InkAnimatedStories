@@ -4,6 +4,7 @@ A 90-second short about the man who served as a navy surgeon in the Korean War w
 
 - **Film:** [`video/the-fake-surgeon_share.mp4`](video/the-fake-surgeon_share.mp4), 89.9 s, 46 shots, narration, music and effects
 - **Script, shot list, sheets and mix report:** [`docs/`](docs)
+- **YouTube package:** [`docs/youtube.md`](docs/youtube.md), with title, description, tags, pinned comment and cover
 
 1080x1920, 30 fps, H.264, AAC audio. The CRF 18 master is not committed; `./build.sh` rebuilds it.
 

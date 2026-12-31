@@ -57,3 +57,4 @@ FACTS:
 - a message told the ship he was a fake and the captain at first refused to believe it | https://thecanadianencyclopedia.ca/en/article/mpsb-leonard-scotty-wells
 - thrown out by the navy, then escorted to the US border. Sources differ on whether there was a court, so the script does not say | https://content.time.com/time/subscriber/article/0,33009,889381,00.html
 # Our staging, not a claim: everyone watching, every head turning, the captain looking at him, his confidence after the tooth, the deep breath.
+# On screen only, after the last line, not spoken: "This actually happened in 1951". HMCS Cayuga, the wounded and his unmasking all fall in 1951.

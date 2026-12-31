@@ -1,6 +1,6 @@
 # Shot list: You're the Only Surgeon on Board. You're Not a Doctor.
 
-Draft, waiting for approval. 54 shots, 96.1 s. Timed from the recorded voice; every cut lands just before the first word of its line.
+Approved, 55 shots, 99.1 s (the first 54 approved as listed; 55 added at the owner's request). Timed from the recorded voice; every cut lands just before the first word of its line.
 
 **The idea.** The first film watched Demara. This one makes the viewer be him. Two kinds of picture take turns:
 
@@ -15,7 +15,7 @@ Draft, waiting for approval. 54 shots, 96.1 s. Timed from the recorded voice; ev
 |---|---|---|
 | Reused from the first film, retimed to the new voice | 34 | 3, 4, 7, 9, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 29, 30, 32, 33, 34, 35, 36, 38, 39, 40, 41, 42, 43, 44, 45, 49, 50, 51 |
 | Changed: same set and people, new view or action | 7 | 2, 12, 13, 23, 26, 47, 48 |
-| New | 13 | 1, 5, 6, 8, 10, 27, 28, 31, 37, 46, 52, 53, 54 |
+| New | 14 | 1, 5, 6, 8, 10, 27, 28, 31, 37, 46, 52, 53, 54, 55 |
 
 Numbers in brackets in the table are the shot in the first film.
 
@@ -81,5 +81,6 @@ Numbers in brackets in the table are the shot in the first film.
 | 52 | 90.17-91.67 | Now go back to that table. | **New** | **Your eyes.** Shot 1 again: the lamp, your hands, the knife |
 | 53 | 91.67-93.70 | There's no other surgeon on board. | **New** | **Your eyes.** You look left, then right, for someone else. An empty doorway, swinging. Then back to him |
 | 54 | 93.70-96.13 | Would you do it again? | **New** | **Your eyes.** The soldier looks up at you. The knife stops, still trembling, and he waits for your answer |
+| 55 | 96.13-99.13 | (no words) | **New** | **The card.** HMCS Cayuga at sea in the evening. "This actually happened in" lands on a stamp, then "1951" |
 
-Shots 1 and 52 share the same view, so the last question runs back into the opening when the short loops.
+Shots 1 and 52 share the same view, so after the card the short loops back to the same table.
