@@ -4,7 +4,7 @@ from garb import _skull, _eye3
 from inkedkit import faces
 
 for n, c in dict(gown="#f4f1e6", gown_d="#c9cbc4", aqua="#8fcabd", aqua_d="#5c9a90", blues="#4f86b8", blues_d="#2d5681", khaki="#a98f5a", khaki_d="#77623a", bandage="#f6eedd", bandage_d="#d4c3a4", gold_b="#efb42f", whites="#f7f4ea", whites_d="#cfd0cc", seablue="#2f7fc4").items(): colour(n, c)
-DARK.update(gown="gown_d", blues="blues_d", khaki="khaki_d", whites="whites_d"); TICKC.update(gown="#8f9a98", blues="#1d3a5a", khaki="#574522", whites="#8f9a98")
+DARK.update(gown="gown_d", blues="blues_d", khaki="khaki_d", whites="whites_d"); TICKC.update(scarlet="#6e1420", gown="#8f9a98", blues="#1d3a5a", khaki="#574522", whites="#8f9a98")
 LIPS = {k: .9 for k in THIN}
 YOUNG, OLD = CAU + "young", CAU + "old"
 
@@ -27,6 +27,8 @@ person("tar1", size=1.16, shape={**LIPS, YOUNG: 1., UNI + "young-maxmuscle-avera
 person("tar2", size=1.18, shape={**LIPS, "macrodetails/african-male-young": .9, YOUNG: .1, UNI + "young-averagemuscle-averageweight": 1., "head/head-round": .6, "chin/chin-width-incr": .3}, prop=dict(hand=1.36, foot=1.24, head=(1.16, 1.16, 1.14), legs=1.02), hair=1.02, waist=2.6, colours=dict(skin("#7a4530", "#a0664a", "#5f2c26"), hair="#1b1216"), ticks=T_(5), face=dict(x=.335, y=.465, w=.44, h=.165, iris=.108, bg=.110, bt=.070))
 person("tar3", size=1.18, shape={**LIPS, YOUNG: .5, OLD: .5, UNI + "young-averagemuscle-averageweight": 1., "head/head-oval": .7, "head/head-scale-vert-incr": .5, "nose/nose-scale-vert-incr": .8, "nose/nose-volume-incr": .6, **lr("ears/*-ear-wing-incr", .8)}, prop=dict(hand=1.38, foot=1.26, head=(1.12, 1.22, 1.14), legs=1.05, neck=.25), art=moustache("bushy"), hair=1.0, waist=2.65, colours=dict(skin("#df9c76", "#f5c29c", "#b8705a"), hair="#8a4422"), ticks=T_(8), face=dict(x=.325, y=.470, w=.41, h=.150, iris=.100, bg=.105, bt=.080))
 person("cyr", size=1.16, shape={**LIPS, YOUNG: 1., UNI + "young-averagemuscle-averageweight": 1., "head/head-oval": .5}, prop=dict(hand=1.36, foot=1.24, head=(1.14, 1.16, 1.12), legs=1.0), hair=1.0, waist=2.6, colours=dict(skin("#dc9a74", "#f2c09c", "#b8705a"), hair="#2b1c1a"), face=dict(x=.335, y=.465, w=.41, h=.145))
+
+person("boy", size=.96, shape={**LIPS, YOUNG: 1., UNI + "young-minmuscle-averageweight": 1., "head/head-round": .9, "chin/chin-prominent-decr": .6, "nose/nose-scale-vert-decr": .7, "nose/nose-point-up": .8, **lr("ears/*-ear-wing-incr", .8), **lr("cheek/*-cheek-volume-incr", .6)}, prop=dict(hand=1.30, foot=1.30, head=(1.42, 1.36, 1.36), legs=.74, torso=(.86, .80)), hair=1.12, waist=2.3, colours=dict(skin("#f0b890", "#ffdcba", "#cc8468"), hair="#d99a3a"), ticks=T_(9), face=dict(x=.345, y=.440, w=.44, h=.190, iris=.118, bg=.080, bt=.060, ny=-.10, nw=.17))
 
 _shape0 = faces.face_shape
 def _toothache(D, ex):
@@ -83,6 +85,8 @@ def rating(name, kind, col="blues", hatt=("sailor", "whites", "navy_d"), legs="n
 SHOE, HATS = {}, {}
 CAPW = ("officer", "whites", "gold_b"); SCRUB = ("pill", "aqua", "aqua_d")
 scrubs("demara", "demara"); scrubs("demara_mask", "demara", hatt=SCRUB); scrubs("demara_chin", "demara", hatt=SCRUB)
+scrubs("demara_shut", "demara"); LOOKS["demara_shut"]["clothes"][2] = gown("demara", gap=.30)
+rating("boy", "boy", "scarlet", legs="camel", trim="ochre_d", hatt=None)
 dress("demara_navy", "demara", "navy", tie="ink_b", double=True, buttons="gold_b", cuff="gold_b", hatt=CAPW)
 dress("demara_civ", "demara", "brown", tie="scarlet", lapel="brown_d", legs="camel")
 for k in ("captain", "captain_sore"): dress(k, k, "navy", tie="ink_b", double=True, buttons="gold_b", cuff="gold_b", hatt=CAPW)

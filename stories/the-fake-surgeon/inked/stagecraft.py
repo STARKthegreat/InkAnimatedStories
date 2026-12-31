@@ -52,3 +52,47 @@ def smear(im, dx, dy=0):
     n = int(max(abs(dx), abs(dy)))
     if n < 4: return im
     n = n | 1; K = np.zeros((n, n), np.float32); cv2.line(K, (int(n / 2 - dx / 2), int(n / 2 - dy / 2)), (int(n / 2 + dx / 2), int(n / 2 + dy / 2)), 1., 1); return cv2.filter2D(im.astype(np.float32), -1, K / K.sum())
+
+# ---------------------------------------------------------------- moving the camera, posing people
+def orb(t, T, a, b, da, db, ya=0., yb=0., ha=.4, hb=.4, fov=38., ra=0., rb=0., hand=.42, sway=1.):
+    """Travels round a subject for the whole shot: looks from point a to point b, distance da to db, yaw and roll in degrees, height above the subject. Never stops."""
+    u = np.clip(t / T, 0, 1); e = .45 * u + .55 * ease(u); L = lambda p, q: p + (q - p) * e; f = lerp(a, b, e); y = math.radians(L(ya, yb)); d = L(da, db); return cam_(f + V3(math.sin(y) * d, L(ha, hb), math.cos(y) * d), f, fov, t, L(ra, rb), hand, sway)
+SHOCK = dict(pop=(1., 1.), brow=.16, knit=-.5, open=.8, round=.5, sweat=1., pupil=.5)
+SMUG = dict(lid=.44, smirk=.55, smile=.40, arch=(0, .6))
+GRIN = dict(smile=.75, teeth=.9, open=.08, wide=1.2, lid=.12, knit=-.25)
+WORRY = dict(knit=-.85, brow=.07, smile=-.45, lid=.12, sweat=1.)
+SOLEMN = dict(knit=.30, lid=.30, smile=-.12, brow=.0)
+def pose(name, x, z, yaw, t, seed=0., lean=(4, 0, 0), head=(0, 0, 0), sway=1., drop=0., lift=0.):
+    """Standing, alive: weight moving from foot to foot, breath in the chest."""
+    a = Act(actor(name), x, z, yaw, lift=lift); w = t * 2.6 + seed; a.torso(.16 * sway * math.sin(w), drop + .08 * abs(math.sin(w)), 0, (0, 2 * sway * math.sin(w * .8), 0), (lean[0] + 1.3 * math.sin(w * 1.7), lean[1] + 2 * sway * math.sin(w * .7), lean[2] + 1.2 * sway * math.sin(w)), (head[0] - 1.3 * math.sin(w * 1.7 - .5), head[1] + 2.5 * sway * math.sin(w * .6 + 1), head[2] + 2 * sway * math.sin(w * .9))); a.stand(); return a
+def palm(a, S, to, tilt=0., spread=12, curl=(6, 9, 13, 18)): """Open hand, palm to us, fingers up."""; return a.hand(S, to, (1, -.8, -.3), (-.12 + tilt, 1, .08), (.2, .1, -1), curl, spread, (6, 2))
+def thumb_up(a, S, to, pole=(1, -.6, -.4)): return a.hand(S, to, pole, (-.55, 0, .85), (.85, .05, .55), (78, 84, 86, 88), 0, (-34, -12))
+def salute(a, S="R", u=1.):
+    """Hand to the brow, u from hanging to there."""
+    p = lerp((.26, -.88, .10), (.12, .52, .34), u); return a.hand(S, tuple(p), (1, -.2 - .3 * (1 - u), -.1), tuple(lerp((.05, -1, .15), (-.80, .52, .25), u)), tuple(lerp((1, .1, .2), (.42, .55, .62), u)), (4, 5, 6, 8), 1, (4, 0))
+def chin_hand(a, S="R"): return a.hand(S, (-.16, .06, .60), (.8, -1, -.2), (-.35, .85, -.2), (.2, .1, 1), (52, 58, 62, 66), 3, (14, 8))
+def hip(a, S): return a.hand(S, (.42, -.74, .02), (1.2, .1, -.8), (-.8, -.45, .5), (.3, .3, .8), (30, 36, 40, 46), 4, (12, 6))
+def sit(name, x, z, yaw, t, h=4.8, lean=-6, head=(0, 0, 0), seed=0., feet=True):
+    """Sitting on something h high, knees forward."""
+    a = Act(actor(name), x, z, yaw); a.torso(.08 * math.sin(t * 2.3 + seed), a.hipy - (G + h + 1.25), 0, (lean, 0, 0), (lean + 6 + 1.3 * math.sin(t * 4 + seed), 2 * math.sin(t * 1.9 + seed), 0), (head[0], head[1], head[2] + 2 * math.sin(t * 2.1 + seed)))
+    if feet: a.foot("L", .5, a.Lt * .98, 10, pole=(.25, 1, 1)).foot("R", .5, a.Lt * .98, 10, pole=(.25, 1, 1))
+    return a
+def hang(a, S, k, t=0.):
+    """A lower leg hanging from the edge of a seat; k swings it up, 0 to 1."""
+    s = 1 if S == "L" else -1; hip_ = a.p.root + a.F @ V3(s * 1.0, -.2, .3); kn = hip_ + a.F @ V3(s * .25, 0, a.Lt); an = kn + a.F @ V3(0, -math.cos(k * 1.35) * a.Ls, math.sin(k * 1.35) * a.Ls); return a.foot(S, w=an, pitch=-50 * k, pole=(.1, 1, .6))
+def pale(u):
+    """The blood leaves his face: only skin colours fade."""
+    def f(c): c = np.asarray(c, np.float32); m = np.clip((c[..., 2:3] - c[..., 0:1] - 45) / 30, 0, 1) * np.clip((c[..., 2:3] - 120) / 50, 0, 1); return c + (np.array((226, 236, 232), np.float32) - c) * m * u * .85
+    return f
+def wall_shadow(im, cam, ms, flat, a=.55, blur=5):
+    """The shadow of meshes on a wall. flat(V) puts each point on the wall."""
+    from inkedkit.ink3d import Scene
+    sc = Scene(cam, 1)
+    for m in ms: sc.add(Mesh(flat(m.V), m.T, m.mat, "s"))
+    k = cv2.GaussianBlur((sc.ib >= 0).astype(np.float32), (0, 0), blur)[..., None] * a; return im * (1 - k) + im * np.array((.52, .36, .34), np.float32) * k
+def bits(t, at, n=20, col="gold_b", v=9., seed=0, up=6., grav=26., size=.22, spread=1.):
+    """Small things that fly off from a point."""
+    r = np.random.default_rng(seed); o = []
+    if t <= 0: return o
+    for i in range(n): d = r.normal(0, 1, 3) * [spread, .6, .7] + [0, 0, .9]; p = np.asarray(at, float) + nrm(d) * v * r.uniform(.5, 1.1) * t + V3(0, up * t * r.uniform(.6, 1.2) - grav * t * t / 2, 0); o.append(lathe([(0, -.4), (1, -.3), (1, .3), (0, .4)], col, (0, 0, 0), "ring", 12)); m = o[-1]; m.V = m.V * size @ euler(t * 700 * r.uniform(.4, 1), i * 40, t * 500).T + p
+    return o
