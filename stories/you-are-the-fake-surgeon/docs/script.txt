@@ -1,0 +1,59 @@
+# STATUS: draft, waiting for approval. Same true story as ../the-fake-surgeon, told to the viewer as the doctor. The opening is the user's, trimmed so the clash lands by 5 s.
+# Sources were read as web-search summaries for the first film. Open them before publishing.
+TITLE: You're the Only Surgeon on Board. You're Not a Doctor.
+
+1 ONLY US: You are the impostor. The crew see your calm face; only you know about the panic behind it, and we draw both.
+2 FEELING: That happened to me when everyone at work thought I knew what I was doing.
+3 DO: You have a secret. A like keeps it, a comment of "confess" tells the captain.
+4 CLASH: You are about to do surgery / you have never been a doctor.
+5 LEFT OPEN: There was no other surgeon on board. Would you do it again?
+
+# Openings offered:
+# A (user's words, clash at about 7 s): You're about to do surgery on a soldier in the middle of the ocean, and you have never been a doctor a day in your life!
+# B (used below, about 5 s): You're about to do surgery on a soldier at sea. You've never been a doctor a day in your life!
+# C (about 5 s): You're holding the knife. A soldier is on the table. You've never been a doctor a day in your life!
+
+SCRIPT:
+You're about to do surgery on a soldier at sea. You've never been a doctor [CLASH] a day in your life!
+
+Keep your face calm. Everyone is watching.
+
+Your name is Ferdinand Demara. Your badge says Doctor Joseph Cyr. He's a real doctor, he's your friend, and he's back in Canada with no idea you're using his name.
+
+You know that feeling, when everyone at work thinks you know what you're doing? Yours is worse. You never went to medical school. You took his papers, walked into a navy office, and walked out an officer.
+
+Now it's the Korean War, and you're the only surgeon on board.
+
+Your first patient is the captain. Bad teeth. How much painkiller? You don't know, so you guess. And pull. Next morning, he thanks you.
+
+Then the wounded arrive. Every head turns to you. You need a book.
+
+You shut yourself in your cabin, open a surgery textbook, and read fast. Then you pick up the knife.
+
+They say not one patient died.
+
+You're so good, you make the newspapers. And that's the problem. Because in Canada, the story reaches the real Doctor Cyr.
+
+A message comes to the ship. Your surgeon is a fake. The captain looks at you.
+
+Like this to keep your secret. Comment "confess" to tell him. [DO]
+
+He refuses to believe it. But the navy throws you out, and Canada walks you to the border.
+
+Now go back to that table. There's no other surgeon on board. Would you do it again?
+
+FACTS:
+- operated on wounded men aboard HMCS Cayuga; about 16 combat casualties | https://friends-amis.org/wp-content/uploads/2020/10/FS41_TheGreatImpostor.pdf and https://www.wearethemighty.com/articles/impostor-pretended-navy-surgeon-korean-war/
+- the ship was at sea off Korea when he operated | https://friends-amis.org/wp-content/uploads/2020/10/FS41_TheGreatImpostor.pdf and https://www.wearethemighty.com/articles/impostor-pretended-navy-surgeon-korean-war/
+- he had never been a doctor and never went to medical school; he had passed a basic US Navy medical course years before | https://www.wearethemighty.com/articles/impostor-pretended-navy-surgeon-korean-war/ and https://phys.org/news/2019-08-great-impostor.pdf
+- posed as Dr Joseph Cyr, a real doctor he had befriended, using his credentials | https://content.time.com/time/subscriber/article/0,33009,889381,00.html
+- the real Cyr was practising in New Brunswick, Canada, at the time | https://friends-amis.org/wp-content/uploads/2020/10/FS41_TheGreatImpostor.pdf
+- walked into the Saint John recruiting office in March 1951 and was commissioned surgeon-lieutenant | https://navalandmilitarymuseum.org/?p=1812
+- only surgeon aboard | https://www.wearethemighty.com/articles/impostor-pretended-navy-surgeon-korean-war/
+- pulled the captain's bad teeth without knowing the dose; thanked next morning | https://www.coffeeordie.com/ferdinand-demara-greatest-impostor
+- read a surgery textbook in his cabin after the casualties arrived | https://en.wikipedia.org/wiki/Ferdinand_Waldo_Demara
+- 'they say' not one patient died: repeated in popular accounts, not confirmed, so worded as a story | https://www.warhistoryonline.com/war-articles/imposter.html
+- newspapers reported his surgery, and the story reached Cyr. Sources differ on who saw it first, Cyr or his mother | https://friends-amis.org/wp-content/uploads/2020/10/FS41_TheGreatImpostor.pdf
+- a message told the ship he was a fake and the captain at first refused to believe it | https://thecanadianencyclopedia.ca/en/article/mpsb-leonard-scotty-wells
+- thrown out by the navy, then escorted to the US border. Sources differ on whether there was a court, so the script does not say | https://content.time.com/time/subscriber/article/0,33009,889381,00.html
+# Our staging, not a claim: everyone watching, every head turning, the captain looking at him.
