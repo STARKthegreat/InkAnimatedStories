@@ -45,7 +45,7 @@ Approved, 46 shots, 89.9 s. Timed from the recorded voice; every cut lands just 
 | 14 | 26.13-27.57 | He took a friend's papers, | A hand slides a diploma out of a drawer |
 | 15 | 27.57-29.27 | walked into a navy office, | He strides in as a civilian |
 | 16 | 29.27-31.17 | and walked out an officer. | Same door, same stride, full uniform |
-| 17 | 31.17-35.27 | Now it's the Korean War, and he's the only surgeon on board. | The destroyer ploughs through blue sea; he is a small white dot at the rail |
+| 17 | 31.17-35.27 | Now it's the Korean War, and he's the only surgeon on board. | The destroyer ploughs through blue sea; then Demara alone at the rail, waving calmly until his nerve slips |
 | 18 | 35.27-36.90 | First patient: the captain. | The captain ducks through the door, one side of his jaw swollen and sore |
 | 19 | 36.90-37.77 | Bad teeth. | Inside view: Demara's eye fills the open mouth |
 | 20 | 37.77-40.33 | Demara doesn't know how much painkiller to give, | He looks from a small syringe to a big one |

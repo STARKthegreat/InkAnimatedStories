@@ -132,13 +132,15 @@ def helmet(p, k=1.):
 def phones(p):
     """Radio headphones."""
     hs = prep(p.b.kind)["hs"]; sx = _skull(p.b.kind)[0]; h = lambda x, y, z: p.at("head", (x * sx * 1.06, y * hs, z * hs)); th = np.radians(np.linspace(0, 180, 21)); return [tube([h(math.cos(a), .45 + 1.30 * math.sin(a), 0) for a in th], .13, "phone_", "horn", 9)] + [tube([h(s * .93, .35, -.02), h(s * 1.22, .35, -.02)], .56 * hs, "phone_", "horn", 18) for s in (-1, 1)]
+@functools.lru_cache(None)
+def cover_tex(): q = Tex(8.35, 11.7, "#c9352f", px=40, seed=219); [q.line(p, .14, "#f2c14e") for p in ([(.7, .7), (7.65, .7)], [(.7, 11.), (7.65, 11.)], [(.7, .7), (.7, 11.)], [(7.65, .7), (7.65, 11.)])]; q.text(4.17, 3.0, "SURGERY", 1.05, "#fbf0d0", .24); q.oval(4.17, 7.4, 1.5, 2.2, "#f0c6a4", .1); q.line([(4.17, 9.1), (4.17, 5.7)], .13, "#241c28"); [q.line([(3.75, y), (4.6, y)], .1, "#241c28") for y in np.arange(6.1, 8.9, .5)]; return q.done(edge=.04, blur=.5)
 def book(at, R=np.eye(3), k=1., open_=1., lift=0., t=0., flips=()):
     """An open book facing local +z, its spine at `at`. open_: 0 shut, 1 flat. flips: 0 to 1 for each page in the air. Returns meshes and what is printed on them."""
     at = np.asarray(at, float); o, pr = [], []; w, h = 8., 11.
     def leaf(ang, lift_, c=0., r=w): return lambda u, v: at + R @ (V_(math.cos(ang) * u * r - math.sin(ang) * (lift_ + c * math.sin(math.pi * u)), (v - .5) * h, math.sin(ang) * u * r + math.cos(ang) * (lift_ + c * math.sin(math.pi * u)))) * k
     for s in (-1, 1):
         a = (1 - open_) * math.pi / 2 + .05; f = lambda u, v, s=s, a=a: leaf(a, .0, .0, w + .35)(u, v); g = lambda F, s: (lambda u, v: at + R @ ((R.T @ (F(u, v) - at)) * [s, 1, 1]))
-        cv_ = page(lambda u, v, s=s: at + R @ V_(s * math.cos(a) * u * (w + .35), (v - .5) * (h + .7), math.sin(a) * u * (w + .35) - .12) * k, 9, 12, "redp"); o.append(cv_)
+        cv_ = page(lambda u, v, s=s: at + R @ V_(s * math.cos(a) * u * (w + .35), (v - .5) * (h + .7), math.sin(a) * u * (w + .35) - .12) * k, 9, 12, "sheet"); cv_.A = 1 - cv_.A; o.append(cv_); pr.append((cv_, cover_tex() if s > 0 else mirrored(cover_tex())))
         bulge = lambda u: .75 * (1 - (1 - min(1, u * 3.2)) ** 2) * (1 - .25 * u); pg = page((lambda u, v, s=s: at + R @ V_(s * (math.cos(a) * u * w), (v - .5) * h, math.sin(a) * u * w + bulge(u)) * k) if s > 0 else (lambda u, v: at + R @ V_(-(math.cos(a) * (1 - u) * w), (v - .5) * h, math.sin(a) * (1 - u) * w + bulge(1 - u)) * k), 17, 12); o.append(pg); pr.append((pg, book_tex(0 if s < 0 else 1)))
         P = [at + R @ V_(s * math.cos(a) * w * u, -h / 2, z + math.sin(a) * w * u) * k for z in (0, 1) for u in np.linspace(0, 1, 9)]; V = np.array([at + R @ V_(s * math.cos(a) * w * u, y * h / 2, math.sin(a) * w * u + (bulge(u) if top else -.05)) * k for y in (-1,) for top in (0, 1) for u in np.linspace(0, 1, 17)]); T = np.array([q for i in range(16) for q in ([i, i + 1, i + 18], [i, i + 18, i + 17])]); o.append(Mesh(V, T, np.full(len(T), ID["sheet_d"]), "prop", two_sided=True))
     for i, f in enumerate(flips):

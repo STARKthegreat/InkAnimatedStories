@@ -11,10 +11,18 @@ def foam(t, f):
         o.append(page(lambda u, v: f((37.5 - 74 * u, -.6 + (4.6 * math.exp(-u * 9) + 1.0 + .7 * math.sin(u * 46 + t * 17)) * v, s * (1.3 + 4.6 * min(1, u * 3.4) ** .6 + (1.6 + 2.2 * math.exp(-u * 7)) * (1 - v)))), 60, 4, "foam"))
         o.append(page(lambda u, v: f((37 - 88 * u, .05 + .5 * v * abs(math.sin(u * 30 + t * 14)), s * (5 + 22 * u + 1.2 * math.sin(u * 40 + t * 12) + (1.6 + 3 * u) * (v - .5)))), 60, 3, "foam"))
     return o
+def _alone(t, T):
+    """The dot, up close: alone at the rail with a calm wave, until he counts the doctors on board."""
+    k = ease(t, T * .52, T * .72); a = pose("demara", .3, -8.6, 8, t, 1.2, lean=(3 - 5 * k, 0, 0), head=(-2 + 4 * k, 10 * math.sin(t * 3.4) * k, 5 * math.sin(t * 5) * (1 - k)), sway=1.4)
+    w = math.sin(t * 15) * (1 - .8 * k); a.hand("L", (.02 + .08 * w, .30 - .24 * k, .52), (1, -.9, -.2), (.40 * w, 1, .08), (.15, .1, -1), tuple(lerp((5, 8, 11, 15), (40, 46, 50, 56), k)), 13 - 8 * k, (6, 2)); a.hand("R", (.40, -.62, .10), (1, .2, -.7), (0, -1, .2), (1, .1, .1), (14, 18, 24, 30), 5, (12, 6)); a.done(); h = a.p.P["head"]
+    lo = dict(CALM, look=(.1, 0)); hi = dict(WORRY, pop=(.5, .5), look=(.75 * math.sin(t * 7), .1)); ex = blink(hi if k > .5 else lo, t, .35)
+    cam = cam_(h + V3(*path(t, (0, -5.5, 2.6, 21.), (T * .55, -1., .8, 14.5), (T, 2.4, .2, 9.6))), h + V3(lerp(1.5, .5, ease(t, 0, T)), lerp(-2.8, -1.0, ease(t, 0, T)), 0), 42, t, float(path(t, (0, 7.), (T, -5.))[0]), .5, 0.); return scene(cam, deck(), [Obj(rail()), Who("demara", a, ex, t)], t, focus=14, light=(-.45, .8, .45))
 @shot(17)
 def s17(t, c):
     """The destroyer runs through a blue sea. One white dot at the rail is the only surgeon on board."""
-    T = dur(17); at = V3(-22 + 15 * t, SEA_Y, 0); yaw = -22.; f = on_ship(t, at, yaw); k = path(t, (0, 0.), (1.7, .16), (T - .3, 1.), (T, 1.02))[0]; dot = f((17.5, 7.6, 3.2)); up = nrm(f((17.5, 9, 3.2)) - dot); w = .5 + .5 * math.sin(t * 12); L = f((1, 0, 0)) - f((0, 0, 0))
+    tc = said(92, 17) - .06
+    if t >= tc: return _alone(t - tc, dur(17) - tc)
+    T = dur(17); at = V3(-22 + 15 * t, SEA_Y, 0); yaw = -22.; f = on_ship(t, at, yaw); k = path(t, (0, 0.), (.9, .20), (tc, .62))[0]; dot = f((17.5, 7.6, 3.2)); up = nrm(f((17.5, 9, 3.2)) - dot); w = .5 + .5 * math.sin(t * 12); L = f((1, 0, 0)) - f((0, 0, 0))
     man = [tube([dot, dot + up * .7, dot + up * 1.5], [.50, .56, .34], "gown", "horn", 12), lathe([(0, -.36), (.36, -.2), (.42, .1), (.3, .4), (0, .48)], "tan" if "tan" in ID else "camel", dot + up * 1.95, "horn", 14), lathe([(.43, .12), (.34, .42), (0, .52)], "woodk", dot + up * 1.95, "horn", 14), tube([dot + up * 1.3 + L * .4, dot + up * (1.7 + .3 * w) + L * 1.0, dot + up * (2.2 + .5 * w) + L * (1.1 - .3 * w)], .16, "gown", "horn", 8)]
     foc = lerp(at + V3(4, 9, 0), dot + up * 1.2, k); d = lerp(118, 18, k); cam = cam_(foc + V3(d * lerp(.34, .22, k), lerp(4.5, 3.2, k), d * .94), foc + V3(0, lerp(4, .3, k), 0), 44, t, float(path(t, (0, -5.), (2., 3.), (T, -3.))[0]), 1.2, 1.4)
     return scene(cam, Ocean(), [Obj(ship(t, at, yaw) + foam(t, f), shadow=False), Obj(man, shadow=False)], t, focus=900)
