@@ -4,6 +4,7 @@ from inkedkit import mh
 from inkedkit.mh import euler
 from sets import *
 from things import *
+from things import moved as turned
 from herd import *
 from cast import WEAR
 
@@ -166,7 +167,7 @@ def coast(): return place("coast", "day", [lambda: COASTH.solid, lambda: village
 def s5(t, c):
     D = dur(5); u = t / D; z = 96 - 92 * (.35 * u + .65 * ease(u, -.3, 1.1)); cam = _Cam((lerp(34, 12, u).item(), G + lerp(74, 42, u).item(), z), (lerp(10, -10, u).item(), G + lerp(2, 12, u).item(), z - 130), 52, roll=lerp(-13, 5, u).item())
     def pre(im, cam): im = surf(im, cam, SHORE, t, -900, z - 20); return cards(im, cam, herd(CK, t, el=8), "#dfe8d8", far=600)
-    return scene(cam, coast(), [], t, 120, .3, pre=pre, post=lambda im, cam: birds(im, cam, t, 9, 4, at=(6, G + 40, z - 90), col=(.97, .97, .95)))
+    return scene(cam, coast(), [], t, 120, .3, pre=pre, post=lambda im, cam: birds(im, cam, t, 9, 4, at=(6, G + 46, z - 300), col=(.97, .97, .95)))
 # ---------------------------------------------------------------- 6 "in the land of the Xhosa."
 HOMEH = once("homeh", lambda: Hill([(0, -300, 74, 260, 170), (-210, -330, 90, 190, 170), (220, -360, 80, 220, 190)], "day", 9, fields=[(-60, -210, 30, 12, .2, "#8a6a42"), (20, -232, 34, 12, -.1, "#a8873c"), (96, -222, 28, 12, -.3, "#7c8c3a")]))
 def home(name="home", mood="day", hill=HOMEH, cold=0., **k): return place(name, mood, [lambda: hill.solid, lambda: village([(-26, -44, 1.15, 1, .35), (28, -52, 1.15, 2, -.3), (-54, -84, 1.1, 3, .4), (4, -104, 1.1, 4, 0), (58, -96, 1.1, 5, -.4), (-22, -130, 1.1, 6, .1), (-84, -124, 1.1, 7, .5), (92, -132, 1.1, 8, -.5)], mood, None, cold), lambda: fold(34, -160, 27, 5, seed=3, mood=mood, face=-.4)], (("tree", -46, -66, 16, 3), ("tree", 54, -70, 18, 5)), **dict(dict(bushes=110, keep=lambda x, z: abs(x) > 34 or z < -150), **k))
@@ -200,7 +201,7 @@ def s9(t, c):
     def pre(im, cam): return birds(ship(im, cam, lerp(20, -8, u).item(), -104 + 12 * u, 1.05, t, 180 - 16 * u, .10, "#cfe0de"), cam, t, 7, 5, at=(-4, G + 58, -120), col=(.97, .97, .95))
     return scene(cam, bg, [], t, 100, .35, pre=pre)
 # ---------------------------------------------------------------- 10 "One chief had two thousand five hundred cattle."
-VALE = scatter(760, (-190, 190, -430, -34), 51, 12.5); LEFT = [q for i, q in enumerate(VALE) if i % 25 == 3]; UP = 44.
+VALE = scatter(760, (-190, 190, -430, -34), 51, 12.5); LEFT = [q for i, q in enumerate([p for p in VALE if p[2] < -120]) if i % 20 == 3]; UP = 44.
 KNOLL = {m: once("knoll" + m, lambda m=m: Hill([(0, 8, UP + .3, 46, 40)], m, 14)) for m in ("gold", "sick")}
 def vale(mood): return place("vale", mood, [lambda: Hill([(-230, -520, 110, 260, 170), (200, -560, 130, 300, 190)], mood, 15).solid], (), bushes=90, keep=lambda x, z: abs(x) > 60 or z > 40)
 def onknoll(im, cam, mood): return np.clip(paint3d(im, cam, [KNOLL[mood].solid], None, lambda d: 26 * .8 * abs(1 / max(d, 3.) - 1 / 26.) * 26 / 6), 0, 1)
@@ -235,8 +236,8 @@ def s12(t, c):
     a = run(actor("nong"), w, 2.4, -16, 4, step=8, lean=7, arms=False, bounce=.5); flap(a, 0); b = run(actor("nomb"), w * 1.05, -4.6, -13, 8, step=7, lean=7, arms=False, bounce=.6); flap(b, 2)
     it = [Who("nong", a, dict(lid=.24, smile=.6, open=.25, look=(.1, .3)), t, sk="s12a", grade=GG, sdir=(-.6, .5, .5), group="k"), Who("nomb", b, dict(lid=.18, smile=.6, open=.5, look=(.1, .4)), t, sk="s12b", grade=GG, sdir=(-.6, .5, .5), group="k")]; zc = -14 + w; cam = _Cam((lerp(9, -7, u).item(), G + lerp(6.5, 15, u).item(), zc + lerp(27, 33, u).item()), (lerp(-.6, 1.2, u).item(), G + lerp(11.5, 9, u).item(), zc), 53, roll=6 - 10 * u)
     lane = lambda x, z: not (-8 < x < 6.4 and z > -20) or z < -22; cz = cam.pos[2]
-    def pre(im, cam): return cards(im, cam, crops(t, keep=lambda x, z: lane(x, z) and z < zc + 2), "#ffdf9e", far=420, light=GG, shadow=.2)
-    def post(im, cam): im = cards(im, cam, crops(t, keep=lambda x, z: lane(x, z) and zc + 2 <= z < cz - 7), light=(.86, .78, .62), shadow=0., focus=26, amt=0.); return birds(im, cam, t * 1.6, 13, 8, at=(-4, G + 46 + 22 * t, zc - 170), col=(.14, .15, .20))
+    def pre(im, cam): im = birds(im, cam, t * 1.6, 13, 8, at=(-4, G + 46 + 22 * t, zc - 170), col=(.14, .15, .20)); return cards(im, cam, crops(t, keep=lambda x, z: lane(x, z) and z < zc + 2), "#ffdf9e", far=420, light=GG, shadow=.2)
+    def post(im, cam): return cards(im, cam, crops(t, keep=lambda x, z: lane(x, z) and zc + 2 <= z < cz - 7), light=(.86, .78, .62), shadow=0., focus=26, amt=0.)
     return scene(cam, field(), it, t, 28, .8, light=(-.6, .6, .4), shadow=dict(blur=5, dark=.36, col="#2a2a24"), pre=pre, post=post)
 # ---------------------------------------------------------------- 13 "by the river."
 def riverside(name="river", **k): return place(name, "misty", [lambda: Hill([(-120, -200, 60, 170, 110), (120, -230, 74, 190, 130)], "misty", 19).solid], (("tree", -42, -80, 26, 2), ("tree", 50, -86, 30, 4), ("bare", 26, -70, 22, 3)), **dict(dict(bushes=240, keep=lambda x, z: z < -64 or z > 4, water=lambda X_, Z_: np.minimum(Z_ + 58 + 3 * np.sin(X_ * .08), -2 - Z_ + 1.5 * np.sin(X_ * .14)), hill=.9), **k))
@@ -258,8 +259,8 @@ def s13(t, c):
 @shot(14)
 def s14(t, c):
     D = dur(14); u = t / D; p = ease(t, .10, .55)
-    def arm(a): a.hand("R", lerp((.30, -.80, .15), (.30, .05, .95), p), (1, -.4, -.2), lerp((0, -1, .2), (.25, .05, 1), p), (0, 1, 0), 36); down(a, "L")
-    S = [stranger(1, -3.0, 0, 14, t, arm), stranger(2, 5.4, -4.5, -4, t)]; cam = _Cam((lerp(-9, -2, u).item(), G + lerp(3.0, 6.5, u).item(), lerp(34, 27, u).item()), (lerp(-.8, -.4, u).item(), G + 12.5, 0), 48, roll=-9 + 6 * u)
+    def arm(a): a.hand("R", lerp((.30, -.80, .15), (.93, .10, .28), p), (1, -.4, -.2), lerp((0, -1, .2), (1, .03, .25), p), (0, 1, 0), 9, 4); down(a, "L")
+    S = [stranger(1, .6, 0, 14, t, arm), stranger(2, 7.8, -4.5, -4, t)]; cam = _Cam((lerp(-9, -2, u).item(), G + lerp(3.0, 6.5, u).item(), lerp(34, 27, u).item()), (lerp(-.8, -.4, u).item(), G + 12.5, 0), 48, roll=-9 + 6 * u)
     H2 = [(x, G, z, yw, sd) for x, y, z, yw, sd in scatter(26, (-60, 60, -110, -46), 61, 15)]
     def pre(im, cam): im = halo(drifting(im, cam, t, "#e6f2f8", .5, 0, 9, (-120, -20), 4, 24, 4.), cam, [V3(1, G + 13, -14)], 20, .85); return cards(im, cam, [(ghost(q[0], "#4f78ac"), q[1] + V3(0, 3, 0), 1.1, False, float(np.clip(1.1 - 1.3 * ease(t, .5 + .02 * i, .8 + .02 * i), 0, 1))) for i, q in enumerate(herd(H2, t))], amt=0., shadow=0.)
     return scene(cam, riverside("riverb", water=None, bushes=120), S, t, 24, .8, light=(0, .5, -1), shadow=dict(blur=9, dark=.35, col="#14263a"), pre=pre, post=lambda im, cam: drifting(im, cam, t + 2, "#e2f0f8", .42, 0, 4.5, (2, 16), 7, 9, 7.))
@@ -276,12 +277,12 @@ def dawnland(name="dawn", **k): return place(name, "gold", [lambda: HILL.solid],
 @shot(16)
 def s16(t, c):
     D = dur(16); u = t / D; a = Act(actor("nong"), -4.5, 0, 186); br, dr = idle(t); a.torso(br, dr, 0, (0, 0, 0), (-4 * u, 0, 0), (-8, 0, 0)); tochest(a, "L"); tochest(a, "R", -.42); a.stand(.12, .1); N = Who("nong", a, {}, t, sk="s16", grade=GG, shadow=False)
-    cam = _Cam((lerp(7, -1, u).item(), G + lerp(3.2, 13, ease(u)).item(), lerp(25, 31, u).item()), (lerp(1, .5, u).item(), G + lerp(12, 17, u).item(), -30), 52, roll=6 - 7 * u)
+    cam = _Cam((lerp(2.5, -2.5, u).item(), G + lerp(3.2, 13, ease(u)).item(), lerp(25, 31, u).item()), (lerp(-2.5, -1.5, u).item(), G + lerp(12, 17, u).item(), -30), 52, roll=6 - 7 * u)
     def pre(im, cam):
         L = []
         for (x, y, z, yw, sd) in RISE:
             g = np.clip((t + .25 - .8 * (-z - 30) / 300 - .25 * ((sd * 7) % 10) / 10) / .55, 0, 1); up = 1 - (1 - g) ** 3; q = mancard(ALLP[sd % 11], (0, 30, 330)[sd % 3], ("stand", "chest", "up")[sd % 3]); L.append((ghost(q, LIGHT), V3(x, y - 9 * (1 - up), z), 1., False, float(up)))
-        im = im * .80; im = cards(im, cam, L, amt=0., shadow=0.); return halo(im, cam, [V3(0, G + 40, -300)], 170, .75, "#fff0c0")
+        im = halo(im * .66, cam, [V3(0, G + 40, -300)], 170, .42, "#ffd98c"); return cards(im, cam, L, amt=0., shadow=0.)
     return scene(cam, dawnland(), [N], t, 30, .6, pre=pre, post=lambda im, cam: motes(im, cam, t, 46, 3))
 def motes(im, cam, t, n=40, seed=1, col="#fff3c8", v=5., z=(-60, 14), k=1.):
     """Specks of light floating up."""
@@ -293,15 +294,15 @@ def motes(im, cam, t, n=40, seed=1, col="#fff3c8", v=5., z=(-60, 14), k=1.):
 # ---------------------------------------------------------------- 17 "with new herds and full grain pits."
 def pitgrain(t, up):
     """A grain pit in the ground, filling until it runs over."""
-    g = np.random.default_rng(8); o = [loft([(0, G + .1, 0), (0, G + .55, 0), (0, G + .9, 0)], [6.6, 6.3, 5.7], [6.6, 6.3, 5.7], "soil", 40, up=Z)]; h = lerp(.6, 4.2, up).item(); o.append(loft([(0, G + .2, 0), (0, G + h * .5, 0), (0, G + h * .85, 0), (0, G + h, 0)], [5.6, 4.0, 2.0, .2], [5.6, 4.0, 2.0, .2], "ochrey", 40, up=Z))
-    for i in range(330): r_, an = 5.7 * math.sqrt(g.random()), g.uniform(0, 6.283); y = h * (1 - (r_ / 5.7) ** 1.25) * .97; o.append(ball(V3(r_ * math.sin(an), G + .25 + y, r_ * math.cos(an)), g.uniform(.17, .25), ("ochrey", "honey_l", "honey", "shell")[int(g.integers(0, 4))], (1.25, .9, 1), rot(Y, g.uniform(0, 180)), n=7))
+    g = np.random.default_rng(8); o = [loft([(0, G + .1, 0), (0, G + .55, 0), (0, G + .9, 0)], [6.6, 6.3, 5.7], [6.6, 6.3, 5.7], "soil", 40, up=Z)]; h = lerp(.6, 4.2, up).item(); o.append(loft([(0, G + .2, 0), (0, G + h * .5, 0), (0, G + h * .85, 0), (0, G + h, 0)], [5.4, 3.9, 1.9, .2], [5.4, 3.9, 1.9, .2], "ochrey", 40, up=Z))
+    for i in range(620): r_, an = 5.7 * math.sqrt(g.random()), g.uniform(0, 6.283); y = h * (1 - (r_ / 5.75) ** 1.45) + .05; o.append(ball(V3(r_ * math.sin(an), G + .25 + y, r_ * math.cos(an)), g.uniform(.17, .25), ("ochrey", "honey_l", "honey", "shell")[int(g.integers(0, 4))], (1.25, .9, 1), rot(Y, g.uniform(0, 180)), n=7))
     for i in range(46): an = g.uniform(0, 6.283); q = (t * .55 + g.random()) % 1; r_ = 5.6 + 3.6 * q; o.append(ball(V3(r_ * math.sin(an), G + .2 + .75 * max(0, 1 - q * 2.2), r_ * math.cos(an)), .21, "honey", (1.25, .9, 1), n=7))
     return Obj(o, at=V3(0, G + 1, 0), grade=GG)
 @shot(17)
 def s17(t, c):
-    D = dur(17); u = t / D; e = ease(u, .05, .95); up = ease(t, 0, 1.6); j = abs(math.sin(t * 6.2)); b = Act(actor("nomb"), -9.6, -7.5, 34); b.torso(0, -1.1 * j, 0, (0, 0, 0), (-6, 0, 0), (-12, 0, 0), ) if False else b.torso(0, .6 * (1 - j), 0, (0, 0, 0), (-6, 0, 0), (-12, 0, 0)); b.stand(.2, .1); [b.hand(S, (.42, .86 + .1 * j, .25), (1, -.2, -.2), (0, 1, .1), (0, 0, 1), 8, 9) for S in "LR"]
-    it = [pitgrain(t, up), Who("nomb", b, dict(smile=.8, open=.6, lid=.25), t, sk="s17", grade=GG), stander("w4", 10.4, -9.5, -28, t, 2, "chest", dict(smile=.7, open=.2, lid=.3), grade=GG), stander("w2", 5.2, -14.5, -12, t, 5, "clasp", dict(smile=.6, lid=.3), grade=GG)]
-    cam = _Cam(orbit((0, 0, 0), lerp(-42, 24, e).item(), lerp(-4.0, 14, e).item(), lerp(16, 40, e).item()), (0, G + lerp(3.0, 11.5, e).item(), -6 * e), lerp(46, 52, e).item(), roll=8 - 9 * e)
+    D = dur(17); u = t / D; e = ease(u, .05, .95); up = ease(t, 0, 1.6); j = abs(math.sin(t * 6.2)); b = Act(actor("nomb"), -7.0, -8.5, 24); b.torso(0, -1.1 * j, 0, (0, 0, 0), (-6, 0, 0), (-12, 0, 0), ) if False else b.torso(0, .6 * (1 - j), 0, (0, 0, 0), (-6, 0, 0), (-12, 0, 0)); b.stand(.2, .1); [b.hand(S, (.42, .86 + .1 * j, .25), (1, -.2, -.2), (0, 1, .1), (0, 0, 1), 8, 9) for S in "LR"]
+    it = [pitgrain(t, up), Who("nomb", b, dict(smile=.8, open=.6, lid=.25), t, sk="s17", grade=GG), stander("w4", 9.4, -9.5, -28, t, 2, "chest", dict(smile=.7, open=.2, lid=.3), grade=GG), stander("w2", 2.6, -14.5, -8, t, 5, "clasp", dict(smile=.6, lid=.3), grade=GG)]
+    cam = _Cam(orbit((0, 0, 0), lerp(-34, 10, e).item(), lerp(3.0, 13, e).item(), lerp(25, 41, e).item()), (0, G + lerp(8.5, 10.5, e).item(), -5 * e), lerp(50, 52, e).item(), roll=8 - 9 * e)
     def pre(im, cam):
         L = []
         for i in range(74): r = np.random.default_rng(900 + i).random(4); z = -52 - 170 * r[0]; s_ = 1 if i % 2 else 1; x = -150 + (300 * r[1] + 15 * t) % 300; L.append((cowcard(CO[i % 6], 90, str((int(t * 8 + i)) % 6)), V3(x, G, z), 1., False, 1.))
@@ -334,17 +335,147 @@ def leafless(at, r=1.9):
 @shot(20)
 def s20(t, c):
     D = dur(20); u = t / D; e = 1 - (1 - min(1, t / .9)) ** 3; p = pop(t, .05, .5); q = pop(t, .72, .5); a = Act(actor("nong"), 0, 0, 0); br, dr = idle(t); a.torso(br, dr, .5 * p, (0, 0, 0), (3, 0, 0), (-2, 6 * math.sin(t * 3), 0)); a.stand(.14, .15)
-    a.hand("R", lerp((.25, -.7, .3), (.42, -.18, .84), p), (1, -.6, -.2), (-.1, .05, 1), (0, 1, 0), 10, 8); a.hand("L", lerp((.25, -.7, .3), (.42, -.14, .84), q), (1, -.6, -.2), (.1, .05, 1), (0, 1, 0), 8, 9); a.done(); wr = a.sh["upperarm01.R"] + a.F @ (lerp((-.25, -.7, .3), (-.42, -.18, .84), p) * 5.2)
-    N = Who("nong", a, dict(lid=.16, brow=.04, knit=.1, open=.05 + .30 * said(t, [(.1, .34), (.75, .95), (1.0, 1.25)])), t, extra=leafless(wr + V3(-.1, .55, 1.0), 1.55), sk="s20", sdir=(-.5, .6, .6)); cam = _Cam((lerp(-13, 1.5, e).item(), G + lerp(8, 13.6, e).item(), lerp(33, 17.5, e).item() - 1.2 * u), (0, G + lerp(11, 13.4, e).item(), 0), 46, roll=lerp(12, -1, e).item())
+    a.hand("R", lerp((.25, -.7, .3), (.10, -.30, .86), p), (1, -.6, -.2), (.1, .05, 1), (0, -1, 0), 10, 8); a.hand("L", lerp((.25, -.7, .3), (.12, -.26, .86), q), (1, -.6, -.2), (.1, .12, 1), (0, -1, 0), 6, 10); a.done(); wr = a.sh["upperarm01.R"] + a.F @ (lerp((-.25, -.7, .3), (-.10, -.30, .86), p) * 5.0)
+    N = Who("nong", a, dict(lid=.16, brow=.04, knit=.1, open=.05 + .30 * said(t, [(.1, .34), (.75, .95), (1.0, 1.25)])), t, extra=leafless(wr + V3(-.1, .55, 1.0), 1.55), sk="s20", sdir=(-.5, .6, .6)); cam = _Cam((lerp(-13, 1.5, e).item(), G + lerp(8, 13.6, e).item(), lerp(36, 21.5, e).item() - 1.4 * u), (0, G + lerp(11, 12.4, e).item(), 0), 46, roll=lerp(12, -1, e).item())
     return scene(cam, home("choose", "pale", bushes=60), [N], t, 19, 1., light=(-.4, .9, .5), shadow=SH, pre=lambda im, cam: cards(im, cam, people([(x, G, z, 0, i * 3 + 1) for i, (x, z) in enumerate(((-15, -20), (-24, -34), (15, -24), (24, -30), (-8, -40), (9, -44)))], face=0), "#eae8dc", far=300, focus=19))
 # ---------------------------------------------------------------- 21 "Keep your grain,"
 @shot(21)
 def s21(t, c):
-    D = dur(21); u = t / D; g = ease(t, .1, .55); a = Act(actor("w1"), 0, 0, -14 - 22 * g); br, dr = idle(t); a.torso(br, dr + .3 * g, -.2 * g, (0, 0, 0), (12 * g, 0, 0), (10 * g, 14 - 6 * g, 0)); a.stand(.14, .1); a.done(); b = a.p.at("spine01", a.b.head["spine01"]) + a.F @ V3(0, 1.0, 3.4 - .5 * g); R = 2.35
-    hug(a, "L", b + a.F @ V3(1.7, .6, 1.7), (-.9, .1, .45), 24); hug(a, "R", b + a.F @ V3(-1.9, .3, 1.5), (.9, .1, .5), 24); W1 = Who("w1", a, dict(lid=.26, knit=-.5, brow=.05, smile=-.15, look=(.25, .1)), t, extra=leafless(b - V3(0, .9, 0), R), sk="s21")
-    cam = _Cam(orbit((0, 0, 0), lerp(30, -8, u).item(), lerp(9.5, 6.6, u).item(), lerp(25, 17, u).item()), (.2, lerp(3.4, 4.6, u).item(), 1), 42, roll=5 - 7 * u); return scene(cam, home("choose", "pale", bushes=60), [W1, stander("boy", 7.6, -5.5, -24, t, 3, "down", dict(lid=.25, look=(-.3, .2)))], t, 19, 1., light=(-.4, .9, .5), shadow=SH)
+    D = dur(21); u = t / D; g = ease(t, .1, .55); a = Act(actor("w1"), 0, 0, -14 - 22 * g); br, dr = idle(t); a.torso(br, dr + .3 * g, -.2 * g, (0, 0, 0), (12 * g, 0, 0), (10 * g, 14 - 6 * g, 0)); a.stand(.14, .1); a.done(); b = .5 * (a.sh["upperarm01.L"] + a.sh["upperarm01.R"]) + a.F @ V3(0, -3.1, 3.5 - .5 * g); R = 2.2
+    a.hand("L", (0, 0, 0), (1, -.6, -.3), (-.7, .1, .7), (.7, -.2, .7), 26, 5, w=b + a.F @ V3(2.0, .3, .9)); a.hand("R", (0, 0, 0), (1, -.6, -.3), (-.7, .1, .7), (.7, -.2, .7), 26, 5, w=b + a.F @ V3(-2.0, .0, .9)); W1 = Who("w1", a, dict(lid=.26, knit=-.5, brow=.05, smile=-.15, look=(.25, .1)), t, extra=leafless(b - V3(0, .9, 0), R), sk="s21")
+    cam = _Cam(orbit((0, 0, 0), lerp(30, -8, u).item(), lerp(9.5, 6.6, u).item(), lerp(27, 20, u).item()), (-1.6, lerp(3.0, 4.0, u).item(), 1), 42, roll=5 - 7 * u); return scene(cam, home("choose", "pale", bushes=60), [W1, stander("boy", 7.6, -5.5, -24, t, 3, "down", dict(lid=.25, look=(-.3, .2)))], t, 19, 1., light=(-.4, .9, .5), shadow=SH)
 # ---------------------------------------------------------------- 22 "or trust the girl."
 @shot(22)
 def s22(t, c):
-    D = dur(22); u = t / D; g = pop(t, .05, .6); a = Act(actor("nong"), 0, 0, 0); br, dr = idle(t); a.torso(br, dr + .2 * g, .7 * g, (0, 0, 0), (9 * g, 8 * g, 0), (-6 * g, -6 * g, 0)); a.stand(.12, .25); down(a, "R"); a.hand("L", lerp((.25, -.8, .2), (-.12, -.10, .99), g), (1, -.7, -.1), (-.05, .12, 1), (-.1, 1, -.1), 6, 9); N = Who("nong", a, dict(lid=.22, brow=.04, knit=-.25, smile=.25, open=.05), t, sk="s22", grade=GG, sdir=(-.5, .5, .6))
-    cam = _Cam((lerp(8.5, 1.6, u).item(), G + lerp(10.5, 13.0, u).item(), lerp(27, 17.5, u).item()), (lerp(.4, .7, u).item(), G + 13.0, 0), 44, roll=-6 + 6 * u); return scene(cam, nation(), [N], t, 17, 1.1, light=(-.6, .5, .5), shadow=SH, pre=lambda im, cam: halo(im, cam, [V3(0, G + 16, -60)], 30, .4, "#ffe9b0"))
+    D = dur(22); u = t / D; g = pop(t, .05, .6); a = Act(actor("nong"), 0, 0, 0); br, dr = idle(t); a.torso(br, dr + .2 * g, .7 * g, (0, 0, 0), (9 * g, 8 * g, 0), (-6 * g, -6 * g, 0)); a.stand(.12, .25); down(a, "R"); a.hand("L", lerp((.25, -.8, .2), (.16, -.24, .94), g), (1, -.7, -.1), (.05, .22, 1), (.1, -1, .2), 6, 11); N = Who("nong", a, dict(lid=.22, brow=.04, knit=-.25, smile=.25, open=.05), t, sk="s22", grade=GG, sdir=(-.5, .5, .6))
+    cam = _Cam((lerp(8.5, 1.6, u).item(), G + lerp(10.5, 13.0, u).item(), lerp(30, 20, u).item()), (lerp(.6, .9, u).item(), G + 12.6, 0), 44, roll=-6 + 6 * u); return scene(cam, nation(), [N], t, 17, 1.1, light=(-.6, .5, .5), shadow=SH, pre=lambda im, cam: halo(im, cam, [V3(0, G + 16, -60)], 30, .4, "#ffe9b0"))
+# ---------------------------------------------------------------- 23 "Most people trusted her."
+def _walkers(n=150, seed=81):
+    r = np.random.default_rng(seed); o = []; k = 0
+    while len(o) < n and k < 9000:
+        k += 1; an = (int(r.integers(0, 7)) + r.normal(0, .13)) * 2 * math.pi / 7 + .3; d = r.uniform(20, 128)
+        if all((d * math.sin(an) - a * math.sin(b)) ** 2 + (d * math.cos(an) - a * math.cos(b)) ** 2 > 34 for a, b, *_ in o): o.append((d, an, int(r.integers(0, 9999)), r.uniform(.85, 1.15)))
+    return o
+WALKERS = _walkers()
+@shot(23)
+def s23(t, c):
+    D = dur(23); u = t / D; az = lerp(-30, 34, u).item(); cam = _Cam(orbit((0, 0, 0), az, lerp(44, 74, u).item(), lerp(40, 66, u).item()), (0, G + 3, lerp(0, -4, u).item()), 50, roll=6 - 10 * u); a = Act(actor("nong"), 0, 0, 10); br, dr = idle(t); a.torso(br, dr, 0, (0, 0, 0), (-2, 0, 0), (0, 0, 0)); a.stand(.12, .1); [a.hand(S, (.62, -.10, .52), (1, -.3, -.2), (.5, .1, .8), (0, -1, 0), 8, 9) for S in "LR"]
+    def pre(im, cam):
+        L = []
+        for d, an, sd, v in WALKERS:
+            r_ = max(15.5 + (sd % 7), d - 10.5 * v * t); go = d - 10.5 * v * t > 15.5 + (sd % 7); x, z = r_ * math.sin(an), r_ * math.cos(an); yw = near_yaw(math.degrees(math.atan2(-x, -z)) - az); L.append((mancard(ALLP[(sd % 6) * 2 % 11], yw, (int(((d - r_) / 14.8 + sd * .13) * 8) // 2 * 2) % 8 if go else "stand", 44), V3(x, G, z), 1., False, 1.))
+        return cards(im, cam, L, "#ffdf9e", far=900, light=GG)
+    return scene(cam, place("trust", "gold", [], (), bushes=300, keep=lambda x, z: math.hypot(x, z) > 60), [Who("nong", a, dict(lid=.24), t, sk="s23", grade=GG)], t, 80, .35, light=(-.6, .8, .3), shadow=dict(blur=4, dark=.36, col="#2a2a24"), pre=pre)
+# ---------------------------------------------------------------- 24, 25 "They waited for the sun to rise red." "It rose like any other day."
+def shore(mood, name="shore", **k): return place(name, mood, [], (), **dict(dict(bushes=70, hill=.0, ridge=.0, wild=(), sun_az=(0., .02), stars=False, keep=lambda x, z: z > 10 or abs(x) > 26, water=lambda X_, Z_: -92 - Z_ + 5 * np.sin(X_ * .03) + 2 * np.sin(X_ * .11)), **k))
+CROWDS = scatter(230, (-90, 90, -76, 42), 91, 7.4, keep=lambda x, z: abs(x - .10 * z) > 7.5)
+class Dawn:
+    """Two skies over one sea, and a sun that climbs. f: how far from the first to the second."""
+    def __init__(s, a, b, f, el, disc=None): s.a, s.b, s.f, s.el, s.disc = a, b, f, el, disc
+    def render(s, cam, **k):
+        def one(q): q.az = (0., s.el); return q.render(cam, **k)
+        im = one(s.a) if s.f <= .01 else one(s.b) if s.f >= .99 else one(s.a) * (1 - s.f) + one(s.b) * s.f
+        if s.disc is not None:                                    # the sun itself, cut off by the edge of the sea
+            q = cam.proj((cam.pos + 4000 * V3(0, math.sin(s.el), -math.cos(s.el)))[None])[0]; hz = cam.proj((cam.pos + 4000 * V3(0, .001, -1))[None])[0]; r = cam.f * .064; m = np.zeros((H, W), np.float32); cv2.circle(m, (int(q[0] * 8), int(q[1] * 8)), int(r * 8), 1., -1, cv2.LINE_AA, 3); m[int(np.clip(hz[1], 0, H)):] = 0; g = cv2.GaussianBlur(m, (0, 0), 46)[..., None] * .55; col = np.array(bgr(s.disc[0]), np.float32) / 255 * (1 - s.disc[1]) + np.array(bgr("#fffdf2"), np.float32) / 255 * s.disc[1]; im = im * (1 - g) + col * g; m = m[..., None]; im = im * (1 - m) + col * m
+        return im.astype(np.float32)
+def waiting(t, c, cam, bg, lt, haze, down_, glow, k, sh=.4):
+    a = Act(actor("nong"), -8.6, -83, 180); br, dr = idle(t); a.torso(br, dr, 0, (0, 0, 0), (0, 0, 0), (-6 + 24 * down_, 0, 0)); a.stand(.12, .1); down(a, "L"); down(a, "R"); N = Who("nong", a, {}, t, sk=k, grade=lt, shadow=False); L = people(CROWDS, face=180); cz = cam.pos[2]
+    def pre(im, cam):
+        if glow: im = halo(im, cam, [V3(0, G + 12, -700)], 260, .12 * glow, "#ff5a3a")
+        im = surf(im, cam, lambda z: 0 * z, t, -1, 1) if False else im; return cards(im, cam, L, haze, far=520, amt=.55, light=lt, shadow=sh)
+    return scene(cam, bg, [N], t, 60, .45, pre=pre)
+@shot(24)
+def s24(t, c):
+    D = dur(24); u = t / D; f = ease(t, .5, 2.6); z = lerp(66, 30, .7 * u + .3 * ease(u)).item(); cam = _Cam((.10 * z + 1.2 * math.sin(u * 3), G + lerp(9.5, 15.5, u).item(), z), (-1.5, G + lerp(17, 15.5, u).item(), -80), 46, roll=4 - 5 * u); lt = tuple(lerp((.20, .20, .34), (.46, .17, .20), f)); return waiting(t, c, cam, Dawn(shore("pre", "shore1"), shore("red", "shore2"), float(f), lerp(-.07, .045, ease(t, .4, D)).item(), ("#ff5428", 0.)), lt, "#c04a48", 0., f, "s24", .3)
+@shot(25)
+def s25(t, c):
+    D = dur(25); u = t / D; f = ease(t, .15, 1.0); cam = _Cam((3.0 + 1.2 * math.sin(3) - 5 * u, G + lerp(15.5, 24, ease(u)).item(), lerp(30, 22, u).item()), (-1.5, G + lerp(15.5, 13, u).item(), -80), 46, roll=-1 + 3 * u); lt = tuple(lerp((.46, .17, .20), (.92, .92, .94), f)); return waiting(t, c, cam, Dawn(shore("red", "shore2"), shore("pale", "shore3"), float(f), lerp(.045, .145, ease(t, .0, 2.0)).item(), ("#ff5428", float(f))), lt, "#e6e2d6", ease(t, 1.0, 1.7), 1 - f, "s25", .36)
+# ---------------------------------------------------------------- 26 "About forty thousand people starved."
+@shot(26)
+def s26(t, c):
+    D = dur(26); u = t / D; e = .8 * u + .2 * ease(u); cam = _Cam((lerp(15, -7, e).item(), G + lerp(2.6, 6.5, e).item(), lerp(27, 7, e).item()), (lerp(1.5, -13, e).item(), G + lerp(3.6, 8.0, e).item(), lerp(-6, -46, e).item()), 50, roll=5 - 7 * u)
+    p = pot(0, 0, .74, at=V3(0, 0, 0)); R = rot(Y, 38) @ rot(Z, 96); p = p if isinstance(p, list) else [p]; p = [turned(m, R) for m in p]; lo = min(m.V[:, 1].min() for m in p); p = [turned(m, at=V3(3.0, G + .02 - lo, 2.0)) for m in p];
+    dust = lambda im, cam: drifting(im, cam, t, "#b9b2a4", .34, 0, 3.6, (-90, 12), 6, 22, 16.)
+    return scene(cam, home("empty", "ash", HOMEH if False else once("homeash", lambda: Hill([(0, -300, 74, 260, 170), (-210, -330, 90, 190, 170), (220, -360, 80, 220, 190)], "ash", 9)), .75, bushes=60), [Obj(p, at=V3(3.4, G + 1, 4), grade=AG)], t, 26, .9, light=(.3, .9, .4), shadow=dict(blur=6, dark=.32, col="#22242c"), pre=dust, post=lambda im, cam: drain(drifting(im, cam, t + 3, "#c2bbae", .20, 0, 3, (-10, 16), 8, 9, 22.), .35))
+# ---------------------------------------------------------------- 27 "The governor offered food to those who would leave"
+def table(x, z, w=9., d=5., h=7.2): t_ = box(V3(x, G + h, z), (w * 2, .55, d * 2), "stock"); return [t_, box(V3(x, G + h * .52, z + d - 1.2), (w * 2 - 2.4, h * .90, .4), "stock_d")] + [box(V3(x + sx * (w - .8), G + h / 2, z + sz * (d - .8)), (.8, h, .8), "stock_d") for sx in (-1, 1) for sz in (-1, 1)]
+def office(name="office"): return place(name, "cold", [lambda: farm(8, -74, 0, 1.5, -8), lambda: Hill([(-130, -260, 60, 200, 130), (140, -300, 84, 230, 150)], "cold", 23).solid], (("tree", -40, -84, 34, 1),), bushes=60)
+@shot(27)
+def s27(t, c):
+    D = dur(27); u = t / D; g = ease(t, .55, 1.15); a = Act(actor("gov"), 0, -5.6, 0); br, dr = idle(t); hy = G + 7.75; a.torso(br, 3.2, .4 + .6 * g, (0, 0, 0), (8 + 5 * g, 0, 0), (2 - 4 * u, 4 - 8 * u, 0)); a.stand(.1, .1); pz = lerp(-.8, 2.4, g).item(); px = 2.7
+    a.hand("L", (0, 0, 0), (1, -.2, -.6), (.05, -.10, 1), (0, 1, .12), 8, 8, w=V3(px + .1, hy + .5, pz - 1.6)); a.hand("R", (0, 0, 0), (1, -.2, -.6), (.3, -.10, 1), (0, 1, .12), 12, 6, w=V3(-3.6, hy + .5, -1.4)); sh_ = box(V3(px, hy + .05, pz), (3.6, .06, 4.6), "linen"); sh_.A = sh_.V - V3(px, hy, pz); sh_.paint = lambda q: np.where((q[:, 1] > .0) & (np.abs(q[:, 0]) < 1.4) & (np.abs(((q[:, 2] * 1.6) % 1) - .5) < .13) & (q[:, 2] < 1.4), ID["linen_d"], ID["linen"]); sh_.edges = []
+    G_v = Who("gov", a, dict(lid=.34, brow=.01, knit=.15, open=.04, look=(.1, -.1)), t, sk="s27", group="o"); T_b = Obj(table(0, 0) + [sh_], at=V3(0, G + 6, 0), group="o"); S_ = Obj(sack(V3(-5.6, hy, 1.4), 1.25, 20, 0, "sackc", "umb_d"), at=V3(-5.6, hy + 1, 1.4), group="o"); cam = _Cam((lerp(-11, 3.5, u).item(), G + lerp(11.5, 14.5, u).item(), lerp(21, 24, u).item()), (lerp(-4, .4, ease(u)).item(), G + lerp(10, 12.6, ease(u)).item(), 0), 44, roll=-6 + 8 * u)
+    return scene(cam, office(), [T_b, G_v, S_], t, 24, .9, light=(.5, .9, .4), shadow=SH)
+# ---------------------------------------------------------------- 28 "and work for the colony."
+ROAD = lambda z: 6 * np.sin(np.asarray(z) * .022) + .00045 * np.asarray(z) ** 2
+def road(im, cam, col="#b79a72", edge="#7f7052", w=8.5, z0=46, z1=-330):
+    im = np.ascontiguousarray(im).astype(np.float32); z = -np.r_[np.linspace(-min(z0, cam.pos[2] - 9), 40, 200), np.linspace(40.5, -z1, 160)]
+    for w_, c, a in ((w + 1.0, edge, .45), (w, col, .80)):
+        P = np.r_[np.c_[ROAD(z) - w_ - .7 * np.sin(z * .31), np.full(360, G), z], np.c_[ROAD(z) + w_ + .7 * np.sin(z * .37 + 2), np.full(360, G), z][::-1]]; q = cam.proj(P)[:, :2]; m = np.zeros((H, W), np.float32); cv2.fillPoly(m, [np.round(np.clip(q, -20000, 20000) * 8).astype(np.int32)], 1., cv2.LINE_AA, 3); m = cv2.GaussianBlur(m, (0, 0), 2.2)[..., None] * a; im = im * (1 - m) + np.array(bgr(c), np.float32) / 255 * m
+    return im
+LINE = [(z + .9 * math.sin(i * 7), 3.2 * math.sin(i * 2.4), i * 37 + 5) for i, z in enumerate(np.arange(-20, -318, -7.2))] + [(z + 2, 3.0 * math.sin(i * 3.1 + 1), i * 53 + 2) for i, z in enumerate(np.arange(-34, -318, -11.5))]
+@shot(28)
+def s28(t, c):
+    D = dur(28); u = t / D; v = 9.; cam = _Cam((lerp(-9, 5, u).item(), G + lerp(6, 24, ease(u)).item(), lerp(34, 27, u).item()), (lerp(1, 5, u).item(), G + lerp(9.5, 9, u).item(), -30), 48, roll=-4 + 6 * u); a = walk(actor("w4"), v * t, 2.6, 2, 182, step=5.2, lean=3, head=(10, 0, 0), arms="R", clench=30); b_ = walk(actor("boy"), v * t, -3.4, 1, 180, step=5.2, lean=3, head=(12, 0, 0), cadence=.4); bd = bundle(a.sh["head"] + V3(0, 2.9, 0), 1.0, "taw", "umb_d"); a.hand("L", (0, 0, 0), (1, .2, -.2), (-.2, 1, .1), (0, 0, 1), 14, 6, w=a.sh["head"] + a.F @ V3(1.9, 2.6, .2))
+    def pre(im, cam): im = road(im, cam); return cards(im, cam, [(mancard(ALLP[sd % 11], near_yaw(180 - math.degrees(math.atan(float((ROAD(z - 2) - ROAD(z)) / -2)) )) if False else 180, int((t * v / 14.8 + sd * .17) * 8) % 8, 8), V3(ROAD(z - v * t) + x, G, z - v * t), .96, False, 1.) for z, x, sd in LINE], "#eae8dc", far=420, light=(.94, .94, .96))
+    return scene(cam, place("roadland", "pale", [lambda: Hill([(-120, -300, 56, 200, 130), (150, -340, 80, 230, 150)], "pale", 27).solid], (), bushes=140, keep=lambda x, z: abs(x - ROAD(z)) > 16), [Who("w4", a, {}, t, extra=bd, sk="s28a", grade=AG), Who("boy", b_, {}, t, sk="s28b", grade=AG)], t, 32, .7, light=(-.4, .8, .3), shadow=dict(blur=6, dark=.34, col="#2c2e38"), pre=pre)
+# ---------------------------------------------------------------- 29 "And most of their land was given away."
+GIVEN = once("given", lambda: Hill([(0, -180, 62, 220, 215), (-170, -300, 84, 190, 170), (190, -320, 96, 220, 190), (40, -470, 120, 330, 160)], "day", 29))
+def over_(P, n=26): P = catmull(np.asarray(P, float), 8); return [V3(x, G + float(GIVEN.h(x, z)), z) for x, z in P]
+FENCES = [over_(P) for P in ([(-70, 20), (-62, -60), (-50, -130), (-44, -200)], [(64, 30), (58, -50), (50, -120), (40, -210)], [(-70, -8), (-20, -16), (30, -10), (66, -14)], [(-60, -76), (-20, -88), (20, -82), (56, -78)], [(-48, -146), (-10, -152), (24, -148), (48, -150)], [(-10, -84), (-6, -120), (-4, -150)], [(66, -40), (110, -80), (150, -150), (190, -200)], [(-64, -50), (-110, -110), (-160, -190), (-200, -240)], [(-46, -200), (0, -214), (42, -210)])]
+def given(f): S = [lambda: GIVEN.solid]; S += [lambda: farm(-26, -112, float(GIVEN.h(-26, -112)), .95, 14), lambda: farm(20, -66, float(GIVEN.h(20, -66)), .85, -12), lambda: farm(30, -168, float(GIVEN.h(30, -168)), 1.0, -18), lambda: farm(-44, -196, float(GIVEN.h(-44, -196)), 1.0, 20)] if f else [lambda: village([(-26, -112, 1.0, 3, .2), (-8, -122, .95, 4, 0), (24, -166, 1.0, 5, -.3), (44, -174, 1.0, 6, -.3), (-50, -196, 1.0, 7, .3), (-32, -204, 1.0, 8, .3), (18, -70, .95, 9, -.2), (34, -82, .95, 10, -.2)], "day", GIVEN)]; return place(f"given{f}", "day", S, (), bushes=120, keep=lambda x, z: abs(x) > 74)
+@shot(29)
+def s29(t, c):
+    D = dur(29); u = t / D; f = ease(t, .55, 1.0); cam = _Cam((lerp(-24, 18, u).item(), G + lerp(50, 80, u).item(), lerp(56, 44, u).item()), (lerp(-3, 2, u).item(), G + lerp(33, 26, u).item(), -120), 54, roll=6 - 9 * u); A, B = given(0), given(1)
+    class Mix:
+        def render(s, cam, **k): return A.render(cam, **k) if f < .01 else B.render(cam, **k) if f > .99 else A.render(cam, **k) * (1 - f) + B.render(cam, **k) * f
+    def pre(im, cam):
+        for i, F_ in enumerate(FENCES): g = float(np.clip((t - .10 - .17 * i) / .85, 0, 1)); im = rails(im, cam, [F_], amt=g, h=5.2, lw=.55, hide=B.huts if f > .5 else A.huts) if g > 0 else im
+        return im
+    return scene(cam, Mix(), [], t, 150, .3, pre=pre)
+# ---------------------------------------------------------------- 30 "She was a teenager."
+@shot(30)
+def s30(t, c):
+    D = dur(30); u = t / D; l = ease(t, .55, 1.2); br, dr = idle(t); a = rocksit("nong", 0, 0, 6, seat=3.0, br=br, dr=dr, chest=(12 - 8 * l, 0, 0), head=(14 - 18 * l, -20 + 18 * l, 0)); onknees(a, "L", 5.0, 1.2, 3.4); onknees(a, "R", 5.0, 1.0, 3.4); b = rocksit("nomb", -5.6, .2, 24, seat=2.4, br=-br, chest=(8, 0, -4), head=(4, 18, 12)); onknees(b, "L", 3.9, .9, 2.6); onknees(b, "R", 3.9, .9, 2.6)
+    it = [Who("nong", a, dict(lid=.34 - .16 * l, knit=-.35, brow=.03, smile=.18 * (1 - l), look=(-.4 * (1 - l), -.3 * (1 - l))), t, sk="s30a", grade=GG, sdir=(-.6, .5, .5)), Who("nomb", b, dict(lid=.26, smile=.2, look=(.4, .2)), t, sk="s30b", grade=GG, sdir=(-.6, .5, .5)), rockat(.3, -1.0, 1.1), rockat(-5.8, -.8, .95)]
+    cam = _Cam((lerp(-9, 2.0, u).item(), G + lerp(8.5, 9.0, u).item(), lerp(25, 15.5, u).item()), (lerp(-2.0, -.4, u).item(), G + lerp(6.2, 7.4, u).item(), .5), 42, roll=-4 + 5 * u); return scene(cam, nation(), it, t, 17, 1.0, light=(-.6, .6, .5), shadow=SH)
+# ---------------------------------------------------------------- 31 "And she has carried the blame ever since."
+BLAME = [(-8.2, -3, 90), (8.6, -5, 270), (-6.0, -13, 60), (6.4, -14, 300), (-10.5, -9, 90), (10.8, -10, 270), (-12, -20, 60), (12.5, -21, 300), (-1.0, -23, 0), (-6.6, 15, 120), (7.4, 17, 240), (-17, -9, 90), (17.5, -11, 270), (-5.5, -31, 30), (6.5, -32, 330)]
+@shot(31)
+def s31(t, c):
+    D = dur(31); u = t / D; w = ease(t, .4, 2.4); a = Act(actor("nong"), 0, 0, 0); br, dr = idle(t); a.torso(br, dr + .4 * w, 0, (0, 0, 0), (4 + 9 * w, 0, 0), (2 + 20 * w, 0, 0)); a.stand(.06, .1); a.hand("L", (-.30, -.42, .36), (1, -.6, -.2), (-.9, .25, .1), (.1, -.2, 1), 14, 3); a.hand("R", (-.30, -.50, .30), (1, -.6, -.2), (-.9, .2, .1), (.1, -.2, 1), 14, 3); N = Who("nong", a, dict(lid=.24 + .2 * w, knit=-.55 * w, brow=.04, smile=-.2 * w, look=(0, -.2 * w)), t, sk="s31", grade=AG)
+    cam = _Cam((lerp(-3, 2, u).item(), G + lerp(12.5, 11.0, u).item(), lerp(17, 41, .6 * u + .4 * ease(u)).item()), (0, G + lerp(12.5, 9.0, u).item(), 0), 46, roll=-3 + 5 * u)
+    def ring(front):
+        L = []
+        for i, (x, z, yw) in enumerate(BLAME):
+            if (z > 2) != front: continue
+            g = ease(t, .15 + .11 * i, .60 + .11 * i); far = 1.6 * (1 - g); L.append((mancard(ALLP[i % 11], yw, "point", 8), V3(x * (1 + far * .5), G, z * (1 + far * .3)), 1.06, False, float(g)))
+        return L
+    dk = (.17, .17, .25); return scene(cam, place("blame", "ash", [], (), bushes=60, keep=lambda x, z: math.hypot(x, z) > 50), [N], t, 30, .8, light=(.2, .9, .3), shadow=dict(blur=6, dark=.36, col="#1c1e26"), pre=lambda im, cam: cards(im * (1 - .18 * w), cam, ring(False), amt=0., light=dk, shadow=.45), post=lambda im, cam: cards(im, cam, ring(True), amt=0., light=dk, shadow=0.))
+# ---------------------------------------------------------------- 32 "If you had watched your herd die,"
+@shot(32)
+def s32(t, c):
+    D = dur(32); u = t / D; B = cow3(3.4, -1, 158, t, 2, 0, neck=10, head=10, horn=.45, eye=.6, grade=SK); a = Act(actor("boy"), -3.6, 2.4, 172); br, dr = idle(t); a.torso(br, dr, 0, (0, 0, 0), (4, 0, 0), (8, -10, 0)); a.stand(.1, .1); down(a, "L"); hug(a, "R", B.p.at("body", (2.0, 9.6, 1.0)), (.6, -.1, -.8), 10); K = Who("boy", a, {}, t, sk="s32", grade=SK)
+    cam = _Cam((lerp(-7, 5, u).item(), G + lerp(11, 27, ease(u)).item(), lerp(24, 50, .5 * u + .5 * ease(u)).item()), (.5, G + lerp(9, 10, u).item(), -10), 46, roll=4 - 6 * u); return scene(cam, sickland("sickwide", bushes=200), [B, K], t, 40, .6, light=(-.3, .9, .4), shadow=dict(blur=7, dark=.36, col="#22262c"))
+# ---------------------------------------------------------------- 33 "what would you have chosen?"
+ASK = scatter(120, (-60, 60, -110, -12), 95, 7.4, yaw=lambda x, z, r: 0)
+@shot(33)
+def s33(t, c):
+    D = dur(33); u = t / D; e = 1 - (1 - u) ** 2; it = [stander("nong", 0, 0, 0, t, 1, "clasp", dict(lid=.20, brow=.02, knit=-.15)), stander("father", -7.4, -5, 6, t, 2, "down", dict(lid=.30)), stander("w1", 7.2, -5.5, -6, t, 4, "chest", dict(lid=.30)), stander("boy", -3.8, 1.6, 6, t, 5, "down", dict(lid=.24)), stander("gran", 13.0, -9, -12, t, 6, "down", dict(lid=.36))]
+    cam = _Cam((lerp(8, 0, e).item(), G + lerp(17, 13.4, e).item(), lerp(43, 20, e).item()), (0, G + lerp(9.5, 13.2, e).item(), 0), 44, roll=7 - 7 * e); return scene(cam, home("ask", "pale", bushes=50), it, t, lerp(38, 20, e).item(), .8, light=(-.4, .9, .5), shadow=SH, pre=lambda im, cam: cards(im, cam, people(ASK, face=0), "#eae8dc", far=300, light=(.96, .96, .98)))
+# ---------------------------------------------------------------- 34 "Everyone remembers the girl."
+@shot(34)
+def s34(t, c):
+    D = dur(34); u = t / D; a = Act(actor("nong"), 0, 0, 200, lift=UP); br, dr = idle(t); a.torso(br, dr, 0, (0, 0, 0), (-2, 0, 0), (-4, -14 + 26 * u, 0)); a.stand(.1, .1); down(a, "L"); down(a, "R"); o = V3(0, UP, 0); N = Who("nong", a, dict(lid=.26), t, sk="s34", grade=(.92, .74, .66), shadow=False, sdir=(-.6, .3, -.5), sway=(.35 * math.sin(t * 2.4), .1))
+    cam = _Cam(o + orbit((0, 0, 0), lerp(-44, 26, u).item(), lerp(-5, 3, u).item(), lerp(27, 36, u).item()), o + V3(0, 1.0, 0), 48, roll=-5 + 7 * u); bg = place("ridgesea", "dusk", [], (), hill=.35, bushes=40, sun_az=(-.12, .06), stars=False, wild=(), water=lambda X_, Z_: -200 - Z_ + 20 * np.sin(X_ * .01))
+    once("knolldusk", lambda: Hill([(0, 8, UP + .3, 46, 40)], "dusk", 14)); KNOLL["dusk"] = once("knolldusk", lambda: None); return scene(cam, bg, [N], t, 30, .5, pre=lambda im, cam: onknoll(birds(halo(im, cam, [V3(-70, G + 74, -600)], 150, .5, "#ffcf90"), cam, t, 5, 6, at=(10, UP + 30, -160), col=(.16, .12, .20)), cam, "dusk"))
+# ---------------------------------------------------------------- 35 "Ask who got the land."
+_hl = lambda P: [V3(x, G + float(HILL.h(x, z)), z) for x, z in catmull(np.asarray(P, float), 8)]
+RAILS = [[V3(x, G, 150 + 1.5 * math.sin(x * .1)) for x in range(-70, 71, 10)], [V3(-34 - .1 * z, G, z) for z in range(150, -70, -10)], [V3(36 + .1 * z, G, z) for z in range(150, -70, -10)], [V3(x, G, -64) for x in range(-40, 44, 8)], _hl([(-90, -170), (-30, -150), (30, -158), (90, -176)]), _hl([(-100, -235), (-20, -222), (60, -230), (110, -240)]), _hl([(-60, -64), (-30, -110), (-4, -152), (22, -226), (60, -290)])]
+@shot(35)
+def s35(t, c):
+    D = dur(35); u = t / D; e = ease(u, .25, 1.0); f1 = 128 + 16 * (1 - e); pos = V3(lerp(16, 0, e).item(), G + track(u, [(0, 30), (.35, 48), (.7, 24), (1, 4.8)]), lerp(206, 129, .35 * u + .65 * e).item()); tgt = V3(lerp(-10, 0, e).item(), lerp(G + 8, 1.5, e).item(), lerp(-70, 0, e).item()); cam = _Cam(pos, tgt, lerp(50, 65, e).item(), roll=lerp(-8, 0, e).item()); it = []; z = pos[2]
+    for i, (x, zz, yw, co) in enumerate(LANE):
+        if 8.5 < z - zz < 75: it.append(cow3(x, zz, yw, t - D, i, co, neck=-6 + 20 * (i % 2), horn=.78, grade=GG, sdir=(-.6, .5, .6)))
+    def pre(im, cam): L = herd([q for q in OUT if z - q[2] > 20], t); L += [(cowcard(co, near_yaw(yw), "look" if i % 2 else "graze"), V3(x, G, zz), 1., False, 1.) for i, (x, zz, yw, co) in enumerate(LANE) if z - zz >= 75]; im = rails(im, cam, RAILS[3:], h=5.2, lw=.5, hide=place("nationfarm", "gold").huts); return rails(cards(im, cam, L, "#ffdf9e", light=GG), cam, RAILS[1:3], h=5.2, lw=.42)
+    return scene(cam, place("nationfarm", "gold", [lambda: HILL.solid, lambda: farm(-32, -176, float(HILL.h(-32, -176)), 1.25, 12, "gold"), lambda: farm(48, -192, float(HILL.h(48, -192)), 1.2, -14, "gold"), lambda: farm(4, -262, float(HILL.h(4, -262)), 1.1, 4, "gold")], (), bushes=150, keep=lambda x, z: abs(x) > 50 or z > 170), it, t, 60, .45, light=(-.62, .5, .45), shadow=dict(blur=5, dark=.40, col="#2a2430"), pre=pre, post=lambda im, cam: rails(im, cam, RAILS[:1], h=5.6, lw=.42) if pos[2] > 158 else im)

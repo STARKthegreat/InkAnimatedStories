@@ -5,7 +5,7 @@ from inkedkit import captions as _cap
 
 HERE_ = os.path.dirname(os.path.abspath(__file__))
 CUTS = [0, 2.5, 4.95, 6.1, 9.2, 11.18, 13.0, 16.42, 18.35, 20.7, 24.2, 26.2, 29.0, 31.0, 32.32, 33.6, 35.25, 38.2, 41.3, 44.66, 46.6, 47.8, 49.7, 51.55, 54.6, 57.15, 60.28, 62.9, 64.5, 67.28, 69.05, 72.05, 74.15, 75.92, 78.16, 80.86]
-CAPY = {}
+CAPY = {19: 1660}
 NOTES = []                                                          # words on the picture besides the captions: none
 story(HERE_, "Nongqawuse", cuts=[round(c * 30) / 30 for c in CUTS], whip={5, 7, 9, 14, 15, 21, 23, 29}, dissolve=set(),
       captions=[CAPY.get(n, 1475) for n in range(1, len(CUTS))], words="../audio/words.json", sound="../audio/final_mix.wav", font="../fonts/fredoka700.woff", notes=NOTES)

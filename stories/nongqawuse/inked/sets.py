@@ -26,7 +26,7 @@ SICK = dict(sky=[(-.02, "#d8d6b6"), (.08, "#c2c5a8"), (.22, "#98a69a"), (.50, "#
 MISTY = dict(sky=[(-.02, "#dbe8ee"), (.08, "#bdd3e0"), (.22, "#8fb0c8"), (.50, "#56799c"), (1.0, "#27426a")], ridge="#6b8aa0", ridge2="#8fabbd", far="#7f9c8e", mid="#5a7a74", near="#38565a", shade="#16283c", bush="#2c4a50", bushl="#7c9c8c", tree="#27434e", sun="#ffffff", h1="#87a6b8", h2="#678a9c", h3="#4b6e80", mist="#d6e6ee", wat="#7fa3b8")
 DUSK = dict(sky=[(-.02, "#f0a070"), (.07, "#cf7268"), (.20, "#8c5878"), (.46, "#4a4278"), (1.0, "#1d2450")], ridge="#4f4a68", ridge2="#74587a", far="#7c7458", mid="#585c50", near="#343f48", shade="#141c36", bush="#2a3a40", bushl="#7c7a54", tree="#202e3a", sun="#ffd9a0", h1="#75567a", h2="#4f4a6c", h3="#353c58", mist="#d8806c", wat="#8c5a74")
 PRE = dict(sky=[(-.02, "#e08a68"), (.05, "#a9607c"), (.15, "#5c4a86"), (.40, "#2a3068"), (1.0, "#0c1436")], ridge="#2c3058", ridge2="#473c68", far="#3c4864", mid="#2a3654", near="#182440", shade="#0a1024", bush="#18283c", bushl="#4a5878", tree="#121d34", sun="#ffb48c", h1="#46406e", h2="#2c3258", h3="#1c2444", mist="#a05c78", wat="#5a4674")
-RED = dict(sky=[(-.02, "#ff8a50"), (.05, "#ee4a34"), (.15, "#c02c38"), (.40, "#6a1c40"), (1.0, "#200f30")], ridge="#4a1a38", ridge2="#6c2238", far="#7c3a38", mid="#542838", near="#2c1a30", shade="#100a1c", bush="#241428", bushl="#8a3c3a", tree="#1a1024", sun="#ff3a24", h1="#6e2440", h2="#481c3a", h3="#2c1630", mist="#d84038", wat="#c03a3a")
+RED = dict(sky=[(-.02, "#c8503c"), (.05, "#a0343a"), (.15, "#74233e"), (.40, "#43183c"), (1.0, "#180e2a")], ridge="#4a1a38", ridge2="#6c2238", far="#7c3a38", mid="#542838", near="#2c1a30", shade="#100a1c", bush="#241428", bushl="#8a3c3a", tree="#1a1024", sun="#ff3a24", h1="#6e2440", h2="#481c3a", h3="#2c1630", mist="#d84038", wat="#c03a3a")
 PALE = dict(sky=[(-.02, "#f4ecd8"), (.08, "#e6e2d4"), (.22, "#c4cdd0"), (.50, "#9aacb8"), (1.0, "#6c8294")], ridge="#94a09c", ridge2="#b0b8b0", far="#c0bca0", mid="#9c9c84", near="#727868", shade="#444c50", bush="#66705c", bushl="#b4b494", tree="#4c564e", sun="#fffbee", h1="#b0bab6", h2="#94a09a", h3="#788680", mist="#eae8dc", wat="#a4b2b6")
 ASHY = dict(sky=[(-.02, "#cdc9c4"), (.08, "#b8b6b6"), (.22, "#94979e"), (.50, "#6b727e"), (1.0, "#444c5c")], ridge="#767a7e", ridge2="#90928f", far="#969184", mid="#767468", near="#54564f", shade="#2f343a", bush="#4c4e46", bushl="#908c78", tree="#3a3e3e", sun="#e8e4dc", h1="#94989a", h2="#777c7e", h3="#5f6669", mist="#c0bebc", wat="#7e858c")
 COLD = dict(DAY, sky=[(-.02, "#f2efe0"), (.07, "#dfe6e2"), (.20, "#b4ccd8"), (.48, "#7ea4c0"), (1.0, "#4a7298")], far="#aebc80", mid="#83a05e", near="#58784a", h1="#a3bcae", h2="#7ca088", h3="#5e866c")
@@ -190,7 +190,7 @@ def farm(x, z, y=0., k=1., yaw=0., mood="cold", seed=0):
         ty = np.round(a[:, 0]); t = lookup(tx, p[:, 0] * 18, p[:, 1] * 24 + p[:, 2] * 15) - .5; nn = np.where(((nn * (p - np.array([x, G_ + y + h * .5, z]))).sum(1) < 0)[:, None], -nn, nn); l = np.clip(nn @ sun * .9 + .42 + t * .25, 0, 1)[:, None]; c = np.array(bgr("#8a90a0"), np.float32) * (1 - l) + np.array(bgr("#fbf5e6"), np.float32) * l; f = ty == 1; u, v = a[:, 1], a[:, 2]
         dr = f & (np.abs(u - .5) < .055) & (v < .72); wd = f & ((np.abs(np.abs(u - .5) - .27) < .055) & (np.abs(v - .55) < .20)); c[dr] = bgr("#4a2c22"); c[wd] = bgr("#33475a"); c[wd & ((np.abs(np.abs(u - .5) - .27) < .006) | (np.abs(v - .55) < .022))] = bgr("#fbf5e6"); r_ = ty == 3; c[r_] = np.array(bgr("#4c4036"), np.float32) + (np.array(bgr("#b89c68"), np.float32) - bgr("#4c4036")) * np.clip(l[r_] * .85 + .8 * t[r_, None], 0, 1); return np.clip(c, 0, 255)
     return Solid(np.array(V), np.array(T), np.array(A, float), paint)
-def rails(im, cam, L, col="#e9dfc8", dark="#3c3430", h=4.6, amt=1., step=7., lw=.42):
+def rails(im, cam, L, col="#e9dfc8", dark="#3c3430", h=4.6, amt=1., step=7., lw=.42, hide=None):
     """Post-and-rail fences. L: lists of ground points. amt: how much of each is built so far."""
     im = np.ascontiguousarray(im).astype(np.float32); O = []
     for P in L:
@@ -199,6 +199,14 @@ def rails(im, cam, L, col="#e9dfc8", dark="#3c3430", h=4.6, amt=1., step=7., lw=
             if i > m + .001: break
             g = min(1., (m - i) * 1.2 + .15) if amt < 1 else 1.; O.append((Q[i], Q[i] + V3(0, h * g, 0), 1.3))
             if i and i <= m: O += [(Q[i - 1] + V3(0, h * f, 0), Q[i] + V3(0, h * f, 0), .8) for f in (.45, .85)]
+    if hide:                                                      # what stands behind a house is not drawn over it
+        zb = raster_solids(cam, hide, .5)[2]; O2 = []
+        for a, b, w in O:
+            m = 3 if w < 1 else 2
+            for j in range(m):
+                p, r = lerp(a, b, j / m), lerp(a, b, (j + 1) / m); c = cam.proj(((p + r) / 2)[None])[0]; x, y = int(c[0] / 2), int(c[1] / 2)
+                if not (0 <= x < zb.shape[1] and 0 <= y < zb.shape[0]) or c[2] < zb[y, x] + 2: O2.append((p, r, w))
+        O = O2
     O.sort(key=lambda o: -float(np.dot(o[0] - cam.pos, cam.R[2])))
     for a, b, w in O:
         q = cam.proj(np.stack([a, b]))
