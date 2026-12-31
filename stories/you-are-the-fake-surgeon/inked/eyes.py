@@ -42,5 +42,5 @@ class View:
     def at(s, x, y, z): return s.cam.pos + s.cam.R.T @ V3(x, y, z)
     def to(s, x, y, z): return s.cam.R.T @ V3(x, y, z)
     def hand(s, a, S, p, f, n, pole=(1, -.8, -.3), **k):
-        """His hand at p; its fingers point along f and its palm faces n, all as he sees them."""
+        """His hand at p; its fingers point along f and the BACK of the hand faces n, all as he sees them."""
         m = V3(1 if S == "L" else -1, 1, 1); return a.hand(S, (0, 0, 0), pole, tuple(a.F.T @ s.to(*f) * m), tuple(a.F.T @ s.to(*n) * m), w=s.at(*p), **k)
