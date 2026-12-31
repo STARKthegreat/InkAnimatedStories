@@ -77,3 +77,9 @@ Approved, 46 shots, 89.9 s. Timed from the recorded voice; every cut lands just 
 | 46 | 87.63-89.93 | Do you turn him in? | He lowers the mask. Neither face: just a man waiting for our answer. Hold, moving |
 
 Shots 1 and 45 match so that the end runs back into the beginning when the short loops.
+## Movement
+
+- **The camera moves in every shot**, on top of what the characters do: pushes, swings, rises and a hand-held drift. Aboard the ship the picture also leans slowly with the sea.
+- **The opening starts mid-action.** The first frame is already blurred with movement: the blade sweeps past the camera on the operating table, flashes, and the camera swings up and round the surgeon under a swinging lamp.
+- No shot holds still, and no shot is a plain front view that only blinks.
+

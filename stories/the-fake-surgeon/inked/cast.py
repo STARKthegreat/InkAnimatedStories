@@ -60,10 +60,10 @@ def _mask(kind):
             top = y1 - .14 * abs(math.sin(t)); o = np.array([0, top + (y0 - top) * a, c[2] - .35]); d = np.array([math.sin(t), 0, math.cos(t)]); den = E[:, :3] @ d; k = -(E[:, :3] @ o + E[:, 3]); r = np.min(np.where(den > 1e-6, k / np.where(den > 1e-6, den, 1), 9)); V.append(o + d * (max(r, .25) + .10)); A.append((t, a, 0))
     T = [q_ for i in range(25) for j in range(g - 1) for q_ in ((i * g + j, (i + 1) * g + j, (i + 1) * g + j + 1), (i * g + j, (i + 1) * g + j + 1, i * g + j + 1))]
     return np.array(V) * hs, np.array(A), np.array(T)
-def mask3(p, down=False):
+def mask3(p, down=0.):
     """A pleated cloth mask with loops round the ears, up over the nose or pulled down and bunched under the chin."""
     V, A, T = _mask(p.b.kind); hs = prep(p.b.kind)["hs"]
-    if down: lo = V[:, 1].min(); V = V * [1.0, .34, 1.0] + [0, lo - V[:, 1].min() * .34 - .13 * hs, .02 * hs]
+    if down: lo = V[:, 1].min(); d = float(down); V = V * (1 - d) + (V * [1.0, .34, 1.0] + [0, lo - lo * .34 - .13 * hs, .02 * hs]) * d + [0, 0, .10 * hs * math.sin(math.pi * d)]
     W_ = np.array([p.at("head", v) for v in V]); m = Mesh(W_, T, np.full(len(T), ID["aqua"]), "hat"); m.A = A
     m.paint = lambda a: np.where((np.abs(a[:, 1] - .30) < .016) | (np.abs(a[:, 1] - .50) < .016) | (np.abs(a[:, 1] - .70) < .016) | (a[:, 1] < .045), ID["aqua_d"], ID["aqua"]); o = [m]; g = 46
     for j, s in ((0, -1), (g - 1, 1)):
@@ -101,12 +101,13 @@ def bandage(p, side=1):
     return o
 class Who(Fig):
     """A Fig that dresses itself: hat, glasses, bandage, shoes. Lit mostly from the front, so a brim shades the brow and not the face."""
-    def __init__(s, look, a, ex=None, t=0., hatted=True, tip=(0, 0, 0), extra=(), shod=True, specs=True, slip=0., **k):
+    def __init__(s, look, a, ex=None, t=0., hatted=True, tip=(0, 0, 0), extra=(), shod=True, specs=True, slip=0., mask=None, **k):
+        """mask: how far the surgeon's mask is pulled down, 0 up over the nose to 1 under the chin."""
         a.done(); p = a.p; kind = LOOKS[look]["kind"]; e = list(extra)
         if hatted and look in HATS: h = HATS[look]; e += hat(p, *(("pill", h[1], h[1]) if h[0] == "sailor" else h), tip=tuple(np.add(tip, (-4, 0, 5 if h[0] == "sailor" else 0))), y=(.04 if kind == "tar1" else -.05) if h[0] == "sailor" else 0.)
         if look.startswith("hurt") and look != "hurt2": e += bandage(p, 1 if look == "hurt1" else -1)
         if kind == "demara" and specs: e += glasses(p, "ink_b", r=.31, w=.023, slip=slip)
-        if look in ("demara_mask", "demara_chin"): e += mask3(p, look == "demara_chin")
+        if look in ("demara_mask", "demara_chin"): e += mask3(p, float(look == "demara_chin") if mask is None else mask)
         if shod: e += shoes3(p, SHOE[look])
         super().__init__(look, a, dict(dict(st=t), **(ex or {})), extra=e, **k)
     def draw(s, cam, *a, **k):
