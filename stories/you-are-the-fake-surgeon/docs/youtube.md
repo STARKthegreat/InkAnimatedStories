@@ -1,8 +1,6 @@
 # YouTube package: You are the fake surgeon
 
-**Draft.** The film is still being drawn. The words below fit the recorded script. The film ends on a silent card, "This actually happened in 1951".
-
-**Upload this file:** the finished film, once it is in `video/`
+**Upload this file:** [`you-are-the-fake-surgeon_share.mp4`](../video/you-are-the-fake-surgeon_share.mp4) (99 s, vertical, 65 MB). It ends on a silent card, "This actually happened in 1951".
 
 **Cover:** [`youtube_cover.jpg`](youtube_cover.jpg)
 
@@ -56,7 +54,7 @@ There's no other surgeon on board, and he's looking at you. Would you do it agai
 | Setting | Choose |
 |---|---|
 | Category | Education |
-| Video language and captions | English. Captions will already be in the picture |
+| Video language and captions | English. Captions are already in the picture |
 | Audience | Not made for kids. This is your call as the owner |
 | Altered or synthetic content | Plainly a cartoon, so "No" looks right; read the question as shown when you upload |
 | Related video | "The fake surgeon" |

@@ -7,7 +7,7 @@ Approved, 55 shots, 99.1 s (the first 54 approved as listed; 55 added at the own
 - **Your eyes** (15 shots): what you see, with your own two hands in view and the black rims of your round glasses at the edges of the picture. Everyone looks straight into the camera, because you are the camera.
 - **Your face:** what the crew see (calm), and what only you know (panic).
 
-**Your hands tell the story.** They shake over the soldier (1), hang empty when nobody knows what to do (31), are steady when you operate (37), hold the choice (47-48), and shake again at the end (52-54).
+**Your hands tell the story.** They shake over the soldier (1), come up empty when nobody knows what to do (31), are steady when you operate (37), hold the choice (47-48), and shake again at the end (52-54).
 
 **Where the pictures come from**
 
@@ -32,11 +32,11 @@ Numbers in brackets in the table are the shot in the first film.
 | 3 | 3.33-4.47 | You've never been a doctor | Reused (3) | Clash. Your mask comes down: pure panic |
 | 4 | 4.47-6.77 | a day in your life! | Reused (4) | Mask up, calm. Then the **snap-zoom** into your terrified eyes on the shocked sound |
 | 5 | 6.77-8.63 | So you keep your face calm | **New** | Your face in the polished steel tray: panic, squeezed into calm. One eyebrow won't obey |
-| 6 | 8.63-10.60 | because everyone is watching. | **New** | **Your eyes.** The assistant and two masked sailors lean in round the table and stare at you |
+| 6 | 8.63-10.60 | because everyone is watching. | **New** | **Your eyes.** The assistant and two masked sailors lean in and stare, and the soldier beams up at you from the table |
 | 7 | 10.60-12.87 | Your name is Ferdinand Demara. | Reused (5) | You straighten your gown; it pops open |
-| 8 | 12.87-15.47 | Your badge says Doctor Joseph Cyr. | **New** | **Your eyes.** You look down at your own chest and your finger straightens the crooked badge: DR J. CYR |
+| 8 | 12.87-15.47 | Your badge says Doctor Joseph Cyr. | **New** | **Your eyes.** You look down at your own chest and your two hands straighten the crooked badge: DR J. CYR |
 | 9 | 15.47-16.77 | He's a real doctor, | Reused (8) | A snowy clinic; the real doctor from behind |
-| 10 | 16.77-17.70 | he's your friend, | **New** | The two of you from behind on a snowy bench, his arm round your shoulders. His face is not shown |
+| 10 | 16.77-17.70 | he's your friend, | **New** | The two of you from behind on a snowy bench, his arm round your shoulders, your hand hiding his diploma behind your back. His face is not shown |
 | 11 | 17.70-19.07 | and he's back in Canada | Reused (9) | He taps a boy's knee; the leg kicks |
 | 12 | 19.07-21.37 | with no idea you're using his name. | Changed (10) | His shadow on the wall swells into yours: huge, round, tiny glasses |
 | 13 | 21.37-23.63 | You know that feeling, when everyone at work | Changed (11) | **Your eyes.** Down the long table from your chair, head after head turns to you |
@@ -63,7 +63,7 @@ Numbers in brackets in the table are the shot in the first film.
 | 34 | 58.53-60.10 | and read fast. | Reused (30) | Pages fly, glasses flash |
 | 35 | 60.10-61.67 | Then you pick up the knife. | Reused (32) | Your fist closes on the scalpel |
 | 36 | 61.67-62.80 | Take a deep breath | Reused (31) | You breathe in, and the calm face comes down like a blind |
-| 37 | 62.80-64.27 | and begin operating. | **New** | **Your eyes.** The same two hands, now steady, go to work behind a green sheet. No wound is shown |
+| 37 | 62.80-64.27 | and begin operating. | **New** | **Your eyes.** The soldier sleeps under a green sheet, and your two hands, now steady, draw a white thread above it. No wound is shown |
 | 38 | 64.27-65.50 | They say not one | Reused (33) | Dawn; the assistant pulls back a curtain |
 | 39 | 65.50-67.63 | patient died. | Reused (34) | Everyone cheers, thumbs up. Held for the joy |
 | 40 | 67.63-70.00 | You're so good, you make the newspapers. | Reused (35) | Papers spin up: MIRACLE SURGEON |
@@ -78,7 +78,7 @@ Numbers in brackets in the table are the shot in the first film.
 | 49 | 84.80-86.43 | He refuses to believe it. | Reused (41) | He tears up the message and slings an arm round you |
 | 50 | 86.43-88.13 | But the navy throws you out, | Reused (44) | Your cap is lifted off your head |
 | 51 | 88.13-90.17 | and Canada walks you to the border. | Reused (44) | Two guards, a painted line, a suitcase bulging with diplomas |
-| 52 | 90.17-91.67 | Now go back to that table. | **New** | **Your eyes.** Shot 1 again: the lamp, your hands, the knife |
+| 52 | 90.17-91.67 | Now go back to that table. | **New** | **Your eyes.** Shot 1 again: your hands, the knife, the smiling soldier |
 | 53 | 91.67-93.70 | There's no other surgeon on board. | **New** | **Your eyes.** You look left, then right, for someone else. An empty doorway, swinging. Then back to him |
 | 54 | 93.70-96.13 | Would you do it again? | **New** | **Your eyes.** The soldier looks up at you. The knife stops, still trembling, and he waits for your answer |
 | 55 | 96.13-99.13 | (no words) | **New** | **The card.** HMCS Cayuga at sea in the evening. "This actually happened in" lands on a stamp, then "1951" |

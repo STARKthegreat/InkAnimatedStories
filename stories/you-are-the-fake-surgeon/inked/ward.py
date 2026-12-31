@@ -122,7 +122,7 @@ def _back(t, cam, k=1., low=0.):
 @shot(52)
 def s52(t, c):
     """Back to the table: the first picture again, dropping in from under the lamp."""
-    T = dur(52); b = patient(t); u = ease(t, 0, .45); w = max(0., 1 - t / .22); cam = cam_(V3(*path(t, (0, -5.2, G + 21., -7.8), (.5, -1.4, G + 19.3, -5.6), (T, .4, G + 18.5, -4.6))), V3(*path(t, (0, -2.6, G + 13., -1.), (.5, -.2, G + 10.7, 2.4), (T, .1, G + 10.8, 2.9))), 60, t, float(path(t, (0, 28.), (.5, -6.), (T, 4.))[0]), .5); a, m, q = _back(t, cam, 1., .35 + .55 * (1 - u))
+    T = dur(52); b = patient(t); u = ease(t, 0, .45); w = max(0., 1 - t / .22); cam = cam_(V3(*path(t, (0, -5.2, G + 21., -7.8), (.5, -1.4, G + 19.3, -5.6), (T, .4, G + 18.5, -4.6))), V3(*path(t, (0, -2.6, G + 13., -1.), (.5, -.2, G + 10.7, 2.4), (T, .1, G + 10.8, 2.9))), 60, t, float(path(t, (0, 28.), (.5, -6.), (T, 4.))[0]), .5); a, m, q = _back(t, cam, 1., .95)
     return scene(cam, sickbay(), [table(), Who("hurt1", b, blink(dict(JOY, brow=.06, knit=-.45, look=(0, .4)), t, .7), t, group="t"), Mine(a, cam, t, extra=m)], t, focus=11, post=seen(t, lambda im, cam: smear(glint(im, cam, q, max(0, math.sin(t * 9 + 1)) ** 6, .5), -50 * w, 30 * w)))
 
 def doorway(t, z=-2.0):
@@ -133,7 +133,7 @@ def doorway(t, z=-2.0):
 @shot(53)
 def s53(t, c):
     """Left: nobody. Right: an empty doorway, swinging. Then back to him."""
-    T = dur(53); K = (0, .12, .55, .80, 1.12, 1.62, T - .05); Y = (0., 0., 72., 72., -66., -72., 0.); yaw = float(path(t, *[(k, y) for k, y in zip(K, Y)])[0]); v0 = abs(float(path(min(t + .02, T), *[(k, y) for k, y in zip(K, Y)])[0]) - yaw); lk = np.clip(abs(yaw) / 50, 0, 1); y = math.radians(yaw); eye = V3(.2, G + 18.4, -4.6); fl = V3(.1, G + 10.8, 2.9) - eye; far = V3(math.sin(y), -.06, math.cos(y)) * 9; cam = cam_(eye, eye + lerp(fl, far, lk), 58, t, 4 * math.sin(t * 3) - .05 * yaw, .5); a, m, q = _back(t, cam, .9, .55 * lk); b = patient(t)
+    T = dur(53); K = (0, .12, .55, .80, 1.12, 1.62, T - .05); Y = (0., 0., 72., 72., -66., -72., 0.); yaw = float(path(t, *[(k, y) for k, y in zip(K, Y)])[0]); v0 = abs(float(path(min(t + .02, T), *[(k, y) for k, y in zip(K, Y)])[0]) - yaw); lk = np.clip(abs(yaw) / 50, 0, 1); y = math.radians(yaw); eye = V3(.2, G + 18.4, -4.6); fl = V3(.1, G + 10.8, 2.9) - eye; far = V3(math.sin(y), -.06, math.cos(y)) * 9; cam = cam_(eye, eye + lerp(fl, far, lk), 58, t, 4 * math.sin(t * 3) - .05 * yaw, .5); a, m, q = _back(t, cam, .9, .95 - .4 * lk + 1.5 * math.exp(-((yaw - 28) / 20) ** 2)); b = patient(t)
     d1, d2 = doorway(t); st = [Obj(stool(12.5, .5, 5.4)), Obj([rod((13.6, G, 2.8), (13.6, G + 15.5, 2.8), .16, "steel_d"), rod((12.4, G + 15.2, 2.8), (14.8, G + 15.2, 2.8), .14, "steel_d")])]
     return scene(cam, sickbay(), [table(), Who("hurt1", b, blink(dict(JOY, brow=.09, knit=-.7, smile=.4, look=(0, .4)), t, 1.8), t, group="t"), d1, d2] + st + [Mine(a, cam, t, extra=m)], t, focus=15, post=seen(t, lambda im, cam: smear(im, float(np.clip(v0 * 9, 0, 60)))))
 

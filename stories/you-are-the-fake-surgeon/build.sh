@@ -9,4 +9,4 @@ mkdir -p "$OUT" $S/video
 python3 inked-kit/inked.py $S/inked render "$OUT" --workers 4
 python3 $S/audio/mix.py
 python3 inked-kit/inked.py $S/inked join "$OUT" $S/video/you-are-the-fake-surgeon_master.mp4 --crf 18
-ffmpeg -v error -y -i $S/video/you-are-the-fake-surgeon_master.mp4 -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart $S/video/you-are-the-fake-surgeon_share.mp4
+ffmpeg -v error -y -i $S/video/you-are-the-fake-surgeon_master.mp4 -i $S/audio/final_mix.wav -map 0:v -map 1:a -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -c:a aac -aac_tns 0 -b:a 192k -movflags +faststart $S/video/you-are-the-fake-surgeon_share.mp4
