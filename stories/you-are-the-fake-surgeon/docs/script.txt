@@ -16,7 +16,7 @@ TITLE: You're the Only Surgeon on Board. You're Not a Doctor.
 SCRIPT:
 You're about to do surgery on a soldier at sea. You've never been a doctor [CLASH] a day in your life!
 
-Keep your face calm. Everyone is watching.
+So you keep your face calm. Everyone is watching.
 
 Your name is Ferdinand Demara. Your badge says Doctor Joseph Cyr. He's a real doctor, he's your friend, and he's back in Canada with no idea you're using his name.
 
@@ -24,15 +24,15 @@ You know that feeling, when everyone at work thinks you know what you're doing? 
 
 Now it's the Korean War, and you're the only surgeon on board.
 
-Your first patient is the captain. Bad teeth. How much painkiller? You don't know, so you guess. And pull. Next morning, he thanks you.
+Your first patient is the captain. Bad teeth. How much painkiller? You don't know, so you guess. And pull. Next morning, he thanks you. Now you're confident you can pull this off!
 
-Then the wounded arrive. Every head turns to you. You need a book.
+Then the wounded arrive. Every head turns to you. What do you do?
 
-You shut yourself in your cabin, open a surgery textbook, and read fast. Then you pick up the knife.
+You shut yourself in your cabin, open a surgery textbook, and read fast. Then you pick up the knife. Take a deep breath and begin operating.
 
 They say not one patient died.
 
-You're so good, you make the newspapers. And that's the problem. Because in Canada, the story reaches the real Doctor Cyr.
+You're so good, you make the newspapers. And that's the problem. Because in Canada, the story reaches your friend, Doctor Cyr.
 
 A message comes to the ship. Your surgeon is a fake. The captain looks at you.
 
@@ -56,4 +56,4 @@ FACTS:
 - newspapers reported his surgery, and the story reached Cyr. Sources differ on who saw it first, Cyr or his mother | https://friends-amis.org/wp-content/uploads/2020/10/FS41_TheGreatImpostor.pdf
 - a message told the ship he was a fake and the captain at first refused to believe it | https://thecanadianencyclopedia.ca/en/article/mpsb-leonard-scotty-wells
 - thrown out by the navy, then escorted to the US border. Sources differ on whether there was a court, so the script does not say | https://content.time.com/time/subscriber/article/0,33009,889381,00.html
-# Our staging, not a claim: everyone watching, every head turning, the captain looking at him.
+# Our staging, not a claim: everyone watching, every head turning, the captain looking at him, his confidence after the tooth, the deep breath.
