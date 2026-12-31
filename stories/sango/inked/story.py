@@ -6,7 +6,7 @@ from inkedkit import captions as _cap
 HERE_ = os.path.dirname(os.path.abspath(__file__))
 CUTS = [0, 2.87, 4.72, 7.18, 8.94, 10.42, 12.48, 13.93, 16.55, 18.42, 20.5, 23.15, 25.55, 28.0, 29.98, 32.12, 33.28, 35.0, 36.75, 38.2, 39.28, 40.84, 42.6, 45.45, 46.93, 49.0, 50.55, 51.75, 53.5, 55.2, 57.0, 58.2, 60.3, 61.55, 62.95, 64.45, 66.72, 68.27, 70.6, 72.75, 74.7]
 CAPY = {}
-NOTES = [(35.1, 36.75, "Cover your ears", 225)]                        # the viewer's part, on the picture as well as in the voice
+NOTES = []                                                          # words on the picture besides the captions: none, the voice asks viewers to cover their ears
 story(HERE_, "Sango", cuts=[round(c * 30) / 30 for c in CUTS], whip={6, 9, 12, 14, 21, 33, 34}, dissolve=set(),
       captions=[CAPY.get(n, 1475) for n in range(1, len(CUTS))], words="../audio/words.json", sound="../audio/final_mix.wav", font="../fonts/fredoka700.woff", notes=NOTES)
 

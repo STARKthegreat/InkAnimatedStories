@@ -40,7 +40,7 @@ Read for this: Samuel Johnson's account (University of Utah), Yoruba Legends (Sa
 
 ## The words on the picture
 
-"Cover your ears" is `NOTES` in `inked/story.py`: something for the viewer to do just before the strike.
+"Cover your ears" is spoken just before the strike: something for the viewer to do inside the story.
 
 ## Sound
 

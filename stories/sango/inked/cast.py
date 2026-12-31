@@ -18,6 +18,9 @@ def cropped(top=1.04, col="hair", back=.90, ear=.86, extra=None):
     def pt(D, A): R, n, hd, hy, zz, x = _head(D, A); id = np.full(len(R), ID["skin"]); e = (np.abs(x) > ear) & (hy < .75) & (zz > -.24); id[hd & ~e & (hy > top - back * sstep(-zz, -.7, .2) + .02 * n - .7 * sstep(-zz, .3, .8))] = ID[col]; extra and extra(D, A, id, n, hd, hy, zz, x); return id
     return pt
 
+def greycurls(D, A, id, n, hd, hy, zz, x):
+    """White hair has curls in it, or the back of his head looks like a blank face."""
+    w = id == ID["woolw"]; u, v = np.arctan2(x, -zz) * 11, hy * 15; id[w & (zz < .25) & (np.sin(u + 1.7 * np.sin(v * .9)) * np.sin(v + 1.5 * np.sin(u * .7)) > .30)] = ID["greyh"]
 # ---------------------------------------------------------------- cloth
 def ribs(a, col, dark, pitch=.40, w=.24, ln="bark_m"):
     """Barkcloth: beaten bark with fine ribs running across it, and a seam here and there."""
@@ -256,7 +259,7 @@ look("sangoseat", "sango", wrap="alari", skirt=False, top=None, clothes=[tucked(
 look("sangobare", "sango", wrap="alari", skirt=False, top=None, clothes=[KILT(), CLOTH(), sash("wht", "wht_d", .62, .10), KNOT()])
 
 # ---------------------------------------------------------------- his three friends
-man("elder", {M_ + "old": 1., UM + "old-averagemuscle-minweight": .9, "head/head-oval": .5, "head/head-scale-vert-incr": .45, "chin/chin-height-incr": .3, **lr("cheek/*-cheek-bones-incr", .9), **lr("cheek/*-cheek-inner-decr", .7), "nose/nose-scale-vert-incr": .4, "nose/nose-hump-incr": .3}, skin("#70412b", "#a56b4a", "#803d31"), "etu", ("wht", "etu_d"), prop=dict(legs=1.10, neck=.14, hand=1.34), paint=cropped(1.16, "woolw", 1.0), face=dict(x=.336, w=.42, h=.120, nw=.20, bt=.085, top=.74), wrinkles=2)
+man("elder", {M_ + "old": 1., UM + "old-averagemuscle-minweight": .9, "head/head-oval": .5, "head/head-scale-vert-incr": .45, "chin/chin-height-incr": .3, **lr("cheek/*-cheek-bones-incr", .9), **lr("cheek/*-cheek-inner-decr", .7), "nose/nose-scale-vert-incr": .4, "nose/nose-hump-incr": .3}, skin("#70412b", "#a56b4a", "#803d31"), "etu", ("wht", "etu_d"), prop=dict(legs=1.10, neck=.14, hand=1.34), paint=cropped(1.16, "woolw", 1.0, extra=greycurls), face=dict(x=.336, w=.42, h=.120, nw=.20, bt=.085, top=.74), wrinkles=2)
 gown("elder", "elder", "etu", "wht", "etu", [("wht", .16), ("etu_d", .12), ("wht", .08)], strips("etu", "etu_d", .62, .07, "etu_l", 2.6), [beard("woolw", .70, .24, "#a79f92")], sleeve=.62, low=-1.3)
 man("stout", {UM + "young-averagemuscle-maxweight": .95, M_ + "young": 1, "head/head-round": .65, "head/head-fat-incr": .65, **lr("cheek/*-cheek-volume-incr", .7), "nose/nose-scale-horiz-incr": .75, "chin/chin-width-incr": .4}, skin("#86492d", "#b87450", "#96463a"), "olive", ("sany", "olive_d"), prop=dict(legs=.93, torso=(1.14, 1.08)), paint=cropped(1.02), face=dict(x=.358, w=.42, h=.150, nw=.25, bt=.060, bg=.125))
 gown("stout", "stout", "olive", "sany", "olive", [("sany", .24), ("olive_d", .12)], strips("olive", "olive_d", .70, .07, "sany", 3.2), [], sleeve=.56, low=-.2)
