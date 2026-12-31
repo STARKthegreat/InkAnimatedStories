@@ -16,7 +16,7 @@ TITLE: You're the Only Surgeon on Board. You're Not a Doctor.
 SCRIPT:
 You're about to do surgery on a soldier at sea. You've never been a doctor [CLASH] a day in your life!
 
-So you keep your face calm. Everyone is watching.
+So you keep your face calm because everyone is watching.
 
 Your name is Ferdinand Demara. Your badge says Doctor Joseph Cyr. He's a real doctor, he's your friend, and he's back in Canada with no idea you're using his name.
 
