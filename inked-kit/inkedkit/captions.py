@@ -18,17 +18,21 @@ def chunks():
     return out
 
 _im = {}
-def picture(text):
-    if text not in _im:
-        f = ImageFont.truetype(STORY.font, 84) if STORY.font else ImageFont.load_default(84); b = f.getbbox(text, stroke_width=10); im = Image.new("RGBA", (int(b[2] - b[0] + 40), int(b[3] - b[1] + 50)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-        d.text((20 - b[0] + 5, 25 - b[1] + 7), text, font=f, fill=(23, 11, 8, 170), stroke_width=10, stroke_fill=(23, 11, 8, 170)); d.text((20 - b[0], 25 - b[1]), text, font=f, fill=STORY.fill, stroke_width=10, stroke_fill=STORY.stroke); _im[text] = im
-    return _im[text]
+def picture(text, size=84, fill=None):
+    k = (text, size, fill)
+    if k not in _im:
+        f = ImageFont.truetype(STORY.font, size) if STORY.font else ImageFont.load_default(size); b = f.getbbox(text, stroke_width=10); im = Image.new("RGBA", (int(b[2] - b[0] + 40), int(b[3] - b[1] + 50)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.text((20 - b[0] + 5, 25 - b[1] + 7), text, font=f, fill=(23, 11, 8, 170), stroke_width=10, stroke_fill=(23, 11, 8, 170)); d.text((20 - b[0], 25 - b[1]), text, font=f, fill=fill or STORY.fill, stroke_width=10, stroke_fill=STORY.stroke); _im[k] = im
+    return _im[k]
 
 def burn(frame, t, ch, y):
-    """Put the caption for time t on a PIL frame, with a three-frame pop."""
+    """Put the caption for time t on a PIL frame, with a three-frame pop, and any note the story shows then."""
+    for t0, t1, text, h, *size in STORY.notes: put(frame, t, [(t0, t1, text)], h, *(size or [76]), "#ffffff")
+    return put(frame, t, ch, y)
+def put(frame, t, ch, y, size=84, fill=None):
     for t0, t1, text in ch:
         if t0 <= t < t1:
-            im = picture(text); k = min(1., (t - t0) * FPS / 3.); s = .82 + .18 * (1 - (1 - k) ** 2) + .04 * math.sin(k * math.pi); w, h = int(im.width * s), int(im.height * s); im = im.resize((w, h), Image.LANCZOS)
+            im = picture(text, size, fill); k = min(1., (t - t0) * FPS / 3.); s = .82 + .18 * (1 - (1 - k) ** 2) + .04 * math.sin(k * math.pi); w, h = int(im.width * s), int(im.height * s); im = im.resize((w, h), Image.LANCZOS)
             if k < 1: a = np.asarray(im).copy(); a[..., 3] = (a[..., 3] * k).astype(np.uint8); im = Image.fromarray(a)
             frame.paste(im, (W // 2 - w // 2, y - h // 2), im); break
     return frame

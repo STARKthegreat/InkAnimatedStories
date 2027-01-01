@@ -24,7 +24,7 @@ python3 inked-kit/inked.py new my-story
 
 | File | What you change |
 |---|---|
-| `story.py` | title, length of each shot, whip pans, dissolves, caption heights, sound, font |
+| `story.py` | title, length of each shot, whip pans, dissolves, caption heights, words on the picture that nobody speaks (`notes`), sound, font |
 | `cast.py` | bodies, faces, clothes |
 | `sets.py` | places and things |
 | `shots.py` | what happens in each shot |

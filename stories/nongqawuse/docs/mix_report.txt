@@ -1,0 +1,9 @@
+MIX REPORT (measured levels; nobody has judged the mix by ear)
+
+speaking 60.7 s of 80.9 s
+voice while speaking: -15.7 dB; music 16.9 dB below it; effects 15.2 dB below it
+music in the pauses: -27.3 dB; music while speaking: -32.6 dB
+  word to             at 52.91 s: the voice is 4.9 dB above everything else
+effects held down to stay under the voice: whoosh_low at 5.2 s (1.6 dB), whoosh_low at 24.4 s (0.2 dB)
+smooth limiter: at most 2.1 dB, over 1 dB for 6% of the film
+final mix: -14.8 LUFS, range 2.6 LU, true peak -2.0 dBFS, 80.86 s

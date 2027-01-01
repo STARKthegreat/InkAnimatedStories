@@ -1,0 +1,7 @@
+MIX REPORT (measured levels; nobody has judged the mix by ear)
+
+speaking 48.1 s of 63.5 s
+voice while speaking: -15.2 dB; music 17.9 dB below it; effects 17.2 dB below it
+music in the pauses: -24.5 dB; music while speaking: -33.1 dB
+effects held down to stay under the voice: chime at 28.7 s (0.4 dB)
+final mix: -14.2 LUFS, range 2.5 LU, true peak -1.9 dBFS, 63.46 s

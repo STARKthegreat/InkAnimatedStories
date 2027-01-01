@@ -12,17 +12,18 @@ SHOT = {}                                                       # number -> func
 def shot(n):
     def d(f): SHOT[n] = f; return f
     return d
-STORY = SimpleNamespace(folder=".", title="", cuts=[0.], whip=set(), dissolve=set(), captions=[], words=None, sound=None, font=None, stroke="#170b08", fill="#ffe21a")
-def story(folder, title, lengths=None, cuts=None, whip=(), dissolve=(), captions=1475, words=None, sound=None, font=None, **look):
+STORY = SimpleNamespace(folder=".", title="", cuts=[0.], whip=set(), dissolve=set(), captions=[], notes=[], words=None, sound=None, font=None, stroke="#170b08", fill="#ffe21a")
+def story(folder, title, lengths=None, cuts=None, whip=(), dissolve=(), captions=1475, words=None, sound=None, font=None, notes=(), **look):
     """Everything about one film that is not a drawing. Call it once, before the shots.
     lengths   seconds of each shot; or cuts: the time every shot starts, then the end of the film
     whip, dissolve   numbers of the shots that come in with a whip pan or a short dissolve
     captions  height of the caption's middle in pixels (0 = top, 1920 = bottom): one number, or one for each shot
     words     json list of {"w", "raw", "s", "e"}: word, word as printed, start, end. Captions and mouths follow it
-    sound     the finished mix; font: a .ttf, .otf or .woff file. Paths are relative to `folder`"""
+    sound     the finished mix; font: a .ttf, .otf or .woff file. Paths are relative to `folder`
+    notes     words on the picture that the narrator does not say: (start, end, text, height) and a letter size if 76 is wrong, in seconds and pixels"""
     s = STORY; folder = os.path.abspath(folder); path = lambda p: p and os.path.join(folder, p); s.folder, s.title = folder, title
     s.cuts = list(cuts) if cuts else [0.] + [float(x) for x in np.round(np.cumsum(lengths), 6)]; s.whip, s.dissolve = set(whip), set(dissolve); n = len(s.cuts) - 1
-    s.captions = list(captions) if hasattr(captions, "__len__") else [captions] * n; s.words, s.sound, s.font = path(words), path(sound), path(font); s.__dict__.update(look)
+    s.captions = list(captions) if hasattr(captions, "__len__") else [captions] * n; s.notes = list(notes); s.words, s.sound, s.font = path(words), path(sound), path(font); s.__dict__.update(look)
     if len(s.captions) != n: raise ValueError(f"{n} shots but {len(s.captions)} caption heights")
     acting.WORDS[:] = [(w["s"], w["e"], w["w"]) for w in json.load(open(s.words))] if s.words else []; return s
 def shots(): return range(1, len(STORY.cuts))

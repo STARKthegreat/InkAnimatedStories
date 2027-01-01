@@ -1,0 +1,8 @@
+MIX REPORT (measured levels; nobody has judged the mix by ear)
+
+speaking 49.2 s of 66.7 s
+voice while speaking: -15.6 dB; music 17.9 dB below it; effects 17.9 dB below it
+music in the pauses: -25.7 dB; music while speaking: -33.5 dB
+  word river.         at 29.92 s: the voice is 4.2 dB above everything else
+effects held down to stay under the voice: none
+final mix: -14.2 LUFS, range 2.8 LU, true peak -1.9 dBFS, 66.74 s

@@ -31,6 +31,10 @@ Read for this: National Museums of Kenya stories on Koitalel and Kimnyole; Al Ja
 
 He is a real man with living descendants, and his family is still asking Britain to return his head. The film shows no blood and doesn't show or mention that. The killing is drawn as black shapes on red.
 
+## The last line
+
+"When they can't beat you, they offer you peace." is written on the picture at the end and is our own wording, not a quote. It is `NOTES` in `inked/story.py`; take it out there for the film without it.
+
 ## Sound
 
 - **Voice:** Keith Muoki on ElevenLabs, the Luanda Magere narrator. Take 1 of 2, not sped up; only the pauses were set.

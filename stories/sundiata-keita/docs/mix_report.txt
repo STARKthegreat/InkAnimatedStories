@@ -1,0 +1,9 @@
+MIX REPORT (measured levels; nobody has judged the mix by ear)
+
+speaking 55.9 s of 72.5 s
+voice while speaking: -15.7 dB; music 18.4 dB below it; effects 16.4 dB below it
+music in the pauses: -26.8 dB; music while speaking: -34.0 dB
+  word he             at 33.17 s: the voice is 4.5 dB above everything else
+  word could          at 48.06 s: the voice is 4.9 dB above everything else
+effects held down to stay under the voice: cheer at 33.3 s (1.5 dB), rooster at 55.8 s (5.8 dB), chime at 71.4 s (4.5 dB)
+final mix: -14.3 LUFS, range 3.1 LU, true peak -1.9 dBFS, 72.45 s
