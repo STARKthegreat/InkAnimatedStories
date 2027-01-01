@@ -14,6 +14,7 @@ No image or video generators, no stock art.
 | The Best Doctor on This Ship Isn't a Doctor (Ferdinand Demara, 1951) | [`stories/the-fake-surgeon`](stories/the-fake-surgeon) | 90 s, 1080x1920, 30 fps |
 | You're the Only Surgeon on Board. You're Not a Doctor. (the same story, through your eyes) | [`stories/you-are-the-fake-surgeon`](stories/you-are-the-fake-surgeon) | 99 s, 1080x1920, 30 fps |
 | He Couldn't Be Killed Until He Got Married (Luanda Magere, Luo legend) | [`stories/luanda-magere`](stories/luanda-magere) | 68 s, 1080x1920, 30 fps |
+| Koitalel arap Samoei and the Fake Truce (Nandi, 1905) | [`stories/koitalel-arap-samoei`](stories/koitalel-arap-samoei) | 45 s, 1080x1920, 30 fps |
 
 ## Write the script first
 
